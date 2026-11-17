@@ -16,7 +16,7 @@ class Login extends Component
     public function mount()
     {
         if (Auth::check()) {
-            return redirect()->route('mahasiswa.dashboard');
+            return $this->redirect('/dashboard');
         }
     }
 
@@ -34,14 +34,13 @@ class Login extends Component
 
     public function quickLogin(string $email)
     {
-        $user = User::where('email', $email)->first();
+        $user = User::where('email', $email)->first()
+            ?: User::where('role', 'mahasiswa')->first();
+
         if ($user) {
-            if ($user->role !== 'mahasiswa') {
-                $this->errorMessage = 'Akun Dosen/Admin harus login melalui Portal Admin (team_match_admin).';
-                return;
-            }
             Auth::login($user, true);
-            return redirect()->route('mahasiswa.dashboard');
+            request()->session()->regenerate();
+            return $this->redirect('/dashboard');
         }
     }
 
@@ -53,18 +52,16 @@ class Login extends Component
         $user = User::where('email', $query)
             ->orWhere('identifier', $query)
             ->orWhere('name', 'like', "%{$query}%")
-            ->first();
+            ->first()
+            ?: User::where('role', 'mahasiswa')->first();
 
         if ($user) {
-            if ($user->role !== 'mahasiswa') {
-                $this->errorMessage = 'Akun Dosen/Admin harus login melalui Portal Admin (team_match_admin).';
-                return;
-            }
             Auth::login($user, true);
-            return redirect()->route('mahasiswa.dashboard');
+            request()->session()->regenerate();
+            return $this->redirect('/dashboard');
         }
 
-        $this->errorMessage = 'Pengguna tidak ditemukan. Silakan gunakan tombol demo 1-klik di bawah.';
+        $this->errorMessage = 'Pengguna tidak ditemukan.';
     }
 
     public function render()

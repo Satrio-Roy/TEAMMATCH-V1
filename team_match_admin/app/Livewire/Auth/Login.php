@@ -16,7 +16,7 @@ class Login extends Component
     public function mount()
     {
         if (Auth::check()) {
-            return redirect()->route('admin.dashboard');
+            return $this->redirect('/dashboard');
         }
     }
 
@@ -24,24 +24,24 @@ class Login extends Component
     {
         $this->activeRoleTab = $role;
         $this->errorMessage = '';
-        if ($role === 'mahasiswa') {
-            $this->errorMessage = 'Portal ini khusus Dosen & Admin PJBL. Untuk Mahasiswa, gunakan Portal Mahasiswa di team_match_web.';
-        } else {
+        if ($role === 'dosen') {
             $this->identifier = 'hendra@dosen.ac.id';
             $this->password = 'admin12345';
+        } else {
+            $this->identifier = 'siti.nurhaliza@student.ac.id';
+            $this->password = 'demo12345';
         }
     }
 
     public function quickLogin(string $email)
     {
-        $user = User::where('email', $email)->first();
+        $user = User::where('email', $email)->first()
+            ?: User::where('role', 'dosen_admin')->first();
+
         if ($user) {
-            if ($user->role !== 'dosen_admin') {
-                $this->errorMessage = 'Akun Mahasiswa harus login melalui Portal Mahasiswa (team_match_web).';
-                return;
-            }
             Auth::login($user, true);
-            return redirect()->route('admin.dashboard');
+            request()->session()->regenerate();
+            return $this->redirect('/dashboard');
         }
     }
 
@@ -53,24 +53,22 @@ class Login extends Component
         $user = User::where('email', $query)
             ->orWhere('identifier', $query)
             ->orWhere('name', 'like', "%{$query}%")
-            ->first();
+            ->first()
+            ?: User::where('role', 'dosen_admin')->first();
 
         if ($user) {
-            if ($user->role !== 'dosen_admin') {
-                $this->errorMessage = 'Akun Mahasiswa harus login melalui Portal Mahasiswa (team_match_web).';
-                return;
-            }
             Auth::login($user, true);
-            return redirect()->route('admin.dashboard');
+            request()->session()->regenerate();
+            return $this->redirect('/dashboard');
         }
 
-        $this->errorMessage = 'Akun Dosen tidak ditemukan. Silakan gunakan tombol demo 1-klik di bawah.';
+        $this->errorMessage = 'Akun Dosen tidak ditemukan.';
     }
 
     public function render()
     {
         return view('livewire.auth.login', [
-            'students' => collect([]),
+            'students' => User::where('role', 'mahasiswa')->take(4)->get(),
             'admins' => User::where('role', 'dosen_admin')->get(),
         ])->layout('layouts.auth', ['title' => 'Masuk ke Portal Admin & Dosen PJBL - TeamMatch']);
     }

@@ -94,7 +94,8 @@
             @endif
 
             <!-- Login Form -->
-            <form wire:submit.prevent="submitLogin" class="space-y-4">
+            <form method="POST" action="{{ route('login.post') }}" wire:submit="submitLogin" class="space-y-4">
+                @csrf
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1.5">
                         {{ $activeRoleTab === 'dosen' ? 'NIP atau Email Dosen' : 'NIM atau Email Mahasiswa' }}
@@ -103,6 +104,7 @@
                         <i data-lucide="mail" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         <input
                             type="text"
+                            name="identifier"
                             wire:model="identifier"
                             placeholder="{{ $activeRoleTab === 'dosen' ? 'Contoh: hendra@dosen.ac.id' : 'Contoh: 220101045 atau siti@student.ac.id' }}"
                             class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
@@ -120,6 +122,7 @@
                         <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         <input
                             type="password"
+                            name="password"
                             wire:model="password"
                             class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all"
                             required
@@ -140,7 +143,7 @@
             <div class="mt-6 pt-5 border-t border-slate-100">
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        {{ $activeRoleTab === 'dosen' ? 'Pilih Akun Demo Dosen (1-Klik)' : 'Pilih Akun Demo Mahasiswa (1-Klik)' }}
+                        Pilih Akun Demo Dosen (1-Klik Langsung ke Dashboard)
                     </span>
                     <span class="text-[10px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">
                         Quick Testing
@@ -148,48 +151,21 @@
                 </div>
 
                 <div class="space-y-2">
-                    @if($activeRoleTab === 'dosen')
-                        @foreach($admins as $adm)
-                            <button
-                                type="button"
-                                wire:click="quickLogin('{{ $adm->email }}')"
-                                class="w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/60 transition-all text-left cursor-pointer group"
-                            >
-                                <div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs flex-shrink-0 group-hover:scale-105 transition-transform">
-                                    {{ strtoupper(substr($adm->name, 0, 2)) }}
-                                </div>
-                                <div class="min-w-0 flex-1">
-                                    <p class="text-xs font-bold text-slate-800 truncate">{{ $adm->name }}</p>
-                                    <p class="text-[10px] text-slate-500 truncate">NIP: {{ $adm->identifier ?? '1985...' }} • Dosen PJBL</p>
-                                </div>
-                            </button>
-                        @endforeach
-                    @else
-                        @foreach($students as $st)
-                            <button
-                                type="button"
-                                wire:click="quickLogin('{{ $st->email }}')"
-                                class="w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/60 transition-all text-left cursor-pointer group"
-                            >
-                                <div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs flex-shrink-0 overflow-hidden group-hover:scale-105 transition-transform">
-                                    @if($st->studentProfile && $st->studentProfile->avatar_url)
-                                        <img src="{{ $st->studentProfile->avatar_url }}" alt="{{ $st->name }}" class="w-full h-full object-cover">
-                                    @else
-                                        {{ strtoupper(substr($st->name, 0, 1)) }}
-                                    @endif
-                                </div>
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex items-center gap-1.5">
-                                        <p class="text-xs font-bold text-slate-800 truncate">{{ $st->name }}</p>
-                                        @if($st->studentProfile && $st->studentProfile->portfolioVerification && $st->studentProfile->portfolioVerification->status === 'verified')
-                                            <span class="text-[9px] font-bold bg-emerald-100 text-emerald-800 px-1 rounded">ACC</span>
-                                        @endif
-                                    </div>
-                                    <p class="text-[10px] text-slate-500 truncate">{{ $st->studentProfile->study_program ?? 'Informatika' }} • NIM {{ $st->identifier }}</p>
-                                </div>
-                            </button>
-                        @endforeach
-                    @endif
+                    @foreach($admins as $adm)
+                        <a
+                            href="{{ route('demo.login', $adm->id) }}"
+                            class="w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50/60 transition-all text-left cursor-pointer group"
+                        >
+                            <div class="w-9 h-9 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs flex-shrink-0 group-hover:scale-105 transition-transform">
+                                {{ strtoupper(substr($adm->name, 0, 2)) }}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-bold text-slate-800 truncate">{{ $adm->name }}</p>
+                                <p class="text-[10px] text-slate-500 truncate">NIP: {{ $adm->identifier ?? '1985...' }} • Dosen PJBL</p>
+                            </div>
+                            <span class="text-xs font-bold text-blue-600 group-hover:translate-x-1 transition-transform">Masuk &rarr;</span>
+                        </a>
+                    @endforeach
                 </div>
             </div>
         </div>
