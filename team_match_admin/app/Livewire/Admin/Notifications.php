@@ -24,11 +24,12 @@ class Notifications extends Component
         $this->validate();
 
         Broadcast::create([
-            'sender_id' => auth()->id(),
             'title' => $this->title,
             'message' => $this->message,
-            'type' => $this->type,
-            'target_role' => $this->target_role,
+            'target' => $this->target_role === 'leader' ? 'Ketua Tim Saja' : 'Semua Mahasiswa',
+            'priority' => $this->type,
+            'sender_name' => auth()->user()->name ?? 'Dr. Hendra, M.T.',
+            'read_count' => 0,
         ]);
 
         $this->reset(['title', 'message', 'type', 'target_role']);
@@ -46,7 +47,7 @@ class Notifications extends Component
 
     public function render()
     {
-        $broadcasts = Broadcast::with('sender')->latest()->get();
+        $broadcasts = Broadcast::latest()->get();
 
         return view('livewire.admin.notifications', [
             'broadcasts' => $broadcasts,

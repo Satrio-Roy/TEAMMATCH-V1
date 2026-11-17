@@ -12,7 +12,7 @@ use App\Livewire\Admin\Projects;
 use App\Livewire\Admin\Students;
 use App\Livewire\Admin\SawConfig;
 
-// Root redirect: jika login langsung ke dashboard
+// Root redirect
 Route::get('/', function () {
     if (Auth::check()) {
         return redirect('/dashboard');
@@ -27,6 +27,10 @@ Route::get('/login', function () {
     }
     return app(Login::class)();
 })->name('login');
+
+Route::get('/register', function () {
+    return redirect('/login');
+})->name('register');
 
 // Form POST login: langsung redirect ke /dashboard
 Route::post('/login', function (Request $request) {
@@ -49,7 +53,7 @@ Route::post('/login', function (Request $request) {
     return redirect('/login');
 })->name('login.post');
 
-// Direct 1-Click Demo Login Route (langsung masuk ke /dashboard)
+// Direct 1-Click Demo Login Route
 Route::get('/demo-login/{id}', function ($id) {
     $user = User::find($id) ?: User::where('role', 'dosen_admin')->first();
     if ($user) {
@@ -70,9 +74,42 @@ Route::match(['get', 'post'], '/logout', function () {
 
 // Admin & Dosen Pembina Portal Routes
 Route::middleware(['auth'])->group(function () {
+    // Primary Admin routes
     Route::get('/dashboard', Dashboard::class)->name('admin.dashboard');
     Route::get('/notifications', Notifications::class)->name('admin.notifications');
     Route::get('/projects', Projects::class)->name('admin.projects');
     Route::get('/students', Students::class)->name('admin.students');
     Route::get('/saw-config', SawConfig::class)->name('admin.saw-config');
+
+    // Direct aliases without prefix
+    Route::get('/admin/dashboard', Dashboard::class)->name('dashboard');
+    Route::get('/admin/notifications', Notifications::class)->name('notifications');
+    Route::get('/admin/projects', Projects::class)->name('projects');
+    Route::get('/admin/students', Students::class)->name('students');
+    Route::get('/admin/saw-config', SawConfig::class)->name('saw-config');
+
+    // Cross-portal bridging routes (redirects to Mahasiswa portal at port 8000)
+    Route::get('/portal-mahasiswa', function () {
+        return redirect('http://localhost:8000/dashboard');
+    })->name('mahasiswa.dashboard');
+
+    Route::get('/portal-mahasiswa/discovery', function () {
+        return redirect('http://localhost:8000/discovery');
+    })->name('mahasiswa.discovery');
+
+    Route::get('/portal-mahasiswa/recommendations', function () {
+        return redirect('http://localhost:8000/recommendations');
+    })->name('mahasiswa.recommendations');
+
+    Route::get('/portal-mahasiswa/my-projects', function () {
+        return redirect('http://localhost:8000/my-projects');
+    })->name('mahasiswa.my-projects');
+
+    Route::get('/portal-mahasiswa/competitions', function () {
+        return redirect('http://localhost:8000/competitions');
+    })->name('mahasiswa.competitions');
+
+    Route::get('/portal-mahasiswa/profile', function () {
+        return redirect('http://localhost:8000/profile');
+    })->name('mahasiswa.profile');
 });

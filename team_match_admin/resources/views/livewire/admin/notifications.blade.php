@@ -79,14 +79,14 @@
 
             <div class="space-y-4">
                 @forelse($broadcasts as $bc)
-                    <div class="p-4 rounded-xl border {{ $bc->type === 'urgent' ? 'border-rose-200 bg-rose-50/20' : ($bc->type === 'warning' ? 'border-amber-200 bg-amber-50/20' : 'border-slate-100 bg-slate-50/60') }} flex items-start justify-between gap-4">
+                    <div class="p-4 rounded-xl border {{ ($bc->priority ?? 'normal') === 'urgent' ? 'border-rose-200 bg-rose-50/20' : (($bc->priority ?? 'normal') === 'warning' ? 'border-amber-200 bg-amber-50/20' : 'border-slate-100 bg-slate-50/60') }} flex items-start justify-between gap-4">
                         <div class="flex-1">
                             <div class="flex items-center gap-2 mb-1">
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ $bc->type === 'urgent' ? 'bg-rose-100 text-rose-700' : ($bc->type === 'warning' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700') }}">
-                                    {{ $bc->type }}
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider {{ ($bc->priority ?? 'normal') === 'urgent' ? 'bg-rose-100 text-rose-700' : (($bc->priority ?? 'normal') === 'warning' ? 'bg-amber-100 text-amber-700' : 'bg-blue-100 text-blue-700') }}">
+                                    {{ $bc->priority ?? 'info' }}
                                 </span>
                                 <span class="text-xs text-slate-400">• {{ $bc->created_at->diffForHumans() }}</span>
-                                <span class="text-xs text-slate-500">Target: <strong class="text-slate-700">{{ $bc->target_role }}</strong></span>
+                                <span class="text-xs text-slate-500">Target: <strong class="text-slate-700">{{ $bc->target ?? 'Semua' }}</strong></span>
                             </div>
 
                             <h4 class="font-bold text-slate-800 text-sm">{{ $bc->title }}</h4>
