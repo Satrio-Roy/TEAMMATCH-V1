@@ -39,6 +39,20 @@ export function AdminProvider({ children }) {
   const [broadcasts, setBroadcasts] = useState([]);
   const [toasts, setToasts] = useState([]);
 
+  // Admin Auth State
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    return localStorage.getItem('tm_admin_auth_session') === 'true';
+  });
+  const [currentUser, setCurrentUser] = useState(() => {
+    const saved = localStorage.getItem('tm_admin_user');
+    return saved ? JSON.parse(saved) : {
+      name: 'Dr. Hendra, M.T.',
+      role: 'Koordinator PJBL Kampus',
+      nip: '198504122010121002',
+      initials: 'DH'
+    };
+  });
+
   // Modals state
   const [activeModal, setActiveModal] = useState({
     name: null, // 'projectDetail' | 'poster' | 'intervention' | 'studentDetail' | 'competition' | 'deleteProject' | 'deleteCompetition'
@@ -407,6 +421,23 @@ export function AdminProvider({ children }) {
     showToast(`Broadcast "${title}" berhasil dikirimkan ke mahasiswa!`, 'success');
   }, [addLog, showToast]);
 
+  // Admin Authentication Actions
+  const login = useCallback((adminUser = null) => {
+    if (adminUser) {
+      setCurrentUser(adminUser);
+      localStorage.setItem('tm_admin_user', JSON.stringify(adminUser));
+    }
+    setIsAuthenticated(true);
+    localStorage.setItem('tm_admin_auth_session', 'true');
+    showToast(`Selamat datang, ${adminUser?.name || 'Admin'}!`, 'success');
+  }, [showToast]);
+
+  const logout = useCallback(() => {
+    setIsAuthenticated(false);
+    localStorage.removeItem('tm_admin_auth_session');
+    showToast('Anda telah keluar dari Portal Admin.', 'info');
+  }, [showToast]);
+
   // Reset Data to Factory Mock
   const resetData = useCallback(() => {
     resetAllMockData();
@@ -442,6 +473,10 @@ export function AdminProvider({ children }) {
     pendingPortfoliosCount,
     urgentProjectsCount,
     unreadNotifsCount,
+    isAuthenticated,
+    currentUser,
+    login,
+    logout,
     toasts,
     showToast,
     removeToast,

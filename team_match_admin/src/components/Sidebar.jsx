@@ -7,12 +7,20 @@ import {
   Sliders,
   FileText,
   RotateCcw,
-  Bell
+  Bell,
+  LogOut
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
 
 export default function Sidebar() {
-  const { activeView, setActiveView, resetData, unreadNotifsCount } = useAdmin();
+  const {
+    activeView,
+    setActiveView,
+    resetData,
+    unreadNotifsCount,
+    currentUser,
+    logout
+  } = useAdmin();
 
   const navItems = [
     { section: 'Utama' },
@@ -89,12 +97,19 @@ export default function Sidebar() {
       <div className="p-3 border-t border-slate-100 bg-slate-50/50">
         <div className="flex items-center gap-3 p-2 rounded-xl bg-white border border-slate-200/80 shadow-xs mb-2">
           <div className="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
-            DH
+            {currentUser?.initials || 'DH'}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-slate-800 truncate">Dr. Hendra, M.T.</p>
-            <p className="text-[10px] text-slate-500 truncate">Koordinator PJBL Kampus</p>
+            <p className="text-xs font-bold text-slate-800 truncate">{currentUser?.name || 'Dr. Hendra, M.T.'}</p>
+            <p className="text-[10px] text-slate-500 truncate">{currentUser?.role || 'Koordinator PJBL Kampus'}</p>
           </div>
+          <button
+            onClick={logout}
+            title="Keluar dari Portal Admin (Logout)"
+            className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
         </div>
         <div className="flex items-center justify-between text-[11px] px-1 text-slate-400">
           <button

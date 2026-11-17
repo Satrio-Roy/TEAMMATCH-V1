@@ -22,10 +22,15 @@ import { InvitationsView } from "./views/InvitationsView";
 import { JoinRequestsView } from "./views/JoinRequestsView";
 import { ProfileView } from "./views/ProfileView";
 import { SettingsView } from "./views/SettingsView";
+import { LoginView } from "./views/LoginView";
 
 const MainContent = () => {
-  const { activeTab } = useApp();
+  const { activeTab, isAuthenticated } = useApp();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  if (!isAuthenticated) {
+    return <LoginView />;
+  }
 
   const renderActiveView = () => {
     switch (activeTab) {

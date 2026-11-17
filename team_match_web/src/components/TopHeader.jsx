@@ -1,12 +1,13 @@
 import React from "react";
 import { useApp } from "../context/AppContext";
-import { Menu, Bell, MessageSquare, Plus } from "lucide-react";
+import { Menu, Bell, MessageSquare, Plus, LogOut } from "lucide-react";
 
 export const TopHeader = ({ onToggleSidebar }) => {
   const {
     activeTab,
     setActiveTab,
     currentProfile,
+    logout,
     urgentCompCount,
     pendingInvitationCount,
     incomingJoinRequestCount,
@@ -293,6 +294,28 @@ export const TopHeader = ({ onToggleSidebar }) => {
             {currentProfile.fullName.split(" ")[0]}
           </span>
         </div>
+
+        {/* Logout Action Button */}
+        <button
+          onClick={logout}
+          className="btn-icon"
+          title="Keluar dari Akun (Logout)"
+          style={{
+            border: "1px solid var(--color-border)",
+            backgroundColor: "var(--color-surface)",
+            color: "var(--color-text-secondary)",
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.color = "var(--color-error)";
+            e.currentTarget.style.borderColor = "#FCA5A5";
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.color = "var(--color-text-secondary)";
+            e.currentTarget.style.borderColor = "var(--color-border)";
+          }}
+        >
+          <LogOut size={16} />
+        </button>
       </div>
     </header>
   );

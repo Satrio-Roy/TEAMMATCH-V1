@@ -20,6 +20,23 @@ export const AppProvider = ({ children }) => {
   const [currentProfileId, setCurrentProfileId] = useState(() => {
     return localStorage.getItem("tm_current_id") || "student-1";
   });
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    return localStorage.getItem("tm_auth_session") === "true";
+  });
+
+  const login = (profileId = null) => {
+    if (profileId) {
+      setCurrentProfileId(profileId);
+      localStorage.setItem("tm_current_id", profileId);
+    }
+    setIsAuthenticated(true);
+    localStorage.setItem("tm_auth_session", "true");
+  };
+
+  const logout = () => {
+    setIsAuthenticated(false);
+    localStorage.removeItem("tm_auth_session");
+  };
 
   const currentProfile =
     allProfiles.find((p) => p.id === currentProfileId) || allProfiles[0];
@@ -590,6 +607,9 @@ export const AppProvider = ({ children }) => {
         toasts,
         showToast,
         resetDemoData,
+        isAuthenticated,
+        login,
+        logout,
       }}
     >
       {children}

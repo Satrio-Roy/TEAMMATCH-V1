@@ -12,9 +12,19 @@ import CompetitionsView from './views/CompetitionsView';
 import SawConfigView from './views/SawConfigView';
 import ReportsView from './views/ReportsView';
 import NotificationsView from './views/NotificationsView';
+import LoginView from './views/LoginView';
 
 export default function App() {
-  const { activeView } = useAdmin();
+  const { activeView, isAuthenticated } = useAdmin();
+
+  if (!isAuthenticated) {
+    return (
+      <div className="h-full w-full overflow-y-auto">
+        <LoginView />
+        <ToastContainer />
+      </div>
+    );
+  }
 
   const renderActiveView = () => {
     switch (activeView) {
