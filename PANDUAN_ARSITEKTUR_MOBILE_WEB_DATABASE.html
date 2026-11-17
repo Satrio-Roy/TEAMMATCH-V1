@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panduan Arsitektur & Strategi Integrasi Mobile, Web, dan Database — TeamMatch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #2563EB;
+      --primary-dark: #1D4ED8;
+      --primary-pale: #EFF6FF;
+      --secondary: #10B981;
+      --secondary-pale: #ECFDF5;
+      --dark: #0F172A;
+      --text: #1E293B;
+      --text-muted: #64748B;
+      --bg: #F8FAFC;
+      --card-bg: #FFFFFF;
+      --border: #E2E8F0;
+      --danger: #EF4444;
+      --danger-pale: #FEF2F2;
+      --warning: #F59E0B;
+      --warning-pale: #FFFBEB;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      padding: 32px 16px;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 8px 10px -6px rgba(15, 23, 42, 0.01);
+      border: 1px solid var(--border);
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-pale);
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      border: 1px solid #BFDBFE;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--dark);
+      margin-bottom: 12px;
+      line-height: 1.3;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-bottom: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--dark);
+      margin: 36px 0 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    h3 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--dark);
+      margin: 20px 0 10px;
+    }
+
+    p {
+      margin-bottom: 14px;
+      font-size: 14.5px;
+    }
+
+    ul, ol {
+      margin: 0 0 16px 24px;
+      font-size: 14.5px;
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    .summary-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .summary-card {
+      background: #F1F5F9;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      transition: all 0.2s ease;
+    }
+
+    .summary-card.highlight {
+      background: var(--primary-pale);
+      border-color: #BFDBFE;
+    }
+
+    .summary-card.success {
+      background: var(--secondary-pale);
+      border-color: #A7F3D0;
+    }
+
+    .summary-card h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--dark);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .summary-card p {
+      font-size: 13.5px;
+      color: var(--text);
+      margin-bottom: 0;
+    }
+
+    .diagram-box {
+      background: #0F172A;
+      color: #E2E8F0;
+      padding: 24px;
+      border-radius: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      overflow-x: auto;
+      margin: 20px 0 28px;
+      border: 1px solid #334155;
+    }
+
+    pre code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+    }
+
+    .code-block {
+      background: #1E293B;
+      color: #F8FAFC;
+      padding: 18px;
+      border-radius: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-x: auto;
+      margin: 14px 0 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border: 1px solid var(--border);
+    }
+
+    th {
+      background: #F8FAFC;
+      font-weight: 700;
+      color: var(--dark);
+    }
+
+    tr:nth-child(even) td {
+      background: #FAFAFA;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge-success { background: var(--secondary-pale); color: #065F46; }
+    .badge-danger { background: var(--danger-pale); color: #991B1B; }
+    .badge-primary { background: var(--primary-pale); color: var(--primary); }
+
+    .callout {
+      padding: 16px 18px;
+      border-radius: 12px;
+      margin: 20px 0;
+      font-size: 14px;
+      border-left: 4px solid;
+    }
+
+    .callout-warning {
+      background: var(--warning-pale);
+      border-color: var(--warning);
+      color: #92400E;
+    }
+
+    .callout-info {
+      background: var(--primary-pale);
+      border-color: var(--primary);
+      color: #1E40AF;
+    }
+
+    .callout-danger {
+      background: var(--danger-pale);
+      border-color: var(--danger);
+      color: #991B1B;
+    }
+
+    .footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-badge">Acuan Arsitektur Tim Pengembang • Semester 5</div>
+    <h1>Panduan Arsitektur & Strategi Integrasi Mobile, Web, dan Database</h1>
+    <div class="subtitle">
+      Dokumen blueprint resmi untuk sinkronisasi proyek <strong>Flutter Mobile</strong>, <strong>Portal Web Mahasiswa & Admin</strong>, serta <strong>Shared Database Laravel</strong> pada aplikasi <strong>TeamMatch</strong>.
+    </div>
+
+    <!-- Ringkasan Jawaban Inti -->
+    <h2>1. Jawaban Langsung Atas 2 Pertanyaan Inti</h2>
+    <div class="summary-card-grid">
+      <div class="summary-card highlight">
+        <h4>📁 1. Struktur Folder</h4>
+        <p><strong>Rekomendasi: Monorepo Berdampingan.</strong> Folder <code>team_match_mobile/</code> dan <code>team_match_web/</code> diletakkan bersama di dalam satu folder root <code>TeamMatcchapps/</code>. Sangat mempermudah pengerjaan satu tim di satu editor IDE tanpa bentrok dependensi.</p>
+      </div>
+      <div class="summary-card success">
+        <h4>🔒 2. Keamanan Database</h4>
+        <p><strong>100% Sangat Aman.</strong> Asalkan Flutter Mobile <em>tidak</em> konek langsung ke MySQL, melainkan melalui <strong>REST API Laravel Sanctum</strong>. Kredensial database tidak tersimpan di HP sehingga tidak bisa dibajak pihak luar.</p>
+      </div>
+      <div class="summary-card">
+        <h4>⚡ 3. Tingkat Kesulitan</h4>
+        <p><strong>Jauh Lebih Mudah & Efisien.</strong> Karena menggunakan <em>Single Source of Truth</em> (1 database), data proyek yang dibuat mahasiswa di HP seketika muncul di dashboard web admin tanpa perlu sinkronisasi manual.</p>
+      </div>
+    </div>
+
+    <!-- Diagram Aliran Data -->
+    <h2>2. Diagram Arsitektur Komunikasi Sistem</h2>
+    <div class="diagram-box">
+┌────────────────────────────────────────────────────────────────────────┐
+│                        SHARED DATABASE (MYSQL)                         │
+│   Tabel: users, student_profiles, projects, project_members,           │
+│          join_requests, invitations, competitions, saw_criteria        │
+└───────────────────────────────────▲────────────────────────────────────┘
+                                    │ (Koneksi Internal Port 3306)
+                                    │ Dikendalikan Penuh oleh Eloquent ORM
+                        ┌───────────┴───────────┐
+                        │    BACKEND LARAVEL    │
+                        │    (team_match_web)   │
+                        └─────▲───────────▲─────┘
+                              │           │
+     (A) REST API Endpoint    │           │ (B) Web Controller & Filament Admin
+     Header: Bearer Token     │           │     Otentikasi: Session + CSRF
+     Format: JSON Response    │           │     Tampilan: Blade / Filament Dashboard
+                              │           │
+           ┌──────────────────┴──┐     ┌──┴────────────────────────────────┐
+           │   FLUTTER MOBILE    │     │      PORTAL WEB TEAMMATCH         │
+           │     (Mahasiswa)     │     │  • Web Mahasiswa (Fitur sama)     │
+           │ • Cari Proyek       │     │  • Web Admin Panel (Monitoring,   │
+           │ • Lamar & Undangan  │     │    Validasi, SPK SAW, & Laporan)  │
+           │ • SPK Rekomendasi   │     └───────────────────────────────────┘
+           │ • Chat 1-on-1       │
+           └─────────────────────┘
+    </div>
+
+    <!-- Struktur Folder Monorepo -->
+    <h2>3. Rancangan Susunan Folder Projek</h2>
+    <p>Struktur folder berikut merupakan standar industri yang memudahkan seluruh anggota tim bekerja bersama:</p>
+    <div class="code-block">
+TeamMatcchapps/
+│
+├── team_match_mobile/               &lt;-- APLIKASI MOBILE (FLUTTER)
+│   ├── android/                     &lt;-- Konfigurasi build APK Android
+│   ├── lib/
+│   │   ├── app/                     &lt;-- Router, Theme, Bottom Navigation Shell
+│   │   ├── core/                    &lt;-- Warna, Typography, Model DTO
+│   │   └── features/
+│   │       ├── auth/                &lt;-- Login / Register Mahasiswa
+│   │       ├── discovery/           &lt;-- Jelajah Proyek PJBL
+│   │       ├── projects/            &lt;-- Kelola Proyek, Pelamar, & Undangan
+│   │       ├── recommendations/     &lt;-- SPK SAW Rekomendasi Rekan Tim
+│   │       ├── competitions/        &lt;-- Katalog Lomba & Pengingat Deadline
+│   │       └── chat/                &lt;-- Percakapan Privat Mahasiswa
+│   └── pubspec.yaml                 &lt;-- Dependensi Flutter
+│
+├── team_match_web/                  &lt;-- BACKEND & WEB PORTAL (LARAVEL)
+│   ├── app/
+│   │   ├── Http/Controllers/Api/    &lt;-- REST API Endpoint JSON untuk Flutter
+│   │   ├── Http/Controllers/Web/    &lt;-- Controller Halaman Web Mahasiswa
+│   │   ├── Filament/Resources/      &lt;-- Resource Panel Admin (Filament v3)
+│   │   └── Models/                  &lt;-- Eloquent Models (User, Project, dll)
+│   ├── database/migrations/        &lt;-- Skema Tabel Terpusat (MySQL)
+│   ├── routes/
+│   │   ├── api.php                  &lt;-- Endpoint API Mobile (/api/v1/...)
+│   │   └── web.php                  &lt;-- Halaman Web & Dashboard Admin
+│   └── composer.json                &lt;-- Dependensi PHP/Laravel
+│
+├── PANDUAN_ARSITEKTUR_...md         &lt;-- Berkas panduan Markdown
+├── PANDUAN_ARSITEKTUR_...html       &lt;-- Berkas panduan Web Browser ini
+└── TeamMatch-v1.0.apk               &lt;-- File APK Rilis Terakhir
+    </div>
+
+    <!-- Keamanan -->
+    <h2>4. Mengapa Harus Melalui API Laravel? (Keamanan)</h2>
+    <div class="callout callout-danger">
+      <strong>⚠️ Bahaya Fatal Jika Flutter Konek Langsung ke MySQL:</strong><br>
+      File APK di Android sangat mudah diekstrak menggunakan alat <em>reverse engineering</em> (seperti JADX/APKTool). Jika Anda memasukkan IP server dan password database MySQL di dalam kode Flutter, pihak luar bisa membaca password tersebut dan menghapus seluruh database Anda dari jarak jauh!
+    </div>
+
+    <div class="callout callout-info">
+      <strong> Solusi Aman: Laravel Sebagai Penjaga Gerbang (API Gateway):</strong>
+      <ol style="margin-top: 8px;">
+        <li>Port database MySQL (3306) hanya diizinkan untuk <code>localhost</code> server (tertutup untuk umum).</li>
+        <li>Aplikasi Flutter hanya meminta data via HTTPS JSON dengan <strong>Laravel Sanctum Bearer Token</strong>.</li>
+        <li>Hanya pengguna yang terverifikasi yang bisa mengakses data milik akun mereka sendiri.</li>
+      </ol>
+    </div>
+
+    <!-- Role Based Access Control -->
+    <h2>5. Pembagian Hak Akses (Role-Based Access Control)</h2>
+    <p>Di dalam tabel <code>users</code>, cukup ditambahkan satu kolom <code>role</code>:</p>
+    <div class="code-block">
+role ENUM('mahasiswa', 'dosen', 'admin_jurusan', 'super_admin') DEFAULT 'mahasiswa'
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Fitur Aplikasi</th>
+          <th>Flutter Mobile (Mahasiswa)</th>
+          <th>Web Mahasiswa</th>
+          <th>Web Admin Panel (Filament)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Login & Registrasi</strong></td>
+          <td><span class="badge badge-success">Ya (API Token)</span></td>
+          <td><span class="badge badge-success">Ya (Web Session)</span></td>
+          <td><span class="badge badge-primary">Khusus Admin & Dosen</span></td>
+        </tr>
+        <tr>
+          <td><strong>Jelajah & Lamar Proyek PJBL</strong></td>
+          <td><span class="badge badge-success">Ya</span></td>
+          <td><span class="badge badge-success">Ya</span></td>
+          <td><span class="badge badge-primary">Pantau Data Pelamar</span></td>
+        </tr>
+        <tr>
+          <td><strong>Inisiasi Proyek & Atur Bobot SAW</strong></td>
+          <td><span class="badge badge-success">Ya</span></td>
+          <td><span class="badge badge-success">Ya</span></td>
+          <td><span class="badge badge-primary">Moderasi / Approve</span></td>
+        </tr>
+        <tr>
+          <td><strong>Hitung Rekomendasi (SPK SAW)</strong></td>
+          <td><span class="badge badge-success">Ya (Engine Mobile)</span></td>
+          <td><span class="badge badge-success">Ya (Engine Web)</span></td>
+          <td><span class="badge badge-primary">Simulator & Master Kriteria</span></td>
+        </tr>
+        <tr>
+          <td><strong>Katalog Lomba & Deadline Alert</strong></td>
+          <td><span class="badge badge-success">Bookmark & Notif</span></td>
+          <td><span class="badge badge-success">Lihat & Download</span></td>
+          <td><span class="badge badge-danger">Kelola CRUD Penuh</span></td>
+        </tr>
+        <tr>
+          <td><strong>Intervensi Pasangkan Mahasiswa Tanpa Tim</strong></td>
+          <td><span class="badge badge-danger">Tidak</span></td>
+          <td><span class="badge badge-danger">Tidak</span></td>
+          <td><span class="badge badge-success">Fitur Unggulan Admin</span></td>
+        </tr>
+        <tr>
+          <td><strong>Import Mahasiswa Massal (Excel SIAKAD)</strong></td>
+          <td><span class="badge badge-danger">Tidak</span></td>
+          <td><span class="badge badge-danger">Tidak</span></td>
+          <td><span class="badge badge-success">Upload File .xlsx</span></td>
+        </tr>
+        <tr>
+          <td><strong>Ekspor Laporan Resmi (PDF/Excel)</strong></td>
+          <td><span class="badge badge-danger">Tidak</span></td>
+          <td><span class="badge badge-danger">Tidak</span></td>
+          <td><span class="badge badge-success">Cetak Rekap Tim PJBL</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Langkah Pengerjaan -->
+    <h2>6. Urutan Langkah Pengerjaan Tim (Roadmap)</h2>
+    <ol>
+      <li><strong>Inisialisasi Folder Laravel</strong>:
+        Jalankan <code>composer create-project laravel/laravel team_match_web</code> di dalam folder <code>TeamMatcchapps</code>.
+      </li>
+      <li><strong>Tulis File Migrasi Database Bersama</strong>:
+        Buat tabel <code>users</code>, <code>student_profiles</code>, <code>projects</code>, <code>join_requests</code>, <code>invitations</code>, dan <code>competitions</code>.
+      </li>
+      <li><strong>Pasang Laravel Sanctum & Filament PHP</strong>:
+        Gunakan <strong>Sanctum</strong> untuk API Flutter dan <strong>Filament</strong> untuk membuat dashboard Admin Panel dalam hitungan jam.
+      </li>
+      <li><strong>Hubungkan Flutter ke Endpoint Laravel</strong>:
+        Ganti kelas mock di Flutter (seperti <code>MockProjectRepository</code>) menjadi pemanggilan HTTP asli (<code>http.get</code> / <code>http.post</code>) ke server Laravel.
+      </li>
+    </ol>
+
+    <div class="footer">
+      Dokumen Resmi Arsitektur Sistem TeamMatch PJBL Hub • Semester 5 • Disusun untuk Kemudahan Kolaborasi Tim
+    </div>
+  </div>
+</body>
+</html>

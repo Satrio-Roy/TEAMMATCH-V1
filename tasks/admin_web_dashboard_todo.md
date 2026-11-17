@@ -1,0 +1,27 @@
+# Tasks: Portal Web Admin TeamMatch
+
+- [x] **Phase 1: Shell & Assets Setup**
+  - [x] 1.1 Buat direktori `team_match_admin/` dan struktur subfolder (`assets/css`, `assets/js`, `assets/img`)
+  - [x] 1.2 Salin dan siapkan logo TeamMatch di `team_match_admin/assets/img/logo.png`
+  - [x] 1.3 Buat file CSS kustom `assets/css/admin-custom.css`
+- [x] **Phase 2: Data Store & SAW Calculation Engine**
+  - [x] 2.1 Buat `assets/js/data-store.js` berisi dataset sinkron dengan mobile (mahasiswa, proyek berposter, kompetisi, kriteria SAW)
+  - [x] 2.2 Tambahkan fungsi kalkulator SAW matematika murni ($r_{ij}$ dan $V_i$)
+- [x] **Phase 3: Chart Engine Setup**
+  - [x] 3.1 Buat `assets/js/chart-engine.js` untuk grafik donat distribusi prodi dan batang progres PJBL
+- [x] **Phase 4: Dashboard Shell & Core Views (`index.html`)**
+  - [x] 4.1 Implementasi Shell (Sidebar navigasi, topbar dengan search & profil dosen koordinator)
+  - [x] 4.2 View 1: Ringkasan Dashboard (4 Metrik KPI + Charts + Widget Intervensi)
+  - [x] 4.3 View 2: Manajemen Proyek PJBL (Tabel proyek, thumbnail pamflet, status, tombol aksi)
+  - [x] 4.4 View 3: Data Mahasiswa (Filter prodi, status kepemilikan tim, IPK, aksi sinkron SIAKAD)
+  - [x] 4.5 View 4: Katalog Lomba (Grid kompetisi, countdown, form tambah lomba)
+  - [x] 4.6 View 5: Konfigurasi SPK SAW (Slider bobot kriteria + simulator matriks)
+  - [x] 4.7 View 6: Laporan & Ekspor Data (Cetak PDF & download CSV instan)
+- [x] **Phase 5: Controller & Interactivity (`admin-app.js`)**
+  - [x] 5.1 Tab switching logic & sinkronisasi URL hash
+  - [x] 5.2 Modal controller (Modal Poster Proyek, Modal Intervensi Tim, Modal Tambah Lomba)
+  - [x] 5.3 Filter & search instan pada tabel proyek dan mahasiswa
+  - [x] 5.4 Toast notification system (success/info/warning)
+- [x] **Phase 6: Verification & Final Polish**
+  - [x] 6.1 Uji interaktivitas di browser & periksa error console
+  - [x] 6.2 Buat `team_match_admin/README.md` dengan panduan cara buka dan fitur

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Detail Chat Privat - TeamMatch PJBL Hub</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-variant": "#dae2fd",
+            "on-primary": "#ffffff",
+            "error": "#ba1a1a",
+            "outline": "#737686",
+            "on-secondary": "#ffffff",
+            "primary": "#004ac6",
+            "inverse-on-surface": "#eef0ff",
+            "outline-variant": "#c3c6d7",
+            "tertiary-fixed": "#6bff8f",
+            "on-surface-variant": "#434655",
+            "primary-fixed-dim": "#b4c5ff",
+            "inverse-primary": "#b4c5ff",
+            "surface": "#faf8ff",
+            "on-primary-fixed-variant": "#003ea8",
+            "on-error": "#ffffff",
+            "secondary": "#0060ac",
+            "on-secondary-container": "#003c70",
+            "on-secondary-fixed-variant": "#004883",
+            "inverse-surface": "#283044",
+            "on-tertiary-fixed-variant": "#005321",
+            "on-tertiary-container": "#c1ffc5",
+            "on-primary-fixed": "#00174b",
+            "on-background": "#131b2e",
+            "secondary-fixed-dim": "#a4c9ff",
+            "surface-container-lowest": "#ffffff",
+            "surface-bright": "#faf8ff",
+            "surface-container-low": "#f2f3ff",
+            "on-tertiary": "#ffffff",
+            "surface-dim": "#d2d9f4",
+            "on-error-container": "#93000a",
+            "tertiary-container": "#007e37",
+            "primary-container": "#2563eb",
+            "on-primary-container": "#eeefff",
+            "secondary-container": "#64a8fe",
+            "on-secondary-fixed": "#001c39",
+            "tertiary-fixed-dim": "#4ae176",
+            "surface-container": "#eaedff",
+            "error-container": "#ffdad6",
+            "background": "#faf8ff",
+            "on-surface": "#131b2e",
+            "tertiary": "#006229",
+            "secondary-fixed": "#d4e3ff",
+            "surface-tint": "#0053db",
+            "primary-fixed": "#dbe1ff",
+            "surface-container-high": "#e2e7ff",
+            "surface-container-highest": "#dae2fd",
+            "on-tertiary-fixed": "#002109"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xl": "1.75rem",
+            "space-lg": "1.25rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "margin": "1.25rem",
+            "space-xs": "0.25rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "body-lg": ["Plus Jakarta Sans"],
+            "headline-xl": ["Plus Jakarta Sans"],
+            "title-md": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-lg": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "title-md": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .ambient-glow {
+      background: radial-gradient(circle at 50% -20%, rgba(37, 99, 235, 0.28) 0%, rgba(100, 168, 254, 0.15) 45%, rgba(250, 248, 255, 0) 80%);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface antialiased font-body-md min-h-screen flex justify-center items-start selection:bg-surface-variant">
+<!-- Mobile Screen Frame Container (390px - 430px ergonomic standard preview) -->
+<div class="relative w-full max-w-[430px] min-h-screen bg-background flex flex-col justify-between overflow-x-hidden shadow-2xl shadow-primary/5">
+<!-- Atmospheric Sky Glow Aura -->
+<div class="absolute top-0 left-0 right-0 h-96 ambient-glow pointer-events-none z-0"></div>
+<!-- MAIN CHAT APP WRAPPER -->
+<div class="relative z-10 flex flex-col flex-1 pb-36">
+<!-- TOP BAR / iOS STATUS BAR & HEADER NAVIGATION -->
+<header class="sticky top-0 z-30 bg-background/80 backdrop-blur-xl transition-all">
+<!-- Status Bar Simulation -->
+<div class="flex justify-between items-center px-margin pt-3 pb-1 text-on-surface">
+<span class="font-label-md text-label-md font-semibold tracking-tight">09:41</span>
+<!-- Dynamic Island Capsule Pill -->
+<div class="w-28 h-6 bg-inverse-surface rounded-full flex items-center justify-end px-2 space-x-1">
+<div class="w-2.5 h-2.5 rounded-full bg-primary/40"></div>
+</div>
+<div class="flex items-center space-x-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[16px]">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[16px]">wifi</span>
+<span class="material-symbols-outlined text-[18px]">battery_full</span>
+</div>
+</div>
+<!-- Custom Top Chat Bar with Soft Tactile Navigation -->
+<div class="px-margin py-2 flex items-center justify-between">
+<div class="flex items-center space-x-3">
+<!-- Back Button Circular Pill -->
+<button aria-label="Kembali ke daftar pesan" class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-sm border border-surface-container flex items-center justify-center text-on-surface active:scale-95 transition-transform">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+</button>
+<!-- Peer User Info & Avatar -->
+<div class="flex items-center space-x-2.5">
+<div class="relative">
+<img class="w-11 h-11 rounded-full object-cover shadow-sm ring-2 ring-surface-container-lowest" data-alt="A friendly Indonesian female university student in a clean modern campus environment, wearing a light pastel blue headscarf and navy blazer with bright professional light-mode aesthetic, soft ambient studio lighting, and high-trust academic look." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA0MGY6kSRlvbP78UGOfraYfqS-s6WSH2GkysGBoeG0a63BBYuqClkCApOcZNX0oW4iHs6CIf7ibudQcQGWQXQqsAQTy9durRSWnb3ayPtmTcUOEBbz60U5Ko7uDRZFNQHYUdivuq_0cVYUnMBWmWRFpx4fIzuctCW7PkqZWqoOsPxUcS7uQux5-X2IDOxP1vyqOdvUF2Xfldry-TUasuZwR8vnVBqBUi9_nymLKwMipZP_Q2tyMFyHbw"/>
+<!-- Online Green Dot Indicator -->
+<span class="absolute bottom-0 right-0 w-3 h-3 bg-tertiary-fixed border-2 border-surface-container-lowest rounded-full"></span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center space-x-1.5">
+<h1 class="font-title-md text-title-md font-bold text-on-surface leading-tight">Siti Nurhaliza</h1>
+<span class="material-symbols-outlined text-primary text-[16px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant flex items-center space-x-1">
+<span>Sistem Informasi</span>
+<span class="w-1 h-1 rounded-full bg-outline-variant"></span>
+<span class="text-tertiary font-semibold">Online</span>
+</p>
+</div>
+</div>
+</div>
+<!-- Header Right Quick Actions -->
+<div class="flex items-center space-x-2">
+<button aria-label="Panggilan Suara" class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-sm border border-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-95">
+<span class="material-symbols-outlined text-[20px]">call</span>
+</button>
+<button aria-label="Informasi Proyek" class="w-10 h-10 rounded-full bg-surface-container-lowest shadow-sm border border-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary transition-colors active:scale-95">
+<span class="material-symbols-outlined text-[20px]">more_vert</span>
+</button>
+</div>
+</div>
+<!-- Project Context Notice Banner (Frosted Glass Pill) -->
+<div class="px-margin pt-1 pb-2">
+<div class="bg-surface-variant/40 border border-surface-variant/80 rounded-full px-3.5 py-2 flex items-center justify-between shadow-sm">
+<div class="flex items-center space-x-2 min-w-0">
+<div class="w-6 h-6 rounded-full bg-primary-container text-on-primary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[14px]">school</span>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface truncate">
+<span class="font-bold text-primary">Mode Diskusi:</span> GEMASTIK - Analisis Presensi AI
+              </p>
+</div>
+<a class="flex-shrink-0 font-label-sm text-label-sm font-bold text-primary flex items-center hover:underline pl-2" href="#">
+              Detail <span class="material-symbols-outlined text-[14px] ml-0.5">chevron_right</span>
+</a>
+</div>
+</div>
+</header>
+<!-- CHAT CONVERSATION STREAM -->
+<main class="flex-1 px-margin pt-3 flex flex-col space-y-4">
+<!-- Date Marker Pill -->
+<div class="flex justify-center my-1">
+<span class="bg-surface-container-low text-on-surface-variant/80 font-label-sm text-label-sm px-3.5 py-1 rounded-full border border-surface-variant/40">
+            Hari ini, 24 Mei 2025
+          </span>
+</div>
+<!-- Project Invitation Context Card (System Triggered) -->
+<div class="bg-surface-container-lowest rounded-2xl p-3.5 border border-surface-variant/60 shadow-sm flex items-start space-x-3">
+<div class="w-9 h-9 rounded-xl bg-secondary-fixed flex items-center justify-center text-secondary flex-shrink-0">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">group_add</span>
+</div>
+<div class="flex-1">
+<h2 class="font-label-md text-label-md font-bold text-on-surface">Undangan Tim Disetujui</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Siti Nurhaliza telah bergabung sebagai UI/UX Designer &amp; Researcher di tim GEMASTIK.</p>
+<div class="mt-2 flex items-center space-x-2">
+<span class="bg-surface-container px-2 py-0.5 rounded-full font-label-sm text-label-sm text-primary font-medium">SAW Score: 0.942</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Match Rank #1</span>
+</div>
+</div>
+</div>
+<!-- OUTGOING BUBBLE 1 (User / Ahmad Fauzan) -->
+<div class="flex flex-col items-end space-y-1">
+<div class="max-w-[82%] bg-primary-container text-on-primary rounded-3xl rounded-br-sm px-4 py-3 shadow-md shadow-primary-container/20">
+<p class="font-body-md text-body-md leading-relaxed">
+              Halo Siti, join request kamu di proyek aplikasi GEMASTIK sudah saya konfirmasi ya! Selamat bergabung. 🚀
+            </p>
+</div>
+<div class="flex items-center space-x-1 pr-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant/70">16:18</span>
+<span class="material-symbols-outlined text-primary text-[15px]" style="font-variation-settings: 'FILL' 1;">done_all</span>
+</div>
+</div>
+<!-- INCOMING BUBBLE 1 (Siti Nurhaliza) -->
+<div class="flex items-end space-x-2.5 max-w-[86%]">
+<img class="w-8 h-8 rounded-full object-cover flex-shrink-0 mb-5 shadow-xs" data-alt="A friendly Indonesian female university student in a clean modern campus environment, wearing a light pastel blue headscarf and navy blazer with bright professional light-mode aesthetic, soft ambient studio lighting, and high-trust academic look." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCjwnNFw7_WhN-0wJvzjorK9J23tAIIHoQZ8dZ_U5R8yIR9ZBClW1_1_X8enWXxuZqXtH8PmJYQiK1BgpobPficOyUxaU62twKsM-Hl3RMLx2OC1HYwOYj34guo0-sc-p3WQ-xNJP12oS5WGqkEyO2ka8-xfvrTJiVoGuI7yW6C6Ewmnh0Ap4FueE7kaoIqpVAcerpkAGVjcccx6WxQ46mI6mFkhImYqkEaL0BQFOGcEoLLwJW-U0VOLQ"/>
+<div class="flex flex-col space-y-1">
+<div class="bg-surface-container-lowest text-on-surface rounded-3xl rounded-bl-sm px-4 py-3 shadow-sm border border-surface-variant/60">
+<p class="font-body-md text-body-md leading-relaxed">
+                Bagus sekali, terima kasih banyak Ahmad! Senang bisa bergabung di tim ini. Nanti sore kita bahas jadwal pembagian modul proyek PJBL ya?
+              </p>
+</div>
+<div class="flex items-center space-x-1 pl-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant/70">16:20</span>
+</div>
+</div>
+</div>
+<!-- OUTGOING BUBBLE 2 (User / Ahmad Fauzan) with Shared Attachment Module -->
+<div class="flex flex-col items-end space-y-1">
+<div class="max-w-[85%] bg-primary-container text-on-primary rounded-3xl rounded-br-sm px-4 py-3 shadow-md shadow-primary-container/20">
+<p class="font-body-md text-body-md leading-relaxed">
+              Siap! Saya sudah upload draft proposal dan arsitektur sistem di repo tim. Nanti kita review bareng di sesi sync.
+            </p>
+<!-- Embedded Document Preview inside Bubble -->
+<div class="mt-2.5 bg-on-primary/10 backdrop-blur-sm rounded-2xl p-2.5 flex items-center justify-between border border-on-primary/20">
+<div class="flex items-center space-x-2.5 overflow-hidden">
+<div class="w-8 h-8 rounded-xl bg-on-primary text-primary flex items-center justify-center flex-shrink-0">
+<span class="material-symbols-outlined text-[18px]">description</span>
+</div>
+<div class="overflow-hidden">
+<p class="font-label-md text-label-md text-on-primary truncate font-semibold">GEMASTIK_Draft_V1.pdf</p>
+<p class="font-label-sm text-label-sm text-on-primary/80">3.4 MB • PDF Document</p>
+</div>
+</div>
+<button aria-label="Unduh Dokumen" class="w-7 h-7 rounded-full bg-on-primary/20 flex items-center justify-center text-on-primary hover:bg-on-primary/30 transition-colors ml-2 flex-shrink-0">
+<span class="material-symbols-outlined text-[16px]">download</span>
+</button>
+</div>
+</div>
+<div class="flex items-center space-x-1 pr-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant/70">16:22</span>
+<span class="material-symbols-outlined text-primary text-[15px]" style="font-variation-settings: 'FILL' 1;">done_all</span>
+</div>
+</div>
+<!-- INCOMING BUBBLE 2 (Siti Nurhaliza - Fast Response & Voice Note Concept) -->
+<div class="flex items-end space-x-2.5 max-w-[86%]">
+<img class="w-8 h-8 rounded-full object-cover flex-shrink-0 mb-5 shadow-xs" data-alt="A friendly Indonesian female university student in a clean modern campus environment, wearing a light pastel blue headscarf and navy blazer with bright professional light-mode aesthetic, soft ambient studio lighting, and high-trust academic look." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAURclg8spXszns7ehdHRMy37tBUl9rmG6mKAd2l1urmvn1R2nMbZ9y09IjxMqXBZxOzK_Hlee6jjG9BiNsSr5lW0FuUE6uYpYhaJfhC-7KtrJyBrQvwE3UbSwjNIpPkvnKJdT9LFFS-FNlTlX3nHPu-9yeughUGqF1Wml-mmDTW0cKiQZcZdZx3z5xNDULt1evg5VqcpX5eIkzS46Wy4i84KKWcufCQyfxhdqx87hDMqWPjxuJyUUx8w"/>
+<div class="flex flex-col space-y-1">
+<div class="bg-surface-container-lowest text-on-surface rounded-3xl rounded-bl-sm px-4 py-3 shadow-sm border border-surface-variant/60">
+<p class="font-body-md text-body-md leading-relaxed">
+                Oke mantap, saya langsung cek dokumennya sekarang! Kebetulan saya juga ada sedikit catatan wireframe flow pengguna.
+              </p>
+</div>
+<div class="flex items-center space-x-1 pl-1.5">
+<span class="font-label-sm text-label-sm text-on-surface-variant/70">16:24</span>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- DOCKED BOTTOM CONTROL SUITE: QUICK SUGGESTIONS + FLOATING INPUT BAR -->
+<div class="fixed bottom-0 left-0 right-0 max-w-[430px] mx-auto z-40 bg-gradient-to-t from-background via-background/95 to-transparent pt-3 pb-6 px-margin">
+<!-- Horizontal Scrollable Quick Suggestion Chips -->
+<div class="flex items-center space-x-2 overflow-x-auto no-scrollbar pb-2.5">
+<button class="flex-shrink-0 bg-surface-container-lowest border border-surface-variant hover:border-primary-container text-on-surface-variant hover:text-primary rounded-full px-3.5 py-1.5 font-label-md text-label-md shadow-xs transition-all active:scale-95 flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-secondary text-[16px]">calendar_month</span>
+<span>Kapan jadwal meeting?</span>
+</button>
+<button class="flex-shrink-0 bg-surface-container-lowest border border-surface-variant hover:border-primary-container text-on-surface-variant hover:text-primary rounded-full px-3.5 py-1.5 font-label-md text-label-md shadow-xs transition-all active:scale-95 flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-primary text-[16px]">view_kanban</span>
+<span>Bisa diskusi modul?</span>
+</button>
+<button class="flex-shrink-0 bg-surface-container-lowest border border-surface-variant hover:border-primary-container text-on-surface-variant hover:text-primary rounded-full px-3.5 py-1.5 font-label-md text-label-md shadow-xs transition-all active:scale-95 flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-tertiary text-[16px]">folder_zip</span>
+<span>Kirim dokumen proyek</span>
+</button>
+<button class="flex-shrink-0 bg-surface-container-lowest border border-surface-variant hover:border-primary-container text-on-surface-variant hover:text-primary rounded-full px-3.5 py-1.5 font-label-md text-label-md shadow-xs transition-all active:scale-95 flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-secondary text-[16px]">thumb_up</span>
+<span>Siap, sepakat!</span>
+</button>
+</div>
+<!-- Modern Frosted Glass Floating Input Field Bar -->
+<div class="bg-surface-container-lowest rounded-full p-1.5 pl-3 border border-surface-variant/80 shadow-xl shadow-primary/10 flex items-center space-x-2">
+<!-- Attachment Action Button -->
+<button aria-label="Lampirkan File Proyek" class="w-9 h-9 rounded-full bg-surface-container-low hover:bg-surface-variant text-on-surface-variant flex items-center justify-center transition-colors flex-shrink-0 active:scale-95">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+<!-- Chat Input Field -->
+<input class="flex-1 bg-transparent border-0 focus:ring-0 text-on-surface placeholder:text-outline font-body-md text-body-md py-2 px-1 focus:outline-none" placeholder="Tulis pesan privat..." type="text"/>
+<!-- Voice Note Microphone Trigger -->
+<button aria-label="Rekam Suara" class="w-9 h-9 rounded-full bg-transparent hover:bg-surface-container-low text-on-surface-variant flex items-center justify-center transition-colors flex-shrink-0 active:scale-95">
+<span class="material-symbols-outlined text-[20px]">mic</span>
+</button>
+<!-- Send Pill Button (Electric Blue) -->
+<button aria-label="Kirim Pesan" class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center shadow-md shadow-primary-container/30 hover:opacity-95 transition-all flex-shrink-0 active:scale-95">
+<span class="material-symbols-outlined text-[18px]">send</span>
+</button>
+</div>
+<!-- Home Indicator Bar for Ergonomic iOS Finish -->
+<div class="w-32 h-1 bg-outline-variant/60 rounded-full mx-auto mt-4"></div>
+</div>
+</div>
+</body></html>

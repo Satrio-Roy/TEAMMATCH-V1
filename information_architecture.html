@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Information Architecture — TeamMatch Mobile</title>
+  <style>
+    :root {
+      --bg-color: #f8fafc;
+      --canvas-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --line-color: #94a3b8;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      
+      /* Level Colors precisely matching the reference image */
+      --c-root: #4338ca;
+      --c-entry: #6366f1;
+      --c-tab: #2563eb;       /* Level 0: Royal Blue (Navbar Buttons) */
+      --c-lvl1: #16a34a;      /* Level 1: Vibrant Green */
+      --c-lvl2: #d97706;      /* Level 2: Golden Amber / Yellow-Orange */
+      --c-lvl3: #dc2626;      /* Level 3: Coral / Red */
+      --c-lvl4: #db2777;      /* Level 4: Magenta / Pink */
+      --c-lvl5: #7c3aed;      /* Level 5: Violet / Purple */
+      --c-lvl6: #0284c7;      /* Level 6: Sky Blue / Cyan */
+      --c-lvl7: #ea580c;      /* Level 7: Tangerine / Orange */
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Control Bar */
+    header.toolbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      z-index: 100;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      flex-shrink: 0;
+    }
+
+    .app-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .app-logo-badge {
+      background: linear-gradient(135deg, #4f46e5, #2563eb);
+      color: white;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .app-titles h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-titles p {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      padding: 7px 12px 7px 32px;
+      font-size: 13px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      outline: none;
+      width: 220px;
+      transition: all 0.2s;
+      background: #f1f5f9;
+    }
+
+    .search-box input:focus {
+      width: 270px;
+      background: #ffffff;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 10px;
+      width: 14px;
+      height: 14px;
+      fill: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .filter-tabs {
+      display: flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+
+    .filter-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .filter-btn:hover {
+      color: var(--text-main);
+    }
+
+    .filter-btn.active {
+      background: #ffffff;
+      color: #2563eb;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    .view-switch {
+      display: flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .view-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    .btn-action {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-main);
+      transition: all 0.15s;
+    }
+
+    .btn-action:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .btn-action.primary {
+      background: #2563eb;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+
+    .btn-action.primary:hover {
+      background: #1d4ed8;
+    }
+
+    /* Main Viewport Area */
+    main.viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      background-color: #ffffff;
+      background-image: 
+        radial-gradient(#e2e8f0 1.2px, transparent 1.2px);
+      background-size: 24px 24px;
+    }
+
+    main.viewport:active {
+      cursor: grabbing;
+    }
+
+    /* Zoom / Canvas Container */
+    #canvas-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      will-change: transform;
+    }
+
+    /* SVG Connecting Lines */
+    svg#diagram-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      overflow: visible;
+      z-index: 1;
+    }
+
+    .tree-line {
+      fill: none;
+      stroke: var(--line-color);
+      stroke-width: 1.8px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.2s, stroke-width 0.2s;
+    }
+
+    .tree-line.active {
+      stroke: #2563eb;
+      stroke-width: 2.5px;
+    }
+
+    /* Node HTML elements */
+    #nodes-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 2;
+    }
+
+    .ia-node {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 9999px; /* Pill / Capsule shape matching the reference image */
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .ia-node:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 5px 12px rgba(0,0,0,0.18);
+      z-index: 50;
+      filter: brightness(1.08);
+    }
+
+    .ia-node.dimmed {
+      opacity: 0.2;
+      filter: grayscale(0.8);
+    }
+
+    .ia-node.highlighted {
+      transform: scale(1.06);
+      box-shadow: 0 0 0 3px #fbbf24, 0 8px 18px rgba(0,0,0,0.25);
+      z-index: 100;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 2px #fbbf24, 0 4px 10px rgba(0,0,0,0.2); }
+      50% { box-shadow: 0 0 0 5px #f59e0b, 0 6px 16px rgba(0,0,0,0.3); }
+      100% { box-shadow: 0 0 0 2px #fbbf24, 0 4px 10px rgba(0,0,0,0.2); }
+    }
+
+    /* Colors by Level matching the reference image */
+    .node-root {
+      background: linear-gradient(135deg, #3730a3, #4338ca);
+      font-size: 14px;
+      padding: 10px 22px;
+      font-weight: 800;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(67, 56, 202, 0.35);
+    }
+
+    .node-entry {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      font-size: 12px;
+      padding: 8px 16px;
+      font-weight: 700;
+      border-radius: 10px;
+    }
+
+    .node-tab {
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      font-size: 13.5px;
+      padding: 9px 20px;
+      font-weight: 700;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+    }
+
+    .node-lvl1 {
+      background: linear-gradient(135deg, #15803d, #16a34a);
+    }
+
+    .node-lvl2 {
+      background: linear-gradient(135deg, #b45309, #d97706);
+    }
+
+    .node-lvl3 {
+      background: linear-gradient(135deg, #b91c1c, #dc2626);
+    }
+
+    .node-lvl4 {
+      background: linear-gradient(135deg, #be185d, #db2777);
+    }
+
+    .node-lvl5 {
+      background: linear-gradient(135deg, #6d28d9, #7c3aed);
+    }
+
+    .node-lvl6 {
+      background: linear-gradient(135deg, #0369a1, #0284c7);
+    }
+
+    .node-lvl7 {
+      background: linear-gradient(135deg, #c2410c, #ea580c);
+    }
+
+    .node-badge {
+      font-size: 8.5px;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.28);
+      font-weight: 700;
+      letter-spacing: 0.25px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    /* Floating Navigation Controls */
+    .floating-tools {
+      position: absolute;
+      bottom: 24px;
+      right: 24px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.1);
+      z-index: 50;
+    }
+
+    .tool-btn {
+      background: transparent;
+      border: none;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      cursor: pointer;
+      color: var(--text-main);
+      font-size: 16px;
+      transition: background 0.15s;
+    }
+
+    .tool-btn:hover {
+      background: #f1f5f9;
+    }
+
+    /* Floating Legend */
+    .floating-legend {
+      position: absolute;
+      bottom: 24px;
+      left: 24px;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 16px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+      z-index: 50;
+      max-width: 340px;
+      transition: all 0.2s;
+    }
+
+    .legend-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .legend-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-items {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .legend-color-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    /* Side Detail Drawer */
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      right: -440px;
+      width: 420px;
+      height: 100vh;
+      background: #ffffff;
+      border-left: 1px solid var(--border-color);
+      box-shadow: -4px 0 20px rgba(0,0,0,0.1);
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      transition: right 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .side-drawer.open {
+      right: 0;
+    }
+
+    .drawer-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      background: #f8fafc;
+    }
+
+    .drawer-title-group h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    .drawer-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .drawer-close-btn {
+      background: transparent;
+      border: none;
+      font-size: 22px;
+      color: var(--text-muted);
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+      border-radius: 6px;
+    }
+
+    .drawer-close-btn:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .drawer-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-card {
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .drawer-card-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .drawer-card-text {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-main);
+    }
+
+    .drawer-badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .drawer-tag {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .drawer-tag.primary {
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 600;
+    }
+
+    .drawer-tag.code {
+      font-family: monospace;
+      font-size: 11px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
+      word-break: break-all;
+    }
+
+    /* Multi-Column View Container */
+    #column-view-container {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow-x: auto;
+      overflow-y: auto;
+      padding: 30px;
+      gap: 24px;
+      background: #f8fafc;
+      z-index: 10;
+    }
+
+    .col-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      width: 340px;
+      min-width: 320px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      flex-shrink: 0;
+      height: fit-content;
+      max-height: calc(100vh - 120px);
+    }
+
+    .col-header {
+      padding: 16px;
+      border-bottom: 1px solid var(--border-color);
+      background: #2563eb;
+      color: #ffffff;
+      border-radius: 13px 13px 0 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .col-header h3 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .col-body {
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .col-tree-item {
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: transform 0.15s;
+    }
+
+    .col-tree-item:hover {
+      transform: translateX(3px);
+    }
+
+    /* Print styling */
+    @media print {
+      header.toolbar, .floating-tools, .floating-legend, .side-drawer {
+        display: none !important;
+      }
+      body {
+        overflow: visible;
+        height: auto;
+        width: auto;
+      }
+      #canvas-container {
+        transform: scale(0.6) !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Toolbar -->
+  <header class="toolbar">
+    <div class="app-title-group">
+      <div class="app-logo-badge">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+        </svg>
+        IA
+      </div>
+      <div class="app-titles">
+        <h1>Information Architecture — TeamMatch Mobile</h1>
+        <p>Struktur Navigasi, Hierarki Halaman, Komponen, dan Alur Fitur Aplikasi Sesuai Kode</p>
+      </div>
+    </div>
+
+    <div class="controls-group">
+      <!-- Search Box -->
+      <div class="search-box">
+        <svg viewBox="0 0 24 24">
+          <path d="M21.71 20.29l-5.4-5.4A8.93 8.93 0 0 0 18 10a9 9 0 1 0-9 9 8.93 8.93 0 0 0 4.89-1.31l5.4 5.4a1 1 0 0 0 1.42-1.42zM4 10a6 6 0 1 1 6 6 6 6 0 0 1-6-6z"/>
+        </svg>
+        <input type="text" id="search-input" placeholder="Cari halaman, fitur, atau kode...">
+      </div>
+
+      <!-- Filter by Tab -->
+      <div class="filter-tabs">
+        <button class="filter-btn active" data-tab="all">Semua Tab</button>
+        <button class="filter-btn" data-tab="tab_beranda">Beranda</button>
+        <button class="filter-btn" data-tab="tab_jelajah">Jelajah</button>
+        <button class="filter-btn" data-tab="tab_rekomendasi">Rekomendasi</button>
+        <button class="filter-btn" data-tab="tab_chat">Chat</button>
+        <button class="filter-btn" data-tab="tab_profil">Profil</button>
+      </div>
+
+      <!-- View Switcher -->
+      <div class="view-switch">
+        <button class="view-btn active" id="btn-view-tree">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 3h6v6H3zM15 15h6v6h-6zM3 15h6v6H3zM6 9v6M9 6h12v12h-3"/>
+          </svg>
+          Diagram Pohon
+        </button>
+        <button class="view-btn" id="btn-view-columns">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="5" height="18" rx="1"/>
+            <rect x="10" y="3" width="5" height="18" rx="1"/>
+            <rect x="17" y="3" width="5" height="18" rx="1"/>
+          </svg>
+          Multi-Kolom
+        </button>
+      </div>
+
+      <!-- Print / PDF -->
+      <button class="btn-action" id="btn-print" title="Cetak atau Simpan PDF">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <path d="M6 14h12v8H6z"/>
+        </svg>
+        Cetak / PDF
+      </button>
+
+      <button class="btn-action primary" id="btn-fit" title="Sesuaikan Tampilan">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+        Fit Layar
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Viewport Area -->
+  <main class="viewport" id="viewport">
+    
+    <!-- Canvas Container (Pannable and Zoomable) -->
+    <div id="canvas-container">
+      <svg id="diagram-svg"></svg>
+      <div id="nodes-container"></div>
+    </div>
+
+    <!-- Multi-Column View Container -->
+    <div id="column-view-container"></div>
+
+    <!-- Floating Navigation Tools -->
+    <div class="floating-tools">
+      <button class="tool-btn" id="btn-zoom-in" title="Perbesar (+)">+</button>
+      <button class="tool-btn" id="btn-zoom-reset" title="Reset Zoom (100%)" style="font-size: 11px; font-weight: bold;">1:1</button>
+      <button class="tool-btn" id="btn-zoom-out" title="Perkecil (-)">−</button>
+      <button class="tool-btn" id="btn-center" title="Tengah Layar">⌖</button>
+    </div>
+
+    <!-- Floating Color Hierarchy Legend -->
+    <div class="floating-legend" id="legend">
+      <div class="legend-header">
+        <div class="legend-title">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 16v-4M12 8h.01"/>
+          </svg>
+          Keterangan Level & Warna
+        </div>
+      </div>
+      <div class="legend-items">
+        <div class="legend-item">
+          <div class="legend-color-dot" style="background: #2563eb;"></div>
+          <span>Navbar Tab (Level 0)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color-dot" style="background: #16a34a;"></div>
+          <span>Section / Fitur (Level 1)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color-dot" style="background: #d97706;"></div>
+          <span>Sub-Fitur / Layar (Level 2)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color-dot" style="background: #dc2626;"></div>
+          <span>Komponen / Form (Level 3)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color-dot" style="background: #db2777;"></div>
+          <span>Aksi / Modal (Level 4)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-color-dot" style="background: #7c3aed;"></div>
+          <span>Sub-Aksi / Detail (Level 5)</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Side Inspector Drawer -->
+  <aside class="side-drawer" id="side-drawer">
+    <div class="drawer-header">
+      <div class="drawer-title-group">
+        <h2 id="drawer-node-title">Judul Komponen</h2>
+        <div class="drawer-subtitle" id="drawer-node-subtitle">Kategori & Level</div>
+      </div>
+      <button class="drawer-close-btn" id="drawer-close-btn">&times;</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="drawer-card">
+        <div class="drawer-card-title">Deskripsi Fitur</div>
+        <div class="drawer-card-text" id="drawer-node-desc">-</div>
+      </div>
+
+      <div class="drawer-card" id="drawer-card-tech">
+        <div class="drawer-card-title">Informasi Teknis & Rute</div>
+        <div class="drawer-badge-row" id="drawer-badges"></div>
+      </div>
+
+      <div class="drawer-card" id="drawer-card-file">
+        <div class="drawer-card-title">File Kode Flutter</div>
+        <div class="drawer-card-text drawer-tag code" id="drawer-node-file">-</div>
+      </div>
+
+      <div class="drawer-card" id="drawer-card-children">
+        <div class="drawer-card-title">Sub-Komponen / Turunan</div>
+        <div class="drawer-badge-row" id="drawer-children-list"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Engine Script -->
+  <script>
+    const iaData = {"title": "TeamMatch Mobile", "subtitle": "Information Architecture (IA) Diagram — Sesuai Pembaruan Terkini Aplikasi Flutter", "root": {"id": "app_root", "name": "TeamMatch Mobile", "level": -1, "type": "root", "category": "Root Application", "desc": "Aplikasi mobile kolaborasi tim PJBL & pusat informasi kompetisi mahasiswa berbasis Flutter dan algoritma SPK Simple Additive Weighting (SAW).", "tech": "Flutter 3.41+ (Dart 3.11+) | Clean Feature-First Architecture | Provider State Management", "children": [{"id": "entry_flow", "name": "Onboarding & Autentikasi", "level": 0, "type": "flow", "category": "Entry Flow", "desc": "Alur masuk aplikasi, pengenalan sistem, autentikasi mahasiswa, dan demo switcher lokal.", "file": "lib/features/auth", "children": [{"id": "onboarding_screen", "name": "Onboarding Screen", "level": 1, "type": "screen", "route": "/onboarding", "file": "lib/features/auth/presentation/screens/onboarding_screen.dart", "desc": "Pengenalan fitur utama: penelusuran proyek PJBL, pencarian rekan tim otomatis, dan transparansi kalkulasi SPK SAW.", "children": [{"id": "onb_slide_1", "name": "Slide 1: Kolaborasi Tim PJBL Terarah", "level": 2, "type": "content"}, {"id": "onb_slide_2", "name": "Slide 2: Rekomendasi SAW Objektif", "level": 2, "type": "content"}, {"id": "onb_slide_3", "name": "Slide 3: Pusat Informasi Lomba Terpadu", "level": 2, "type": "content"}, {"id": "onb_btn_start", "name": "Tombol 'Mulai Sekarang' (Navigasi Login)", "level": 2, "type": "action"}]}, {"id": "login_screen", "name": "Login Screen", "level": 1, "type": "screen", "route": "/login", "file": "lib/features/auth/presentation/screens/login_screen.dart", "desc": "Autentikasi akun mahasiswa demo, validasi email & password, switch akun demo cepat.", "children": [{"id": "login_field_email", "name": "Input Email Mahasiswa", "level": 2, "type": "input"}, {"id": "login_field_pass", "name": "Input Password Mahasiswa", "level": 2, "type": "input"}, {"id": "login_demo_chips", "name": "Pilihan Cepat Akun Demo (Seed Users)", "level": 2, "type": "action"}, {"id": "login_btn_submit", "name": "Tombol 'Masuk Akun' (Validasi Auth)", "level": 2, "type": "action"}, {"id": "login_link_reg", "name": "Tautan 'Daftar Akun Baru' -> Register", "level": 2, "type": "navigation"}]}, {"id": "register_screen", "name": "Register Screen", "level": 1, "type": "screen", "route": "/register", "file": "lib/features/auth/presentation/screens/register_screen.dart", "desc": "Formulir pendaftaran akun mahasiswa baru lengkap dengan atribut akademik.", "children": [{"id": "reg_field_nim", "name": "Input Nomor Induk Mahasiswa (NIM)", "level": 2, "type": "input"}, {"id": "reg_field_name", "name": "Input Nama Lengkap Mahasiswa", "level": 2, "type": "input"}, {"id": "reg_select_prodi", "name": "Dropdown Program Studi (TRPL, TRI, TRE, MI)", "level": 2, "type": "input"}, {"id": "reg_select_cohort", "name": "Pilih Tahun Angkatan (2021-2024)", "level": 2, "type": "input"}, {"id": "reg_btn_submit", "name": "Tombol 'Daftar Akun' (Create Account)", "level": 2, "type": "action"}]}]}]}, "tabs": [{"id": "tab_beranda", "name": "Beranda", "subtitle": "Home", "icon": "home", "route": "/main (Index 0)", "file": "lib/app/presentation/main_shell.dart", "desc": "Halaman beranda utama yang menyajikan greeting, lonceng notifikasi terpadu, hero banner PJBL, portal pusat informasi lomba, 3 kotak aksi cepat, dan lowongan proyek terbaru.", "children": [{"id": "home_header", "name": "Header & Identitas", "level": 1, "type": "section", "desc": "Area identitas mahasiswa yang aktif login dan foto profil avatar.", "children": [{"id": "home_greeting", "name": "Greeting & Sapaan Mahasiswa", "level": 2, "type": "content"}, {"id": "home_avatar", "name": "Avatar / Foto Profil Mahasiswa", "level": 2, "type": "content"}]}, {"id": "home_notif_center", "name": "Pusat Notifikasi", "level": 1, "type": "screen", "route": "/notifications", "file": "lib/app/presentation/notifications_screen.dart", "desc": "Pusat peringatan deadline lomba mendesak serta hub pengarah untuk undangan & permintaan bergabung.", "children": [{"id": "notif_urgent_banner", "name": "Peringatan Deadline Lomba", "level": 2, "type": "component", "desc": "Widget hitung mundur dinamis untuk lomba yang mendekati tenggat pendaftaran.", "children": [{"id": "notif_urgent_cta", "name": "Tombol Buka Katalog Lomba", "level": 3, "type": "navigation", "desc": "Membuka katalog lomba terpusat dengan filter mendesak aktif."}]}, {"id": "notif_tab_invitations", "name": "Tab Undangan Bergabung", "level": 2, "type": "tab", "desc": "Daftar notifikasi ajakan bergabung ke proyek tim dari ketua proyek.", "children": [{"id": "notif_inv_card", "name": "Kartu Notifikasi Undangan Masuk", "level": 3, "type": "card", "desc": "Menampilkan judul proyek, nama pengundang, role yang ditawarkan, dan tanggal.", "children": [{"id": "notif_inv_btn_view", "name": "Tombol 'Lihat Undangan' -> /invitations", "level": 4, "type": "navigation", "desc": "Membuka InvitationsScreen untuk meninjau detail dan menentukan aksi terima/tolak."}]}]}, {"id": "notif_tab_requests", "name": "Tab Permintaan Bergabung", "level": 2, "type": "tab", "desc": "Daftar notifikasi permohonan pelamar mahasiswa yang mendaftar ke proyek user.", "children": [{"id": "notif_req_card", "name": "Kartu Notifikasi Permintaan Pelamar", "level": 3, "type": "card", "desc": "Menampilkan nama pelamar, judul proyek, pesan pengajuan, dan tanggal.", "children": [{"id": "notif_req_btn_view", "name": "Tombol 'Lihat Permintaan' -> /my-projects", "level": 4, "type": "navigation", "desc": "Membuka MyProjectsScreen (Tab Permohonan Masuk) untuk review profil & chat langsung."}]}]}]}, {"id": "home_hero_banner", "name": "Hero Banner PJBL Hub", "level": 1, "type": "section", "desc": "Banner pengantar nilai guna aplikasi dan transparansi algoritma SPK SAW.", "children": [{"id": "home_hero_info", "name": "Penjelasan Algoritma SPK SAW", "level": 2, "type": "content"}, {"id": "home_hero_btn", "name": "Tombol Pintas 'Jelajah Proyek'", "level": 2, "type": "navigation"}]}, {"id": "home_comp_portal", "name": "Pusat Informasi Lomba", "level": 1, "type": "screen", "route": "/competitions", "file": "lib/features/competitions/presentation/screens/competition_catalog_screen.dart", "desc": "Katalog lomba terpusat & terkurasi menjawab keluhan 81.25% responden yang terlambat menerima info lomba.", "children": [{"id": "comp_urgent_badge", "name": "Badge Indikator Mendesak (<7 Hari)", "level": 2, "type": "badge"}, {"id": "comp_catalog_screen", "name": "Katalog Lomba Terpusat", "level": 2, "type": "screen", "desc": "Katalog terstruktur dengan filter deadline dan pencarian bidang lomba.", "children": [{"id": "comp_search_bar", "name": "Search Bar (Judul Lomba & Penyelenggara)", "level": 3, "type": "input"}, {"id": "comp_sort_popup", "name": "Urutkan: Deadline, Hadiah, Terbaru", "level": 3, "type": "action"}, {"id": "comp_deadline_chips", "name": "Filter Deadline: Mendesak, Bulan Ini, Tersimpan", "level": 3, "type": "filter"}, {"id": "comp_category_chips", "name": "Filter Kategori: UI/UX, Dev, AI, Business, KTI", "level": 3, "type": "filter"}, {"id": "comp_reminders_screen", "name": "Pengingat Saya (Reminders)", "level": 3, "type": "screen", "route": "/competition-reminders", "file": "lib/features/competitions/presentation/screens/competition_reminders_screen.dart", "desc": "Daftar lomba yang dipantau dengan simulasi alarm H-7, H-3, dan H-1.", "children": [{"id": "rem_status_indicator", "name": "Status Peringatan: H-7, H-3, H-1", "level": 4, "type": "badge"}, {"id": "rem_btn_toggle", "name": "Tombol Hapus / Batal Pengingat", "level": 4, "type": "action"}]}, {"id": "comp_detail_screen", "name": "Detail Kompetisi", "level": 3, "type": "screen", "route": "/competition-detail", "file": "lib/features/competitions/presentation/screens/competition_detail_screen.dart", "desc": "Informasi komprehensif kompetisi dan integrasi pembentukan tim.", "children": [{"id": "comp_det_timer", "name": "Countdown Timer Pendaftaran", "level": 4, "type": "component"}, {"id": "comp_det_info", "name": "Penyelenggara, Biaya & Total Hadiah", "level": 4, "type": "content"}, {"id": "comp_det_skills", "name": "Keahlian yang Dicari (Skills Tags)", "level": 4, "type": "content"}, {"id": "comp_det_links", "name": "Tautan Juknis Resmi & Web Lomba", "level": 4, "type": "action"}, {"id": "comp_det_rem_btn", "name": "Toggle Bookmark & Ingatkan Deadline", "level": 4, "type": "action"}, {"id": "comp_det_create_team", "name": "Tombol 'Buat Tim Lomba Ini'", "level": 4, "type": "action", "desc": "Membuka form proyek dengan data lomba dan bobot SAW akademik terisi otomatis.", "children": [{"id": "comp_form_prefilled", "name": "Pre-filled ke Form Proyek", "level": 5, "type": "feature"}]}]}]}]}, {"id": "home_shortcuts_row", "name": "3 Kotak Aksi Cepat", "level": 1, "type": "section", "desc": "Tiga kotak aksi pintas di beranda untuk akses cepat fitur-fitur terpenting.", "children": [{"id": "shortcut_create_proj", "name": "1. Buat Proyek", "level": 2, "type": "navigation", "route": "/project-form", "file": "lib/features/projects/presentation/screens/project_form_screen.dart", "desc": "Pintas langsung membuat lowongan proyek PJBL baru."}, {"id": "shortcut_my_proj", "name": "2. Proyek Saya", "level": 2, "type": "navigation", "route": "/my-projects", "file": "lib/features/projects/presentation/screens/my_projects_screen.dart", "desc": "Pintas mengelola proyek inisiasi dan pengajuan pelamar."}, {"id": "shortcut_invitations", "name": "3. Undangan Bergabung", "level": 2, "type": "navigation", "route": "/invitations", "file": "lib/features/projects/presentation/screens/invitations_screen.dart", "desc": "Pintas melihat dan merespon tawaran bergabung ke proyek lain.", "children": [{"id": "inv_list", "name": "Daftar Undangan Proyek Masuk", "level": 3, "type": "content"}, {"id": "inv_chat_btn", "name": "Tombol Chat Pengundang", "level": 3, "type": "action"}, {"id": "inv_accept_btn", "name": "Tombol Terima Undangan", "level": 3, "type": "action"}, {"id": "inv_reject_btn", "name": "Tombol Tolak Undangan", "level": 3, "type": "action"}]}]}, {"id": "home_latest_projects", "name": "Lowongan Proyek Terbaru", "level": 1, "type": "section", "desc": "Feed ringkas 2 proyek PJBL paling baru yang membutuhkan rekan tim.", "children": [{"id": "latest_see_all", "name": "Tombol 'Lihat Semua' -> Tab Jelajah", "level": 2, "type": "navigation"}, {"id": "latest_project_card", "name": "Kartu Proyek Terbaru", "level": 2, "type": "card", "desc": "Ringkasan judul, kuota, skill, share link, bookmark, dan buka detail.", "children": [{"id": "latest_btn_share", "name": "Tombol Share (Salin Link)", "level": 3, "type": "action"}, {"id": "latest_btn_bookmark", "name": "Tombol Bookmark Simpan", "level": 3, "type": "action"}, {"id": "latest_btn_detail", "name": "Buka Detail Proyek", "level": 3, "type": "navigation"}]}]}]}, {"id": "tab_jelajah", "name": "Jelajah", "subtitle": "Explore / Discovery", "icon": "explore", "route": "/main (Index 1)", "file": "lib/features/discovery/presentation/screens/discovery_screen.dart", "desc": "Pusat penelusuran lowongan proyek PJBL dengan search realtime, kategori, filter prodi/angkatan/status, dan akses proyek saya.", "children": [{"id": "disc_search_section", "name": "Pencarian Proyek", "level": 1, "type": "section", "desc": "Pencarian teks bebas yang menyaring judul, deskripsi, dan keahlian secara real-time.", "children": [{"id": "disc_search_input", "name": "Input Search Text Realtime", "level": 2, "type": "input"}, {"id": "disc_search_clear", "name": "Tombol Clear Search", "level": 2, "type": "action"}]}, {"id": "disc_category_scroll", "name": "Kategori Proyek", "level": 1, "type": "section", "desc": "Deretan chips kategori topik proyek PJBL yang dapat digulir horizontal.", "children": [{"id": "cat_all", "name": "Semua Kategori", "level": 2, "type": "filter"}, {"id": "cat_iot", "name": "IoT & Lingkungan", "level": 2, "type": "filter"}, {"id": "cat_edtech", "name": "EdTech", "level": 2, "type": "filter"}, {"id": "cat_health", "name": "Healthcare", "level": 2, "type": "filter"}, {"id": "cat_ai", "name": "Artificial Intelligence", "level": 2, "type": "filter"}, {"id": "cat_mobile", "name": "Mobile App", "level": 2, "type": "filter"}]}, {"id": "disc_filter_modal", "name": "Filter Lanjutan (Modal)", "level": 1, "type": "modal", "desc": "Modal filter komprehensif untuk menyaring target program studi, angkatan, dan status.", "children": [{"id": "filter_prodi", "name": "Target Prodi (TRPL, TRI, TRE, MI)", "level": 2, "type": "filter"}, {"id": "filter_cohort", "name": "Target Angkatan (2021 - 2024)", "level": 2, "type": "filter"}, {"id": "filter_status", "name": "Status Lowongan (Buka / Ditutup)", "level": 2, "type": "filter"}, {"id": "filter_btn_reset", "name": "Tombol Reset Filter", "level": 2, "type": "action"}, {"id": "filter_btn_apply", "name": "Tombol Terapkan Filter", "level": 2, "type": "action"}]}, {"id": "disc_appbar_actions", "name": "Aksi AppBar: Proyek Saya", "level": 1, "type": "section", "desc": "Akses manajemen proyek dan pengajuan mahasiswa langsung dari header Jelajah.", "children": [{"id": "my_projects_screen", "name": "Layar Proyek Saya & Pengajuan", "level": 2, "type": "screen", "route": "/my-projects", "file": "lib/features/projects/presentation/screens/my_projects_screen.dart", "desc": "Manajemen proyek inisiasi dan permohonan pelamar terpusat.", "children": [{"id": "my_proj_tab1", "name": "Tab Proyek Inisiasi Saya", "level": 3, "type": "tab", "desc": "Daftar proyek yang diinisiasi oleh mahasiswa yang sedang login.", "children": [{"id": "my_proj_slot_info", "name": "Status Sisa Kuota Slot", "level": 4, "type": "content"}, {"id": "my_proj_app_count", "name": "Jumlah Pelamar Terdaftar", "level": 4, "type": "content"}, {"id": "my_proj_btn_edit", "name": "Tombol Edit Proyek", "level": 4, "type": "action"}, {"id": "my_proj_btn_delete", "name": "Tombol Hapus Proyek", "level": 4, "type": "action"}]}, {"id": "my_proj_tab2", "name": "Tab Pengajuan Bergabung", "level": 3, "type": "tab", "desc": "Tab manajemen pelamar dengan selector permohonan masuk dan pengajuan saya.", "children": [{"id": "subtab_incoming", "name": "Sub-tab Permohonan Masuk", "level": 4, "type": "subtab", "desc": "Daftar mahasiswa yang mendaftar ke proyek yang dibuat user.", "children": [{"id": "inc_applicant_info", "name": "Info Pelamar & Pesan Motivasi", "level": 5, "type": "content"}, {"id": "inc_btn_chat", "name": "Tombol Chat Langsung Pelamar", "level": 5, "type": "action", "desc": "Membuka room chat privat langsung dengan calon pelamar."}, {"id": "inc_btn_accept", "name": "Terima Pelamar + Catatan Opsional", "level": 5, "type": "action", "desc": "Menerima pelamar dengan opsi menambahkan pesan penjelasan."}, {"id": "inc_btn_reject", "name": "Tolak Pelamar + Catatan Opsional", "level": 5, "type": "action", "desc": "Menolak permohonan dengan opsi memberikan alasan penolakan."}]}, {"id": "subtab_my_apps", "name": "Sub-tab Pengajuan Saya", "level": 4, "type": "subtab", "desc": "Daftar status lamaran user ke proyek mahasiswa lain.", "children": [{"id": "my_app_status", "name": "Badge Status Lamaran", "level": 5, "type": "badge"}, {"id": "my_app_note", "name": "Catatan Tanggapan Pemilik", "level": 5, "type": "content"}, {"id": "my_app_cancel", "name": "Tombol Batalkan Pengajuan", "level": 5, "type": "action"}]}]}]}]}, {"id": "disc_feed_section", "name": "Daftar Lowongan Proyek", "level": 1, "type": "section", "desc": "Daftar kartu proyek interaktif yang sesuai dengan filter dan pencarian.", "children": [{"id": "feed_states", "name": "Status Views: Loading / Empty / Error", "level": 2, "type": "component"}, {"id": "project_card_item", "name": "Kartu Lowongan Proyek", "level": 2, "type": "card", "file": "lib/features/projects/presentation/widgets/project_card.dart", "desc": "Menampilkan poster, sisa slot, batas waktu, tombol share, bookmark, dan buka rincian.", "children": [{"id": "card_share_btn", "name": "Tombol Share (Salin Link)", "level": 3, "type": "action"}, {"id": "card_bookmark_btn", "name": "Tombol Bookmark Simpan", "level": 3, "type": "action"}, {"id": "project_detail_screen", "name": "Detail Lowongan Proyek", "level": 3, "type": "screen", "route": "/project-detail", "file": "lib/features/projects/presentation/screens/project_detail_screen.dart", "desc": "Detail lengkap spesifikasi proyek, alokasi skill slots, profil owner, dan form pendaftaran.", "children": [{"id": "det_poster_banner", "name": "Banner Poster & Kategori", "level": 4, "type": "content"}, {"id": "det_appbar_share", "name": "Tombol Share & Bookmark AppBar", "level": 4, "type": "action"}, {"id": "det_desc_slots", "name": "Deskripsi & Alokasi Kuota per Skill", "level": 4, "type": "content"}, {"id": "det_owner_card", "name": "Kartu Pemilik Proyek", "level": 4, "type": "card", "children": [{"id": "det_owner_chat", "name": "Tombol Chat Pemilik Proyek", "level": 5, "type": "action"}]}, {"id": "det_saw_chart", "name": "Grafik Bobot Penilaian SAW", "level": 4, "type": "component"}, {"id": "det_bottom_actions", "name": "Aksi Bawah (Sesuai Role)", "level": 4, "type": "section", "children": [{"id": "det_guest_apply", "name": "Tombol 'Ajukan Bergabung' (Modal Motivasi)", "level": 5, "type": "action", "desc": "Membuka modal input pesan motivasi & kirim permohonan."}, {"id": "det_applicant_cancel", "name": "Status Pengajuan & Batalkan Pengajuan", "level": 5, "type": "action"}, {"id": "det_owner_manage", "name": "Tombol Kelola Pelamar & Edit Proyek", "level": 5, "type": "action"}]}]}]}]}]}, {"id": "tab_rekomendasi", "name": "Rekomendasi", "subtitle": "SAW Recommendation", "icon": "auto_awesome", "route": "/main (Index 2)", "file": "lib/features/recommendations/presentation/screens/recommendations_screen.dart", "desc": "Engine Sistem Pendukung Keputusan (SPK) Simple Additive Weighting (SAW) untuk perankingan kandidat anggota tim secara transparan dan deterministik.", "children": [{"id": "rec_project_selector", "name": "Pemilih Proyek Target", "level": 1, "type": "section", "desc": "Memilih proyek PJBL yang ingin dicari kandidat anggota timnya.", "children": [{"id": "rec_select_dropdown", "name": "Dropdown Proyek PJBL Aktif", "level": 2, "type": "input"}, {"id": "rec_auto_calc", "name": "Trigger Otomatis Rekalkulasi SAW", "level": 2, "type": "feature"}]}, {"id": "rec_transparency_banner", "name": "Transparansi Metode SAW", "level": 1, "type": "section", "desc": "Penjelasan formulasi SAW dan bobot 6 kriteria benefit proyek terpilih.", "children": [{"id": "saw_formula_norm", "name": "Normalisasi: r_ij = x_ij / max(x_j)", "level": 2, "type": "content"}, {"id": "saw_formula_pref", "name": "Preferensi: V_i = sum(w_j * r_ij)", "level": 2, "type": "content"}, {"id": "saw_6_criteria", "name": "6 Kriteria Penilaian SAW", "level": 2, "type": "component", "desc": "Enam pilar penilaian kecocokan calon rekan tim.", "children": [{"id": "c1_skill", "name": "C1: Kecocokan Skill (Benefit)", "level": 3, "type": "criteria"}, {"id": "c2_interest", "name": "C2: Kecocokan Minat / Topik (Benefit)", "level": 3, "type": "criteria"}, {"id": "c3_prodi", "name": "C3: Kesesuaian Prodi / Kolaborasi", "level": 3, "type": "criteria"}, {"id": "c4_time", "name": "C4: Ketersediaan Waktu / Komitmen", "level": 3, "type": "criteria"}, {"id": "c5_exp", "name": "C5: Pengalaman Proyek & Portofolio", "level": 3, "type": "criteria"}, {"id": "c6_gpa", "name": "C6: Prestasi Akademik / IPK", "level": 3, "type": "criteria"}]}]}, {"id": "rec_ranked_list", "name": "Hasil Perankingan Kandidat", "level": 1, "type": "section", "desc": "Daftar terurut kandidat dari skor V_i tertinggi ke terendah secara deterministik.", "children": [{"id": "rec_states", "name": "Loading Perhitungan SAW & Empty State", "level": 2, "type": "component"}, {"id": "rec_card_item", "name": "Kartu Rekomendasi Kandidat", "level": 2, "type": "card", "file": "lib/features/recommendations/presentation/widgets/recommendation_card.dart", "desc": "Menampilkan badge ranking, label 'Kecocokan', breakdown skor, dan tombol chat cepat.", "children": [{"id": "rec_rank_badge", "name": "Badge Nomor Peringkat (#1, #2, ...)", "level": 3, "type": "badge"}, {"id": "rec_score_badge", "name": "Badge Skor 'XX% Kecocokan'", "level": 3, "type": "badge"}, {"id": "rec_cand_info", "name": "Nama, Avatar, Prodi & Status Waktu", "level": 3, "type": "content"}, {"id": "rec_contrib_bars", "name": "Bar Visualisasi Kontribusi Kriteria", "level": 3, "type": "component"}, {"id": "rec_matched_skills", "name": "Chips Keahlian yang Cocok", "level": 3, "type": "content"}, {"id": "rec_quick_chat", "name": "Tombol Chat Cepat ke Kandidat", "level": 3, "type": "action", "desc": "Membuka room chat 1-on-1 langsung dengan kandidat yang direkomendasikan."}, {"id": "candidate_profile_screen", "name": "Profil Lengkap Kandidat", "level": 3, "type": "screen", "route": "/candidate-profile", "file": "lib/features/recommendations/presentation/screens/candidate_profile_screen.dart", "desc": "Detail lengkap profil mahasiswa: IPK, bio, keahlian, minat topik, dan link portofolio.", "children": [{"id": "cand_header_card", "name": "Avatar, Nama, NIM, Prodi & IPK", "level": 4, "type": "content"}, {"id": "cand_bio_card", "name": "Tentang Saya (Bio) & Status Ketersediaan", "level": 4, "type": "content"}, {"id": "cand_skills_wrap", "name": "Daftar Lengkap Keahlian (Skills)", "level": 4, "type": "content"}, {"id": "cand_interests_wrap", "name": "Daftar Minat & Topik Proyek", "level": 4, "type": "content"}, {"id": "cand_portfolio_links", "name": "Daftar Tautan Portofolio Karya", "level": 4, "type": "content"}, {"id": "cand_btn_chat_sticky", "name": "Tombol Sticky: 'Kirim Pesan Privat'", "level": 4, "type": "action", "desc": "Mengarahkan langsung ke chat room 1-on-1 untuk inisiasi kolaborasi."}]}]}]}]}, {"id": "tab_chat", "name": "Chat", "subtitle": "Direct Messaging", "icon": "chat_bubble", "route": "/main (Index 3)", "file": "lib/features/chat/presentation/screens/inbox_screen.dart", "desc": "Pusat komunikasi percakapan privat 1-on-1 antar mahasiswa untuk koordinasi tim proyek PJBL.", "children": [{"id": "inbox_screen_header", "name": "Layar Inbox Percakapan", "level": 1, "type": "screen", "desc": "Daftar kontak dan riwayat percakapan mahasiswa.", "children": [{"id": "inbox_demo_banner", "name": "Banner Demo Chat 1-on-1", "level": 2, "type": "content"}, {"id": "inbox_btn_refresh", "name": "Tombol Segarkan Pesan (Refresh)", "level": 2, "type": "action"}, {"id": "inbox_empty_state", "name": "Empty State (Ajakan Memulai Chat)", "level": 2, "type": "component"}, {"id": "inbox_conv_tile", "name": "Daftar Percakapan Aktif", "level": 2, "type": "card", "desc": "Tile percakapan dengan avatar, nama lawan bicara, pesan terakhir, dan badge unread.", "children": [{"id": "conv_partner_info", "name": "Avatar, Nama & Program Studi Partner", "level": 3, "type": "content"}, {"id": "conv_snippet", "name": "Cuplikan Pesan Terakhir & Timestamp", "level": 3, "type": "content"}, {"id": "conv_unread_badge", "name": "Badge Pesan Belum Dibaca (Unread)", "level": 3, "type": "badge"}]}]}, {"id": "chat_room_section", "name": "Ruang Percakapan 1-on-1", "level": 1, "type": "screen", "route": "/chat-room", "file": "lib/features/chat/presentation/screens/chat_room_screen.dart", "desc": "Layar obrolan langsung interaktif dengan balasan cepat (Quick Replies).", "children": [{"id": "chat_appbar_info", "name": "AppBar Identitas Partner", "level": 2, "type": "content", "children": [{"id": "chat_btn_view_profile", "name": "Tombol 'Lihat Profil' -> CandidateProfile", "level": 3, "type": "navigation"}]}, {"id": "chat_demo_banner", "name": "Banner Keterangan Demo Sesi Lokal Chat", "level": 2, "type": "content"}, {"id": "chat_messages_stream", "name": "Timeline Aliran Pesan", "level": 2, "type": "component", "children": [{"id": "msg_incoming", "name": "Pesan Masuk (Partner) & Waktu Kirim", "level": 3, "type": "content"}, {"id": "msg_outgoing", "name": "Pesan Keluar (User) & Status Terkirim", "level": 3, "type": "content"}]}, {"id": "chat_quick_replies", "name": "Pintasan Balasan Cepat (Quick Replies)", "level": 2, "type": "component", "desc": "Template pesan cepat untuk inisiasi kolaborasi proyek tanpa mengetik panjang.", "children": [{"id": "qr_1", "name": "Chip: 'Halo! Tertarik kolaborasi di proyek ini?'", "level": 3, "type": "action"}, {"id": "qr_2", "name": "Chip: 'Bisa diskusi singkat mengenai role & jadwal?'", "level": 3, "type": "action"}, {"id": "qr_3", "name": "Chip: 'Portofolio kamu sangat pas dengan kriteria kami.'", "level": 3, "type": "action"}]}, {"id": "chat_input_bar", "name": "Input & Pengiriman Pesan", "level": 2, "type": "component", "children": [{"id": "chat_text_field", "name": "TextField Input Pesan Teks", "level": 3, "type": "input"}, {"id": "chat_send_button", "name": "Tombol Kirim Pesan (Send Icon)", "level": 3, "type": "action"}]}]}]}, {"id": "tab_profil", "name": "Profil", "subtitle": "Profile & Settings", "icon": "person", "route": "/main (Index 4)", "file": "lib/features/profile/presentation/screens/profile_screen.dart", "desc": "Pusat data diri mahasiswa, riwayat keahlian, koleksi proyek tersimpan, switch akun demo, dan pengaturan aplikasi.", "children": [{"id": "profile_header_card", "name": "Header Profil Mahasiswa", "level": 1, "type": "section", "desc": "Informasi utama identitas mahasiswa, status ketersediaan, dan aksi AppBar.", "children": [{"id": "prof_avatar", "name": "Foto Profil / Avatar Mahasiswa", "level": 2, "type": "content"}, {"id": "prof_name_nim", "name": "Nama Lengkap & NIM Mahasiswa", "level": 2, "type": "content"}, {"id": "prof_prodi_cohort", "name": "Badge Prodi (TRPL/TRI/TRE/MI) & Angkatan", "level": 2, "type": "badge"}, {"id": "prof_avail_badge", "name": "Badge Status Ketersediaan Waktu", "level": 2, "type": "badge"}, {"id": "prof_appbar_actions", "name": "AppBar Quick Actions", "level": 2, "type": "section", "children": [{"id": "prof_switch_sheet", "name": "Tombol Switch Akun Demo (Modal Sheet)", "level": 3, "type": "modal", "desc": "Beralih akun mahasiswa demo untuk menguji sudut pandang berbeda."}, {"id": "prof_settings_btn", "name": "Tombol Pengaturan -> SettingsScreen", "level": 3, "type": "navigation"}, {"id": "prof_logout_btn", "name": "Tombol Keluar Akun (ConfirmDialog)", "level": 3, "type": "action"}]}]}, {"id": "profile_stats_row", "name": "Baris Statistik Mahasiswa", "level": 1, "type": "section", "desc": "Ringkasan metrik akademik, aktivitas proyek, dan simpanan mahasiswa.", "children": [{"id": "stat_ipk", "name": "Statistik IPK Mahasiswa (Skala 4.00)", "level": 2, "type": "content"}, {"id": "stat_projects", "name": "Statistik Jumlah Proyek Inisiasi", "level": 2, "type": "content"}, {"id": "stat_skills", "name": "Statistik Jumlah Keahlian (Skills)", "level": 2, "type": "content"}, {"id": "stat_interests", "name": "Statistik Jumlah Minat (Interests)", "level": 2, "type": "content"}, {"id": "stat_saved", "name": "Statistik Proyek Tersimpan (Bookmark)", "level": 2, "type": "content"}]}, {"id": "profile_edit_action", "name": "Aksi Edit Profil", "level": 1, "type": "section", "desc": "Pintas menuju layar pengeditan data diri dan preferensi mahasiswa.", "children": [{"id": "edit_profile_screen", "name": "Layar Edit Profil Saya", "level": 2, "type": "screen", "route": "/edit-profile", "file": "lib/features/profile/presentation/screens/edit_profile_screen.dart", "desc": "Formulir pembaharuan data diri, avatar, bio, IPK, keahlian, minat, dan portofolio.", "children": [{"id": "edit_avatar_picker", "name": "Avatar Picker (URL / Preset Mahasiswa)", "level": 3, "type": "modal", "desc": "Pilihan mengganti foto profil lewat URL atau koleksi avatar representatif."}, {"id": "edit_bio_field", "name": "Input Tentang Saya (Bio Mahasiswa)", "level": 3, "type": "input"}, {"id": "edit_gpa_field", "name": "Input Nilai IPK (0.00 - 4.00)", "level": 3, "type": "input"}, {"id": "edit_avail_dropdown", "name": "Dropdown Ketersediaan (Tersedia/Sibuk)", "level": 3, "type": "input"}, {"id": "edit_skills_tagger", "name": "Tag Manager Keahlian (Skills)", "level": 3, "type": "component"}, {"id": "edit_interests_tagger", "name": "Tag Manager Minat & Topik", "level": 3, "type": "component"}, {"id": "edit_portfolio_manager", "name": "Manager Tautan Portofolio Karya", "level": 3, "type": "component"}, {"id": "edit_btn_save", "name": "Tombol Simpan Perubahan Profil", "level": 3, "type": "action"}]}]}, {"id": "profile_sections_info", "name": "Informasi & Portofolio", "level": 1, "type": "section", "desc": "Paparan lengkap bio, tags keahlian, minat topik, dan link portofolio mahasiswa.", "children": [{"id": "prof_bio_card", "name": "Seksi Tentang Saya (Bio Lengkap)", "level": 2, "type": "content"}, {"id": "prof_skills_cloud", "name": "Seksi Keahlian (Skills Tag Cloud)", "level": 2, "type": "content"}, {"id": "prof_interests_cloud", "name": "Seksi Minat & Topik (Interests Tag)", "level": 2, "type": "content"}, {"id": "prof_portfolio_list", "name": "Seksi Tautan Portofolio Karya", "level": 2, "type": "content"}]}, {"id": "profile_saved_projects", "name": "Lowongan Proyek Tersimpan", "level": 1, "type": "section", "desc": "Koleksi proyek PJBL yang di-bookmark dari halaman Jelajah atau Detail.", "children": [{"id": "saved_badge_count", "name": "Badge Total Proyek Tersimpan", "level": 2, "type": "badge"}, {"id": "saved_empty_state", "name": "Empty State (Panduan Menyimpan Proyek)", "level": 2, "type": "component"}, {"id": "saved_project_items", "name": "Daftar Kartu Proyek yang Disimpan", "level": 2, "type": "card", "desc": "Kartu proyek tersimpan lengkap dengan sisa kuota, tombol hapus simpanan, dan buka detail.", "children": [{"id": "saved_title_cat", "name": "Kategori & Judul Proyek Tersimpan", "level": 3, "type": "content"}, {"id": "saved_slots_info", "name": "Sisa Kuota Slot Anggota Tim", "level": 3, "type": "content"}, {"id": "saved_btn_remove", "name": "Tombol Hapus dari Simpanan", "level": 3, "type": "action"}, {"id": "saved_btn_open", "name": "Tombol Buka Rincian Proyek", "level": 3, "type": "navigation"}]}]}, {"id": "profile_settings_screen", "name": "Pengaturan & Demo Hub", "level": 1, "type": "screen", "route": "/settings", "file": "lib/features/settings/presentation/screens/settings_screen.dart", "desc": "Pusat pengaturan aplikasi, demo switcher, reset data, dan spesifikasi arsitektur.", "children": [{"id": "set_active_student", "name": "Seksi Profil Mahasiswa Aktif", "level": 2, "type": "content"}, {"id": "set_demo_switcher", "name": "Demo Switcher (Ganti Akun Demo)", "level": 2, "type": "action"}, {"id": "set_reset_demo", "name": "Manajemen Sesi: Reset Data Demo", "level": 2, "type": "action"}, {"id": "set_about_app", "name": "Tentang Aplikasi (Spesifikasi Teknis)", "level": 2, "type": "component", "children": [{"id": "about_saw_engine", "name": "Engine SPK: SAW (6 Kriteria)", "level": 3, "type": "content"}, {"id": "about_criteria", "name": "Bobot Kriteria (C1-C6 = 100%)", "level": 3, "type": "content"}, {"id": "about_architecture", "name": "Arsitektur: Feature-First + Repository", "level": 3, "type": "content"}, {"id": "about_api_readiness", "name": "Kesiapan API: Laravel REST & MySQL", "level": 3, "type": "content"}]}, {"id": "set_logout_btn", "name": "Tombol Keluar dari Akun Demo", "level": 2, "type": "action"}]}]}]};
+
+    const viewport = document.getElementById('viewport');
+    const container = document.getElementById('canvas-container');
+    const svg = document.getElementById('diagram-svg');
+    const nodesContainer = document.getElementById('nodes-container');
+    const columnContainer = document.getElementById('column-view-container');
+    const sideDrawer = document.getElementById('side-drawer');
+    const searchInput = document.getElementById('search-input');
+
+    let scale = 0.8;
+    let panX = 40;
+    let panY = 40;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    let allNodes = [];
+    let allLines = [];
+    let currentFilterTab = 'all';
+
+    function getNodeClass(level, type) {
+      if (type === 'root') return 'node-root';
+      if (type === 'flow' || type === 'entry') return 'node-entry';
+      if (level === 0 || type === 'tab_header') return 'node-tab';
+      if (level === 1) return 'node-lvl1';
+      if (level === 2) return 'node-lvl2';
+      if (level === 3) return 'node-lvl3';
+      if (level === 4) return 'node-lvl4';
+      if (level === 5) return 'node-lvl5';
+      if (level === 6) return 'node-lvl6';
+      return 'node-lvl7';
+    }
+
+    // Measure node width based on text length
+    function computeNodeDimensions(node, level) {
+      const textLen = (node.name || '').length;
+      let w = Math.max(textLen * 7.2 + 28, 130);
+      let h = 30;
+
+      if (node.type === 'root') {
+        w = Math.max(textLen * 9.0 + 44, 220);
+        h = 44;
+      } else if (level === 0 || node.type === 'tab_header') {
+        w = Math.max(textLen * 8.2 + 36, 170);
+        h = 38;
+      } else if (level === 1) {
+        w = Math.max(textLen * 7.5 + 30, 150);
+        h = 32;
+      }
+
+      node.w = w;
+      node.h = h;
+    }
+
+    // Recursively compute subtree dimensions
+    function computeSubtreeMetrics(node, level) {
+      computeNodeDimensions(node, level);
+      const children = node.children || [];
+
+      if (children.length === 0) {
+        node.subtreeH = node.h;
+        node.subtreeW = node.w;
+        return;
+      }
+
+      let totalChildH = 0;
+      let maxChildSubtreeW = 0;
+      const yGap = 12;
+
+      children.forEach(child => {
+        computeSubtreeMetrics(child, level + 1);
+        totalChildH += child.subtreeH;
+        if (child.subtreeW > maxChildSubtreeW) {
+          maxChildSubtreeW = child.subtreeW;
+        }
+      });
+
+      totalChildH += (children.length - 1) * yGap;
+
+      node.subtreeH = Math.max(node.h, totalChildH);
+      const xGap = 42;
+      node.subtreeW = node.w + xGap + maxChildSubtreeW;
+    }
+
+    // Recursive subtree positioning
+    function positionSubtree(node, x, y, tabId, level) {
+      node.x = x;
+      node.y = y;
+      node.level = level;
+      node.tabId = tabId;
+      allNodes.push(node);
+
+      const children = node.children || [];
+      if (children.length === 0) return;
+
+      const xGap = 42;
+      const yGap = 12;
+      const childX = x + node.w + xGap;
+
+      let curChildY = y;
+      const childMidYs = [];
+
+      children.forEach(child => {
+        childMidYs.push(curChildY + child.h / 2);
+        positionSubtree(child, childX, curChildY, tabId, level + 1);
+        curChildY += child.subtreeH + yGap;
+      });
+
+      // Orthogonal connector line from Parent to Children
+      const pRightX = node.x + node.w;
+      const pMidY = node.y + node.h / 2;
+      const trunkX = pRightX + xGap / 2;
+
+      // Line from parent to trunk
+      allLines.push({
+        tabId: tabId,
+        path: `M ${pRightX} ${pMidY} H ${trunkX}`
+      });
+
+      // Vertical trunk line spanning all children
+      const minChildY = Math.min(...childMidYs);
+      const maxChildY = Math.max(...childMidYs);
+      const trunkTop = Math.min(pMidY, minChildY);
+      const trunkBottom = Math.max(pMidY, maxChildY);
+
+      allLines.push({
+        tabId: tabId,
+        path: `M ${trunkX} ${trunkTop} V ${trunkBottom}`
+      });
+
+      // Horizontal branches from trunk into each child
+      childMidYs.forEach(cMidY => {
+        allLines.push({
+          tabId: tabId,
+          path: `M ${trunkX} ${cMidY} H ${childX}`
+        });
+      });
+    }
+
+    // Main Layout Calculation
+    function calculateLayout() {
+      allNodes = [];
+      allLines = [];
+
+      // 1. Measure all tabs
+      iaData.tabs.forEach(tab => {
+        computeSubtreeMetrics(tab, 0);
+      });
+
+      const colGap = 50;
+      let totalWidth = 0;
+      iaData.tabs.forEach((tab, i) => {
+        totalWidth += tab.subtreeW;
+        if (i < iaData.tabs.length - 1) totalWidth += colGap;
+      });
+
+      const rootX = 60 + totalWidth / 2;
+      const rootY = 50;
+      const entryY = 140;
+      const tabHeaderY = 240;
+
+      // Root Node
+      const root = iaData.root;
+      computeNodeDimensions(root, -1);
+      root.x = rootX - root.w / 2;
+      root.y = rootY;
+      root.level = -1;
+      root.type = 'root';
+      root.tabId = 'all';
+      allNodes.push(root);
+
+      // Entry Flow Node
+      const entry = iaData.root.children[0];
+      computeNodeDimensions(entry, 0);
+      entry.x = rootX - entry.w / 2;
+      entry.y = entryY;
+      entry.level = 0;
+      entry.type = 'entry';
+      entry.tabId = 'all';
+      allNodes.push(entry);
+
+      // Vertical line: Root -> Entry
+      allLines.push({
+        tabId: 'all',
+        path: `M ${rootX} ${rootY + root.h} V ${entryY}`
+      });
+
+      // Line: Entry -> Horizontal Bus
+      const busY = 195;
+      allLines.push({
+        tabId: 'all',
+        path: `M ${rootX} ${entryY + entry.h} V ${busY}`
+      });
+
+      // Position each Tab Column
+      let curColX = 60;
+      const tabHeaderCenters = [];
+
+      iaData.tabs.forEach((tab, index) => {
+        const tabHeaderX = curColX;
+        const tabCenter = tabHeaderX + tab.w / 2;
+        tabHeaderCenters.push(tabCenter);
+
+        // Position Tab and entire subtree
+        positionSubtree(tab, tabHeaderX, tabHeaderY, tab.id, 0);
+
+        curColX += tab.subtreeW + colGap;
+      });
+
+      // Horizontal bus spanning all tab headers
+      const firstTabCenter = tabHeaderCenters[0];
+      const lastTabCenter = tabHeaderCenters[tabHeaderCenters.length - 1];
+
+      allLines.push({
+        tabId: 'all',
+        path: `M ${firstTabCenter} ${busY} H ${lastTabCenter}`
+      });
+
+      // Vertical drops from bus to each Tab Header
+      tabHeaderCenters.forEach(centerX => {
+        allLines.push({
+          tabId: 'all',
+          path: `M ${centerX} ${busY} V ${tabHeaderY}`
+        });
+      });
+    }
+
+    // Render Canvas
+    function renderDiagram() {
+      svg.innerHTML = '';
+      nodesContainer.innerHTML = '';
+
+      let maxX = 0;
+      let maxY = 0;
+      allNodes.forEach(n => {
+        if (n.x + n.w > maxX) maxX = n.x + n.w;
+        if (n.y + n.h > maxY) maxY = n.y + n.h;
+      });
+
+      const canvasWidth = maxX + 200;
+      const canvasHeight = maxY + 200;
+
+      svg.setAttribute('width', canvasWidth);
+      svg.setAttribute('height', canvasHeight);
+      container.style.width = canvasWidth + 'px';
+      container.style.height = canvasHeight + 'px';
+
+      // 1. Draw SVG Connecting Lines
+      allLines.forEach(line => {
+        const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        pathEl.setAttribute('d', line.path);
+        pathEl.setAttribute('class', 'tree-line');
+        pathEl.dataset.tab = line.tabId || 'all';
+        svg.appendChild(pathEl);
+      });
+
+      // 2. Render Node Pills
+      allNodes.forEach(node => {
+        const nodeEl = document.createElement('div');
+        const colorClass = getNodeClass(node.level, node.type);
+        nodeEl.className = `ia-node ${colorClass}`;
+        nodeEl.id = `node-${node.id}`;
+        nodeEl.dataset.id = node.id;
+        nodeEl.dataset.tab = node.tabId;
+        nodeEl.dataset.name = (node.name || '').toLowerCase();
+
+        nodeEl.style.left = `${node.x}px`;
+        nodeEl.style.top = `${node.y}px`;
+        nodeEl.style.width = `${node.w}px`;
+        nodeEl.style.height = `${node.h}px`;
+
+        let badgeText = '';
+        if (node.type === 'screen') badgeText = 'Layar';
+        else if (node.type === 'modal') badgeText = 'Modal';
+        else if (node.type === 'action') badgeText = 'Aksi';
+        else if (node.type === 'filter') badgeText = 'Filter';
+        else if (node.type === 'criteria') badgeText = 'SAW';
+        else if (node.type === 'tab_header') badgeText = 'Navbar';
+
+        const badgeHtml = badgeText ? `<span class="node-badge">${badgeText}</span>` : '';
+
+        nodeEl.innerHTML = `
+          <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${node.name}</span>
+          ${badgeHtml}
+        `;
+
+        nodeEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openNodeDrawer(node);
+        });
+
+        nodesContainer.appendChild(nodeEl);
+      });
+    }
+
+    // Render Multi-Column View
+    function renderColumnView() {
+      columnContainer.innerHTML = '';
+      iaData.tabs.forEach(tab => {
+        const colEl = document.createElement('div');
+        colEl.className = 'col-card';
+
+        let sectionsHtml = '';
+        (tab.children || []).forEach(sec => {
+          sectionsHtml += `
+            <div class="col-tree-item node-lvl1" onclick="selectNodeById('${sec.id}')">
+              <span>${sec.name}</span>
+              <span class="node-badge">Level 1</span>
+            </div>
+          `;
+          if (sec.children) {
+            sec.children.forEach(sub => {
+              sectionsHtml += `
+                <div class="col-tree-item node-lvl2" style="margin-left: 10px;" onclick="selectNodeById('${sub.id}')">
+                  <span>${sub.name}</span>
+                  <span class="node-badge">${sub.type}</span>
+                </div>
+              `;
+              if (sub.children) {
+                sub.children.forEach(sub3 => {
+                  sectionsHtml += `
+                    <div class="col-tree-item node-lvl3" style="margin-left: 20px;" onclick="selectNodeById('${sub3.id}')">
+                      <span>${sub3.name}</span>
+                    </div>
+                  `;
+                });
+              }
+            });
+          }
+        });
+
+        colEl.innerHTML = `
+          <div class="col-header">
+            <h3>${tab.name}</h3>
+            <span style="font-size: 11px; opacity: 0.9;">(${tab.subtitle})</span>
+          </div>
+          <div class="col-body">
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">${tab.desc}</p>
+            ${sectionsHtml}
+          </div>
+        `;
+        columnContainer.appendChild(colEl);
+      });
+    }
+
+    // Side Drawer Details
+    function openNodeDrawer(node) {
+      document.getElementById('drawer-node-title').textContent = node.name;
+      document.getElementById('drawer-node-subtitle').textContent = `Tipe: ${(node.type || 'Fitur').toUpperCase()} • Level ${node.level >= 0 ? node.level : 'Root'}`;
+      document.getElementById('drawer-node-desc').textContent = node.desc || 'Komponen dan modul fungsional bagian dari arsitektur informasi aplikasi TeamMatch Mobile.';
+
+      const badgesContainer = document.getElementById('drawer-badges');
+      badgesContainer.innerHTML = '';
+
+      if (node.route) {
+        badgesContainer.innerHTML += `<span class="drawer-tag primary">Rute: ${node.route}</span>`;
+      }
+      if (node.tabId && node.tabId !== 'all') {
+        badgesContainer.innerHTML += `<span class="drawer-tag">Tab: ${node.tabId.replace('tab_', '').toUpperCase()}</span>`;
+      }
+      badgesContainer.innerHTML += `<span class="drawer-tag">Kategori: ${node.type || 'komponen'}</span>`;
+
+      const fileCard = document.getElementById('drawer-card-file');
+      const fileEl = document.getElementById('drawer-node-file');
+      if (node.file) {
+        fileCard.style.display = 'block';
+        fileEl.textContent = node.file;
+      } else {
+        fileCard.style.display = 'none';
+      }
+
+      const childrenCard = document.getElementById('drawer-card-children');
+      const childrenList = document.getElementById('drawer-children-list');
+      if (node.children && node.children.length > 0) {
+        childrenCard.style.display = 'block';
+        childrenList.innerHTML = node.children.map(c => `
+          <span class="drawer-tag" style="cursor: pointer;" onclick="selectNodeById('${c.id}')">${c.name}</span>
+        `).join('');
+      } else {
+        childrenCard.style.display = 'none';
+      }
+
+      sideDrawer.classList.add('open');
+    }
+
+    function selectNodeById(id) {
+      const node = allNodes.find(n => n.id === id);
+      if (node) openNodeDrawer(node);
+    }
+
+    // Filter by Tab
+    function filterByTab(tabId) {
+      currentFilterTab = tabId;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabId);
+      });
+
+      const nodeEls = document.querySelectorAll('.ia-node');
+      const lineEls = document.querySelectorAll('.tree-line');
+
+      if (tabId === 'all') {
+        nodeEls.forEach(el => el.classList.remove('dimmed'));
+        lineEls.forEach(el => el.style.opacity = '1');
+      } else {
+        nodeEls.forEach(el => {
+          const isMatch = el.dataset.tab === tabId || el.dataset.tab === 'all';
+          el.classList.toggle('dimmed', !isMatch);
+        });
+        lineEls.forEach(el => {
+          const isMatch = el.dataset.tab === tabId || el.dataset.tab === 'all';
+          el.style.opacity = isMatch ? '1' : '0.12';
+        });
+      }
+    }
+
+    // Search filter
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.trim().toLowerCase();
+      const nodeEls = document.querySelectorAll('.ia-node');
+
+      if (!query) {
+        nodeEls.forEach(el => {
+          el.classList.remove('highlighted');
+          if (currentFilterTab === 'all' || el.dataset.tab === currentFilterTab || el.dataset.tab === 'all') {
+            el.classList.remove('dimmed');
+          } else {
+            el.classList.add('dimmed');
+          }
+        });
+        return;
+      }
+
+      nodeEls.forEach(el => {
+        const text = el.dataset.name;
+        const matches = text.includes(query);
+        el.classList.toggle('highlighted', matches);
+        el.classList.toggle('dimmed', !matches);
+      });
+    });
+
+    // Pan & Zoom
+    function updateTransform() {
+      container.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.ia-node') || e.target.closest('.floating-tools') || e.target.closest('.floating-legend')) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = 1.1;
+      const oldScale = scale;
+      if (e.deltaY < 0) {
+        scale = Math.min(scale * zoomFactor, 2.0);
+      } else {
+        scale = Math.max(scale / zoomFactor, 0.2);
+      }
+      
+      const mouseX = e.clientX;
+      const mouseY = e.clientY;
+      panX = mouseX - (mouseX - panX) * (scale / oldScale);
+      panY = mouseY - (mouseY - panY) * (scale / oldScale);
+      updateTransform();
+    }, { passive: false });
+
+    // Floating Buttons
+    document.getElementById('btn-zoom-in').addEventListener('click', () => {
+      scale = Math.min(scale * 1.2, 2.0);
+      updateTransform();
+    });
+
+    document.getElementById('btn-zoom-out').addEventListener('click', () => {
+      scale = Math.max(scale / 1.2, 0.2);
+      updateTransform();
+    });
+
+    document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+      scale = 1.0;
+      updateTransform();
+    });
+
+    document.getElementById('btn-fit').addEventListener('click', () => {
+      const vWidth = viewport.clientWidth;
+      const vHeight = viewport.clientHeight;
+      const cWidth = container.clientWidth || 3000;
+      const cHeight = container.clientHeight || 1800;
+
+      scale = Math.min((vWidth - 80) / cWidth, (vHeight - 80) / cHeight, 0.85);
+      panX = 30;
+      panY = 30;
+      updateTransform();
+    });
+
+    document.getElementById('btn-center').addEventListener('click', () => {
+      panX = (viewport.clientWidth - container.clientWidth * scale) / 2;
+      panY = 50;
+      updateTransform();
+    });
+
+    document.getElementById('drawer-close-btn').addEventListener('click', () => {
+      sideDrawer.classList.remove('open');
+    });
+
+    document.getElementById('btn-print').addEventListener('click', () => {
+      window.print();
+    });
+
+    // View Switcher
+    const btnViewTree = document.getElementById('btn-view-tree');
+    const btnViewCols = document.getElementById('btn-view-columns');
+
+    btnViewTree.addEventListener('click', () => {
+      btnViewTree.classList.add('active');
+      btnViewCols.classList.remove('active');
+      container.style.display = 'block';
+      columnContainer.style.display = 'none';
+      document.querySelector('.floating-tools').style.display = 'flex';
+      document.querySelector('.floating-legend').style.display = 'block';
+    });
+
+    btnViewCols.addEventListener('click', () => {
+      btnViewCols.classList.add('active');
+      btnViewTree.classList.remove('active');
+      container.style.display = 'none';
+      columnContainer.style.display = 'flex';
+      document.querySelector('.floating-tools').style.display = 'none';
+      document.querySelector('.floating-legend').style.display = 'none';
+      renderColumnView();
+    });
+
+    // Filter Buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterByTab(btn.dataset.tab);
+      });
+    });
+
+    // Initial Execution
+    calculateLayout();
+    renderDiagram();
+    updateTransform();
+
+    setTimeout(() => {
+      document.getElementById('btn-fit').click();
+    }, 120);
+
+  </script>
+</body>
+</html>

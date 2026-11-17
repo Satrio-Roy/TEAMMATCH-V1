@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+
+<html class="light" lang="id"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Rekomendasi Anggota Tim - TeamMatch PJBL</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-primary": "#ffffff",
+            "surface-bright": "#faf8ff",
+            "secondary-fixed-dim": "#a4c9ff",
+            "on-primary-fixed-variant": "#003ea8",
+            "secondary-container": "#64a8fe",
+            "on-surface-variant": "#434655",
+            "surface-variant": "#dae2fd",
+            "background": "#faf8ff",
+            "on-tertiary-fixed-variant": "#005321",
+            "on-background": "#131b2e",
+            "surface-container-lowest": "#ffffff",
+            "on-primary-fixed": "#00174b",
+            "secondary-fixed": "#d4e3ff",
+            "outline-variant": "#c3c6d7",
+            "on-secondary-container": "#003c70",
+            "primary-fixed-dim": "#b4c5ff",
+            "tertiary-fixed-dim": "#4ae176",
+            "on-tertiary": "#ffffff",
+            "error": "#ba1a1a",
+            "on-error": "#ffffff",
+            "inverse-on-surface": "#eef0ff",
+            "outline": "#737686",
+            "tertiary-container": "#007e37",
+            "tertiary": "#006229",
+            "on-secondary-fixed": "#001c39",
+            "surface-container-highest": "#dae2fd",
+            "on-secondary": "#ffffff",
+            "primary-container": "#2563eb",
+            "tertiary-fixed": "#6bff8f",
+            "inverse-surface": "#283044",
+            "error-container": "#ffdad6",
+            "surface-dim": "#d2d9f4",
+            "on-tertiary-container": "#c1ffc5",
+            "surface-tint": "#0053db",
+            "on-tertiary-fixed": "#002109",
+            "secondary": "#0060ac",
+            "primary-fixed": "#dbe1ff",
+            "surface-container-high": "#e2e7ff",
+            "inverse-primary": "#b4c5ff",
+            "surface-container-low": "#f2f3ff",
+            "surface-container": "#eaedff",
+            "surface": "#faf8ff",
+            "on-primary-container": "#eeefff",
+            "on-error-container": "#93000a",
+            "on-surface": "#131b2e",
+            "primary": "#004ac6",
+            "on-secondary-fixed-variant": "#004883"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.25rem",
+            "space-xl": "1.75rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "gutter": "1rem",
+            "space-xs": "0.25rem",
+            "margin": "1.25rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Plus Jakarta Sans"],
+            "headline-lg-mobile": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "headline-xl": ["Plus Jakarta Sans"],
+            "body-md": ["Plus Jakarta Sans"],
+            "title-md": ["Plus Jakarta Sans"],
+            "label-sm": ["Plus Jakarta Sans"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600" }],
+            "headline-lg": ["26px", { "lineHeight": "34px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "headline-xl": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-md": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+      line-height: 1;
+    }
+    /* Ambient backdrop glow mimicking reference */
+    .bg-ambient-aura {
+      background: radial-gradient(circle at 85% 12%, rgba(59, 130, 246, 0.28) 0%, rgba(147, 197, 253, 0.15) 35%, transparent 70%),
+                  radial-gradient(circle at 10% 5%, rgba(99, 102, 241, 0.18) 0%, transparent 50%);
+    }
+    .frosted-glass-pill {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 16px 40px -6px rgba(15, 23, 42, 0.10);
+    }
+    .soft-shadow-card {
+      box-shadow: 0 8px 30px -4px rgba(15, 23, 42, 0.05), 0 2px 8px -2px rgba(15, 23, 42, 0.03);
+    }
+    .active-pill-shadow {
+      box-shadow: 0 8px 20px -2px rgba(37, 99, 235, 0.35);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-background min-h-screen flex justify-center items-center font-body-md antialiased p-0 sm:p-6 select-none">
+<!-- Mobile Simulator Frame -->
+<div class="w-full max-w-[420px] min-h-[915px] bg-surface-bright rounded-none sm:rounded-[48px] overflow-hidden relative shadow-2xl border-0 sm:border-[8px] sm:border-slate-800 flex flex-col justify-between">
+<!-- Atmospheric Ambient Gradient Background -->
+<div class="absolute inset-0 bg-ambient-aura pointer-events-none z-0"></div>
+<!-- MAIN SCROLLABLE CONTENT CANVAS -->
+<div class="relative z-10 flex-1 overflow-y-auto pb-32">
+<!-- iOS Status Bar -->
+<div class="w-full pt-3 px-7 flex justify-between items-center text-on-background font-semibold text-xs tracking-tight">
+<span>9:41</span>
+<!-- Dynamic Island Notch placeholder for clean look -->
+<div class="w-24 h-5 bg-black rounded-full mx-auto"></div>
+<div class="flex items-center space-x-1.5">
+<span class="material-symbols-outlined text-[15px]">signal_cellular_alt</span>
+<span class="material-symbols-outlined text-[15px]">wifi</span>
+<span class="material-symbols-outlined text-[17px]">battery_full</span>
+</div>
+</div>
+<!-- TopAppBar Shared Component -->
+<header class="docked full-width top-0 pt-space-md pb-space-sm bg-transparent flex justify-between items-center w-full px-margin mt-1">
+<div class="flex items-center space-x-3">
+<div class="relative">
+<img class="w-11 h-11 rounded-full object-cover ring-2 ring-surface-container-lowest shadow-sm" data-alt="A clean portrait photo of a smiling Indonesian university student wearing an academic jacket against a bright minimal aesthetic campus background, natural soft lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3N3K1gDE3DwvJvVqJVi0CMrnEQ88H3Kw6nC0UCquZWyoEsvRfDtFeMfx9UxMEtfWtCw4hD0N3Z_hm1BhuI5oNfC7Cu19vnSC6dZ8TrdW-Jf04VxPErQizTMpR4oMIMxzJDEE2yzOp-Yvu1C1zgUuTEreQHZyPyG1KYYBcSpsn86KFDcXp6U7M1hdUxwNkP4FJCfJoHw0X8t778UCiRAF9jsUxNC5-2DFu40RjBRLzo2oYJhG_qStIrQ"/>
+<span class="absolute bottom-0 right-0 w-3 h-3 bg-tertiary-fixed-dim rounded-full ring-2 ring-white"></span>
+</div>
+<div class="flex flex-col">
+<span class="text-label-sm font-label-sm text-on-surface-variant font-medium">Platform Kolaborasi</span>
+<h1 class="text-title-md font-title-md font-bold text-on-surface dark:text-inverse-on-surface tracking-tight">TeamMatch PJBL</h1>
+</div>
+</div>
+<!-- Trailing Notification Icon Pill -->
+<button class="w-11 h-11 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-sm border border-outline-variant/30 hover:bg-surface-container-high active:scale-95 transition-transform duration-200">
+<span class="material-symbols-outlined text-on-surface-variant text-[22px]">notifications</span>
+</button>
+</header>
+<!-- Screen Title Hero -->
+<div class="px-margin mt-3">
+<div class="inline-flex items-center space-x-1.5 px-3 py-1 bg-surface-container rounded-full mb-1.5">
+<span class="material-symbols-outlined text-primary text-[15px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+<span class="text-label-sm font-label-sm text-primary font-semibold">Sistem Pendukung Keputusan</span>
+</div>
+<h2 class="text-headline-lg-mobile font-headline-lg-mobile font-bold text-on-surface tracking-tight">
+          Rekomendasi Anggota Tim
+        </h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5">
+          Pencocokan kandidat berbasis pembobotan objektif SAW untuk proyek terbaik Anda.
+        </p>
+</div>
+<!-- Project Selector Dropdown -->
+<div class="px-margin mt-4">
+<div class="bg-surface-container-lowest rounded-2xl p-space-md border border-outline-variant/40 shadow-sm">
+<label class="block text-label-sm font-label-sm text-on-surface-variant font-medium mb-1.5">
+            Pilih Proyek PJBL untuk Rekomendasi:
+          </label>
+<div class="flex items-center justify-between bg-surface-container-low hover:bg-surface-container px-3.5 py-2.5 rounded-xl transition-colors cursor-pointer border border-outline-variant/30">
+<div class="flex items-center space-x-2.5 overflow-hidden">
+<span class="material-symbols-outlined text-primary text-[20px]">folder_special</span>
+<span class="text-body-md font-body-md font-semibold text-on-surface truncate">
+                Lomba KTI GEMASTIK: Analisis Presensi AI Kampus
+              </span>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant text-[20px] ml-1">expand_more</span>
+</div>
+</div>
+</div>
+<!-- SPK SAW Method Calculation Highlight Card (Atmospheric Banner) -->
+<div class="px-margin mt-3.5">
+<div class="bg-gradient-to-br from-primary-fixed/60 via-surface-container-low to-surface-container-lowest rounded-2xl p-space-md border border-primary-fixed/40 shadow-sm relative overflow-hidden">
+<div class="flex items-start space-x-3">
+<div class="w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">analytics</span>
+</div>
+<div class="flex-1">
+<div class="flex items-center justify-between">
+<span class="text-label-md font-label-md font-bold text-on-surface">Formula Pembobotan SAW</span>
+<span class="text-[10px] font-semibold text-primary bg-primary-fixed px-2 py-0.5 rounded-full">v2.4 Active</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-1.5 leading-relaxed">
+                Perankingan dihitung dengan SPK SAW (<span class="font-medium text-on-surface">Simple Additive Weighting</span>) berdasarkan bobot kriteria: Kecocokan Keahlian (25%), Rekam Jejak (15%), Kesesuaian Peran (10%), Ketersediaan (5%), Pengalaman Lomba (10%), Indeks Prestasi (35%).
+              </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Candidate Ranking Section Header -->
+<div class="px-margin mt-5 flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<span class="text-title-md font-title-md font-bold text-on-surface">Kandidat Teratas</span>
+<span class="bg-surface-container-high text-on-surface font-semibold text-label-sm font-label-sm px-2 py-0.5 rounded-full">2 Ditemukan</span>
+</div>
+<button class="text-label-md font-label-md text-primary font-semibold flex items-center hover:opacity-80">
+          Filter Matriks
+          <span class="material-symbols-outlined text-[16px] ml-0.5">tune</span>
+</button>
+</div>
+<!-- CANDIDATE LIST (Ranked Cards) -->
+<div class="px-margin mt-3 space-y-3.5">
+<!-- CARD 1 (Rank 1 - Top Pick) -->
+<div class="bg-surface-container-lowest rounded-3xl p-space-md border border-outline-variant/30 soft-shadow-card hover:border-primary-fixed-dim transition-all relative">
+<!-- Top Row: Rank, Avatar, Details, Score -->
+<div class="flex items-start justify-between">
+<div class="flex items-center space-x-3">
+<div class="relative">
+<img class="w-13 h-13 w-12 h-12 rounded-2xl object-cover ring-2 ring-primary/20 shadow-sm" data-alt="Modern profile photograph of an energetic male college tech student smiling with modern glasses, soft gradient lighting, clean academic ambiance." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD97Dem1CB4P3ONYVNPXY81mnXedn0qDNyiBDM7AL3i7KcBXIuWkRYWqyO_5Mww_VynSxpvdp3Nhp6wpBirnhuzxcGTGv17KH7Vw3pRgNmbCeOI4lPeH4KqFKp4R-GPmf743ET0XaIb3yigXgqbbG3s2VxWAJ8GZwGAU4qDR_YebLAJFf9QX1zjf15c6WsCXCIpcPL-Sd9-zs_pUblSGL2MYX1McGKU1BEEFi8A5Xa1u321HmhYxhArSw"/>
+<!-- Rank #1 Golden Badge -->
+<div class="absolute -top-1.5 -left-1.5 bg-amber-400 text-amber-950 font-bold text-[10px] px-1.5 py-0.2 rounded-full border border-white shadow-sm flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[10px]" style="font-variation-settings: 'FILL' 1;">star</span>
+                  #1
+                </div>
+</div>
+<div>
+<div class="flex items-center space-x-1.5">
+<h3 class="text-body-lg font-body-lg font-bold text-on-surface">Reza Pratama</h3>
+<span class="material-symbols-outlined text-primary text-[17px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Teknik Informatika • '2022</p>
+</div>
+</div>
+<!-- Score Pill -->
+<div class="bg-emerald-50 text-tertiary-container border border-emerald-200/80 px-2.5 py-1 rounded-full flex items-center space-x-1">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">bolt</span>
+<span class="text-label-md font-label-md font-bold text-tertiary">91.8% Kecocokan</span>
+</div>
+</div>
+<!-- AI / Recommendation Note Box -->
+<div class="mt-3.5 bg-surface-container-low/70 rounded-2xl p-2.5 flex items-start space-x-2 border border-outline-variant/20">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5" style="font-variation-settings: 'FILL' 1;">psychology</span>
+<p class="text-body-sm font-body-sm text-on-surface leading-tight">
+<span class="font-semibold text-primary">Rekomendasi kolaborasi:</span> Program studi sesuai target proyek dengan penguasaan keahlian yang solid.
+            </p>
+</div>
+<!-- Skills Pill Tags -->
+<div class="mt-3 flex flex-wrap gap-1.5">
+<span class="px-2.5 py-1 bg-surface-container text-on-surface text-label-sm font-label-sm font-medium rounded-full">Python</span>
+<span class="px-2.5 py-1 bg-surface-container text-on-surface text-label-sm font-label-sm font-medium rounded-full">Machine Learning</span>
+<span class="px-2.5 py-1 bg-surface-container text-on-surface text-label-sm font-label-sm font-medium rounded-full">TensorFlow</span>
+<span class="px-2.5 py-1 bg-surface-container text-on-surface text-label-sm font-label-sm font-medium rounded-full">Computer Vision</span>
+</div>
+<!-- Action Buttons -->
+<div class="mt-4 pt-3 border-t border-outline-variant/20 flex items-center space-x-2">
+<button class="flex-1 py-2.5 px-3 rounded-full border border-outline-variant/60 bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant font-label-md text-label-md flex items-center justify-center space-x-1.5 transition-colors active:scale-95 duration-150">
+<span class="material-symbols-outlined text-[18px]">query_stats</span>
+<span>Rincian SAW</span>
+</button>
+<button class="flex-1 py-2.5 px-3 rounded-full bg-primary-container text-on-primary font-label-md text-label-md flex items-center justify-center space-x-1.5 active-pill-shadow hover:bg-primary transition-all active:scale-95 duration-150">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+<span>Ajak Chat</span>
+</button>
+</div>
+</div>
+<!-- CARD 2 (Rank 2) -->
+<div class="bg-surface-container-lowest rounded-3xl p-space-md border border-outline-variant/30 soft-shadow-card hover:border-primary-fixed-dim transition-all relative">
+<!-- Top Row: Rank, Avatar, Details, Score -->
+<div class="flex items-start justify-between">
+<div class="flex items-center space-x-3">
+<div class="relative">
+<img class="w-12 h-12 rounded-2xl object-cover ring-2 ring-outline-variant/40 shadow-sm" data-alt="Clean corporate and academic style portrait of a male Asian software engineering student wearing blue shirt in a brightly lit modern study hall." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCEOPI_P_fDWTvq3UmiVrkj6hLTtP1nt4120e7kjnHl7f5EbVafyd7frsH-SYGz9HzB1ahC5YUI_0F_lvaJ3dLB-KXk6xP11YksdpB3aMhcbSTuQiA4fNrfVAoFwVIRJhywHnXs7dponCBTeIfM-jrO-uT8lxU1Dy3cuEKGxGCUYO1SljvxJoO4NQux9e6m7Z1mKPZsFoX7v4vh6P-Yi0Z3I7T9rsRklcCszaHtrckCP1IrzL9mDtTWkw"/>
+<!-- Rank #2 Soft Slate Badge -->
+<div class="absolute -top-1.5 -left-1.5 bg-slate-200 text-slate-700 font-bold text-[10px] px-1.5 py-0.2 rounded-full border border-white shadow-sm flex items-center gap-0.5">
+                  #2
+                </div>
+</div>
+<div>
+<h3 class="text-body-lg font-body-lg font-bold text-on-surface">Ahmad Fauzan</h3>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Teknik Informatika • '2022</p>
+</div>
+</div>
+<!-- Score Pill -->
+<div class="bg-blue-50 text-secondary border border-blue-200/80 px-2.5 py-1 rounded-full flex items-center space-x-1">
+<span class="material-symbols-outlined text-[14px]">speed</span>
+<span class="text-label-md font-label-md font-bold text-secondary">73.8% Kecocokan</span>
+</div>
+</div>
+<!-- Recommendation Note Box -->
+<div class="mt-3.5 bg-surface-container-low/70 rounded-2xl p-2.5 flex items-start space-x-2 border border-outline-variant/20">
+<span class="material-symbols-outlined text-secondary text-[18px] shrink-0 mt-0.5">school</span>
+<p class="text-body-sm font-body-sm text-on-surface leading-tight">
+<span class="font-semibold text-secondary">Kandidat berprestasi:</span> Memiliki rekam jejak akademik cemerlang (IPK 3.78) yang mendukung riset/lomba.
+            </p>
+</div>
+<!-- Skills Pill Tags -->
+<div class="mt-3 flex flex-wrap gap-1.5">
+<span class="px-2.5 py-1 bg-surface-container text-on-surface text-label-sm font-label-sm font-medium rounded-full">Flutter</span>
+<span class="px-2.5 py-1 bg-surface-container text-on-surface text-label-sm font-label-sm font-medium rounded-full">Dart</span>
+<span class="px-2.5 py-1 bg-surface-container text-on-surface text-label-sm font-label-sm font-medium rounded-full">UI/UX</span>
+<span class="px-2.5 py-1 bg-surface-container text-on-surface text-label-sm font-label-sm font-medium rounded-full">Git</span>
+</div>
+<!-- Action Buttons -->
+<div class="mt-4 pt-3 border-t border-outline-variant/20 flex items-center space-x-2">
+<button class="flex-1 py-2.5 px-3 rounded-full border border-outline-variant/60 bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant font-label-md text-label-md flex items-center justify-center space-x-1.5 transition-colors active:scale-95 duration-150">
+<span class="material-symbols-outlined text-[18px]">query_stats</span>
+<span>Rincian SAW</span>
+</button>
+<button class="flex-1 py-2.5 px-3 rounded-full bg-primary-container text-on-primary font-label-md text-label-md flex items-center justify-center space-x-1.5 active-pill-shadow hover:bg-primary transition-all active:scale-95 duration-150">
+<span class="material-symbols-outlined text-[18px]">chat</span>
+<span>Ajak Chat</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Quick Hint / Extra Card Footer -->
+<div class="px-margin mt-4 text-center">
+<p class="text-[11px] text-on-surface-variant/80">
+          Ingin menyesuaikan bobot kriteria? Buka pengaturan matriks proyek untuk menghitung ulang skor SAW.
+        </p>
+</div>
+</div>
+<!-- SHARED COMPONENT: BottomNavBar (Floating Dock) -->
+<!-- Destination count: 5, Active: 'SPK SAW' (Index 2) -->
+<nav class="fixed bottom-0 left-0 w-full z-50 flex justify-center items-center pointer-events-none [&amp;&gt;*]:pointer-events-auto">
+<div class="frosted-glass-pill rounded-full mb-space-lg mx-margin px-3 py-2 flex items-center justify-between gap-1 shadow-2xl shadow-primary/10 ring-1 ring-surface-variant/40 max-w-[380px] w-full">
+<!-- Tab 1: Beranda -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant/70 px-space-sm py-space-xs hover:text-primary transition-colors active:scale-95 transition-transform duration-150" href="#beranda">
+<span class="material-symbols-outlined text-[22px]">home</span>
+<span class="text-label-sm font-label-sm mt-0.5">Beranda</span>
+</a>
+<!-- Tab 2: Jelajah -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant/70 px-space-sm py-space-xs hover:text-primary transition-colors active:scale-95 transition-transform duration-150" href="#jelajah">
+<span class="material-symbols-outlined text-[22px]">explore</span>
+<span class="text-label-sm font-label-sm mt-0.5">Jelajah</span>
+</a>
+<!-- Tab 3: SPK SAW (ACTIVE TAB) -->
+<a class="flex flex-col items-center justify-center bg-primary-container text-on-primary rounded-full px-space-md py-space-xs transition-all active:scale-95 transition-transform duration-150 active-pill-shadow" href="#spk-saw">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">analytics</span>
+<span class="text-label-sm font-label-sm font-bold mt-0.5">SPK SAW</span>
+</a>
+<!-- Tab 4: Chat -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant/70 px-space-sm py-space-xs hover:text-primary transition-colors active:scale-95 transition-transform duration-150" href="#chat">
+<span class="material-symbols-outlined text-[22px]">chat_bubble</span>
+<span class="text-label-sm font-label-sm mt-0.5">Chat</span>
+</a>
+<!-- Tab 5: Profil -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant/70 px-space-sm py-space-xs hover:text-primary transition-colors active:scale-95 transition-transform duration-150" href="#profil">
+<span class="material-symbols-outlined text-[22px]">person</span>
+<span class="text-label-sm font-label-sm mt-0.5">Profil</span>
+</a>
+</div>
+</nav>
+</div>
+</body></html>

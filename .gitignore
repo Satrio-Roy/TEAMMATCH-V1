@@ -1,0 +1,47 @@
+.vercel
+.vercel/
+*/.vercel/
+
+# Dependencies
+node_modules/
+*/node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Production Builds
+dist/
+*/dist/
+build/
+*/build/
+out/
+*/out/
+
+# Environment Variables
+.env
+.env.local
+.env.*.local
+*.env
+
+# Flutter & Dart (team_match_mobile)
+.dart_tool/
+*/.dart_tool/
+.packages
+.pub-cache/
+.pub/
+android/app/debug/
+android/app/profile/
+android/app/release/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+
+# IDE & OS
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+.DS_Store
+Thumbs.db
