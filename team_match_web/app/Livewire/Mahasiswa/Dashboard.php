@@ -15,15 +15,8 @@ class Dashboard extends Component
         $profile = $user->studentProfile;
         $verif = $user->portfolioVerification;
 
-        $projects = Project::where('status', 'open')->orWhere('status', 'approved')->latest()->take(3)->get();
-        $competitions = Competition::where('status', 'Buka')->latest()->take(3)->get();
-
-        // Calculate SAW top recommendation if any project exists
-        $topRecommendations = [];
-        $sampleProject = Project::first();
-        if ($sampleProject) {
-            $topRecommendations = array_slice($sawService->calculateRankings($sampleProject), 0, 3);
-        }
+        $projects = Project::latest()->take(6)->get();
+        $competitions = Competition::latest()->take(3)->get();
 
         return view('livewire.mahasiswa.dashboard', [
             'user' => $user,
@@ -31,7 +24,6 @@ class Dashboard extends Component
             'verif' => $verif,
             'projects' => $projects,
             'competitions' => $competitions,
-            'topRecommendations' => $topRecommendations,
         ])->layout('layouts.app', ['headerTitle' => 'Beranda Mahasiswa']);
     }
 }
