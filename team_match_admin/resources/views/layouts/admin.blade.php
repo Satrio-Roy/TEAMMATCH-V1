@@ -101,7 +101,7 @@
             </div>
             <div class="text-[11px] px-1 text-slate-400 flex justify-between items-center">
                 <span>Laravel Livewire 3</span>
-                <a href="{{ route('mahasiswa.dashboard') }}" class="text-blue-600 hover:underline font-bold text-[10px]">← Portal Mahasiswa</a>
+                <a href="http://localhost:8000" target="_blank" class="text-blue-600 hover:underline font-bold text-[10px]">Portal Mahasiswa (8000) ↗</a>
             </div>
         </div>
     </aside>

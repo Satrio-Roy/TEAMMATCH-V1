@@ -109,7 +109,7 @@
             </div>
             <div class="text-[11px] px-1 text-slate-400 flex justify-between items-center">
                 <span>Laravel Livewire 3</span>
-                <a href="{{ route('admin.dashboard') }}" class="text-blue-600 hover:underline font-bold text-[10px]">Portal Admin →</a>
+                <a href="http://localhost:8001" target="_blank" class="text-blue-600 hover:underline font-bold text-[10px]">Portal Admin (8001) ↗</a>
             </div>
         </div>
     </aside>
