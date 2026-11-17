@@ -1,0 +1,837 @@
+<!-- ==========================================
+     1. PROJECT DETAIL MODAL (Mahasiswa)
+     ========================================== -->
+@if($selectedProjectId)
+    @php
+        $selectedProj = \App\Models\Project::with('members', 'owner')->find($selectedProjectId);
+    @endphp
+    @if($selectedProj)
+        @php
+            $isOwner = $selectedProj->owner_id === $currentStudentId;
+            $isMember = $selectedProj->members->pluck('student_id')->contains($currentStudentId);
+            $isBookmarked = in_array($selectedProj->id, $bookmarkedProjectIds);
+            $remainingSlots = max(0, $selectedProj->member_slots - $selectedProj->filled_slots);
+            $availableRoles = !empty($selectedProj->required_skills) ? $selectedProj->required_skills : ['Anggota Tim'];
+        @endphp
+        <div class="modal-overlay" wire:click.self="closeAllModals">
+            <div class="modal-content" style="max-width: 680px; padding: 26px; max-height: 92vh; overflow-y: auto;">
+                <!-- Header -->
+                <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px; flex-wrap: wrap;">
+                            <span class="badge badge-sky">{{ $selectedProj->category }}</span>
+                            <span class="badge {{ $remainingSlots > 0 ? 'badge-primary' : 'badge-warning' }}">
+                                {{ $remainingSlots > 0 ? "Sisa {$remainingSlots} Slot" : 'Kuota Penuh' }}
+                            </span>
+                            @if($isOwner)
+                                <span class="badge badge-success">Proyek Anda</span>
+                            @elseif($isMember)
+                                <span class="badge badge-success">Anda Terdaftar Sebagai Anggota</span>
+                            @endif
+                        </div>
+                        <h2 style="font-size: 20px; font-weight: 900; color: var(--color-text-primary); line-height: 1.3;">
+                            {{ $selectedProj->title }}
+                        </h2>
+                        <p style="font-size: 12.5px; color: var(--color-text-secondary); margin-top: 4px;">
+                            Inisiator: <strong>{{ $selectedProj->owner_name }}</strong> ({{ $selectedProj->prodi }}) • Batas: {{ $selectedProj->deadline }}
+                        </p>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <button
+                            type="button"
+                            wire:click="toggleProjectBookmark('{{ $selectedProj->id }}')"
+                            class="btn-icon"
+                            title="{{ $isBookmarked ? 'Hapus Simpanan' : 'Simpan Proyek' }}"
+                            style="width: 32px; height: 32px; color: {{ $isBookmarked ? 'var(--color-primary)' : 'inherit' }};"
+                        >
+                            <i data-lucide="bookmark" style="width: 15px; height: 15px; {{ $isBookmarked ? 'fill: currentColor;' : '' }}"></i>
+                        </button>
+                        <button type="button" wire:click="closeAllModals" class="btn-icon" style="width: 32px; height: 32px;">
+                            <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Poster Image -->
+                @if($selectedProj->poster_url)
+                    <div style="border-radius: 14px; overflow: hidden; margin-bottom: 18px; max-height: 220px; border: 1px solid var(--color-border);">
+                        <img src="{{ $selectedProj->poster_url }}" alt="Poster" style="width: 100%; height: 100%; object-fit: cover;" />
+                    </div>
+                @endif
+
+                <!-- Description -->
+                <div style="margin-bottom: 18px;">
+                    <h4 style="font-size: 13.5px; font-weight: 800; color: var(--color-text-primary); margin-bottom: 6px;">
+                        Deskripsi & Sasaran Proyek
+                    </h4>
+                    <p style="font-size: 13px; color: var(--color-text-secondary); line-height: 1.55;">
+                        {{ $selectedProj->description }}
+                    </p>
+                </div>
+
+                <!-- Required Skills -->
+                <div style="margin-bottom: 18px;">
+                    <h4 style="font-size: 13px; font-weight: 800; color: var(--color-text-primary); margin-bottom: 6px;">
+                        Keahlian & Role yang Dibutuhkan:
+                    </h4>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                        @foreach($selectedProj->required_skills ?? [] as $sk)
+                            <span class="badge badge-primary" style="font-size: 11.5px; padding: 4px 10px;">
+                                {{ $sk }}
+                            </span>
+                        @endforeach
+                    </div>
+                </div>
+
+                <!-- Current Members -->
+                <div style="margin-bottom: 22px;">
+                    <h4 style="font-size: 13px; font-weight: 800; color: var(--color-text-primary); margin-bottom: 8px;">
+                        Susunan Anggota Tim ({{ $selectedProj->filled_slots }}/{{ $selectedProj->member_slots }} Terisi):
+                    </h4>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        @foreach($selectedProj->members as $m)
+                            <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--color-surface-variant); border-radius: 10px; border: 1px solid var(--color-border-subtle);">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--color-primary); color: #FFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;">
+                                        {{ $m->name[0] ?? 'M' }}
+                                    </div>
+                                    <div>
+                                        <div style="font-size: 13px; font-weight: 700; color: var(--color-text-primary);">
+                                            {{ $m->name }}
+                                        </div>
+                                        <div style="font-size: 11px; color: var(--color-text-muted);">
+                                            {{ $m->student_id === $selectedProj->owner_id ? 'Ketua Tim & Inisiator' : 'Anggota Tim' }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <span class="badge badge-sky" style="font-size: 11px;">{{ $m->role }}</span>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+
+                <!-- Application Form (Only if not owner and not member and open) -->
+                @if(!$isOwner && !$isMember && $remainingSlots > 0 && $selectedProj->status === 'open')
+                    <div style="background-color: var(--color-primary-pale); border: 1.5px solid var(--color-primary-light); border-radius: 14px; padding: 18px; margin-bottom: 20px;">
+                        <h4 style="font-size: 14.5px; font-weight: 800; color: var(--color-primary-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+                            <i data-lucide="user-plus" style="width: 16px; height: 16px;"></i>
+                            <span>Tertarik Bergabung? Ajukan Lamaran ke Inisiator</span>
+                        </h4>
+
+                        <div style="margin-bottom: 12px;">
+                            <label style="font-size: 12px; font-weight: 700; color: var(--color-primary-dark); display: block; margin-bottom: 4px;">
+                                Pilih Posisi / Role yang Anda Lamar:
+                            </label>
+                            <select wire:model="applyRole" class="input-field" style="height: 38px; font-size: 12.5px; background: #FFFFFF;">
+                                @foreach($availableRoles as $role)
+                                    <option value="{{ $role }}">{{ $role }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div style="margin-bottom: 14px;">
+                            <label style="font-size: 12px; font-weight: 700; color: var(--color-primary-dark); display: block; margin-bottom: 4px;">
+                                Pesan Perkenalan & Motivasi:
+                            </label>
+                            <textarea wire:model="applyMessage" rows="2" class="textarea-field" style="font-size: 12.5px; background: #FFFFFF;" placeholder="Ceritakan keahlian dan kontribusi yang bisa Anda berikan..."></textarea>
+                        </div>
+
+                        <button
+                            type="button"
+                            wire:click="submitApply('{{ $selectedProj->id }}')"
+                            class="btn btn-primary"
+                            style="width: 100%; justify-content: center; font-size: 13px; font-weight: 700; height: 40px;"
+                        >
+                            <i data-lucide="send" style="width: 15px; height: 15px;"></i>
+                            <span>Kirim Pengajuan Lamaran</span>
+                        </button>
+                    </div>
+                @endif
+
+                <!-- Bottom Actions -->
+                <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--color-border); padding-top: 16px;">
+                    <div>
+                        @if(!$isOwner)
+                            <button
+                                type="button"
+                                wire:click="openChatWith('{{ $selectedProj->owner_id }}')"
+                                class="btn btn-sm btn-outline"
+                                style="font-size: 12px;"
+                            >
+                                <i data-lucide="message-square" style="width: 14px; height: 14px;"></i>
+                                <span>Chat Inisiator</span>
+                            </button>
+                        @endif
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        @if($isOwner)
+                            <button
+                                type="button"
+                                wire:click="openProjectForm('{{ $selectedProj->id }}')"
+                                class="btn btn-sm btn-outline"
+                                style="font-size: 12px;"
+                            >
+                                <i data-lucide="edit" style="width: 13px; height: 13px;"></i>
+                                <span>Edit Proyek</span>
+                            </button>
+                        @endif
+                        <button type="button" wire:click="closeAllModals" class="btn btn-sm btn-outline" style="font-size: 12px;">
+                            Tutup
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+@endif
+
+<!-- ==========================================
+     2. PROJECT FORM MODAL (Inisiasi / Edit Proyek)
+     ========================================== -->
+@if($isProjectFormOpen)
+    <div class="modal-overlay" wire:click.self="closeAllModals">
+        <div class="modal-content" style="max-width: 660px; padding: 26px; max-height: 92vh; overflow-y: auto;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border);">
+                <div>
+                    <h3 style="font-size: 18px; font-weight: 900; color: var(--color-text-primary);">
+                        {{ $editingProjectId ? 'Edit Informasi Proyek PJBL' : 'Inisiasi Lowongan Proyek PJBL Baru' }}
+                    </h3>
+                    <p style="font-size: 12px; color: var(--color-text-secondary); margin-top: 2px;">
+                        Tentukan target kuota tim, keahlian yang dicari, dan kriteria kecocokan SPK SAW.
+                    </p>
+                </div>
+                <button type="button" wire:click="closeAllModals" class="btn-icon" style="width: 32px; height: 32px;">
+                    <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+                </button>
+            </div>
+
+            <form wire:submit.prevent="submitProjectForm" style="display: flex; flex-direction: column; gap: 14px;">
+                <div>
+                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 5px;">Judul Proyek:</label>
+                    <input type="text" wire:model="formTitle" required placeholder="Contoh: Sistem Cerdas Pemilah Sampah Berbasis IoT & Mobile" class="input-field" style="height: 40px;" />
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div>
+                        <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 5px;">Kategori Bidang:</label>
+                        <select wire:model="formCategory" class="input-field" style="height: 40px;">
+                            <option value="IoT & Lingkungan">IoT & Lingkungan</option>
+                            <option value="EdTech">EdTech</option>
+                            <option value="Healthcare">Healthcare</option>
+                            <option value="Artificial Intelligence">Artificial Intelligence</option>
+                            <option value="Mobile App">Mobile App</option>
+                            <option value="Sistem Informasi">Sistem Informasi</option>
+                            <option value="FinTech">FinTech</option>
+                            <option value="UI/UX Design">UI/UX Design</option>
+                            <option value="Software Dev">Software Dev</option>
+                            <option value="Data Science">Data Science</option>
+                            <option value="Business">Business</option>
+                            <option value="KTI">KTI</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 5px;">Batas Pendaftaran (Deadline):</label>
+                        <input type="date" wire:model="formDeadline" required class="input-field" style="height: 40px;" />
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div>
+                        <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 5px;">Total Kuota Anggota (Tim):</label>
+                        <input type="number" wire:model="formMemberSlots" min="2" max="6" class="input-field" style="height: 40px;" />
+                    </div>
+
+                    <div>
+                        <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 5px;">URL Gambar Pamflet/Poster:</label>
+                        <input type="text" wire:model="formPosterUrl" placeholder="https://..." class="input-field" style="height: 40px;" />
+                    </div>
+                </div>
+
+                <!-- Suggested Skills -->
+                <div>
+                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 5px;">
+                        Keahlian yang Dibutuhkan (Ketik dipisah koma):
+                    </label>
+                    <input type="text" wire:model="formRequiredSkillsInput" class="input-field" style="height: 40px; margin-bottom: 6px;" />
+                    <div style="display: flex; flex-wrap: wrap; gap: 5px;">
+                        <span style="font-size: 11px; color: var(--color-text-muted); align-self: center;">Saran Cepat:</span>
+                        @foreach(['Flutter', 'Python', 'IoT', 'UI/UX', 'Figma', 'Node.js', 'Machine Learning', 'Docker'] as $sg)
+                            <button
+                                type="button"
+                                onclick="let el = document.querySelector('input[wire\\:model=\'formRequiredSkillsInput\']'); if(!el.value.includes('{{ $sg }}')) { el.value = el.value ? el.value + ', {{ $sg }}' : '{{ $sg }}'; el.dispatchEvent(new Event('input')); }"
+                                style="font-size: 10.5px; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--color-border); background: #FFF; cursor: pointer;"
+                            >
+                                + {{ $sg }}
+                            </button>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div>
+                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 5px;">Deskripsi Proyek & Luaran yang Diharapkan:</label>
+                    <textarea wire:model="formDescription" required rows="3" class="textarea-field" placeholder="Ceritakan tujuan proyek, teknologi yang dipakai, dan pembagian tugas dalam tim..."></textarea>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; border-top: 1px solid var(--color-border); padding-top: 16px;">
+                    <button type="button" wire:click="closeAllModals" class="btn btn-sm btn-outline">Batal</button>
+                    <button type="submit" class="btn btn-sm btn-primary">
+                        {{ $editingProjectId ? 'Simpan Perubahan' : 'Publikasikan Lowongan Proyek' }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+@endif
+
+<!-- ==========================================
+     3. SAW BREAKDOWN MODAL (Matriks Matematis)
+     ========================================== -->
+@if($breakdownCandidateId && $breakdownData)
+    @php
+        $candStudent = $breakdownData['student'];
+    @endphp
+    <div class="modal-overlay" wire:click.self="closeSawBreakdown">
+        <div class="modal-content" style="max-width: 680px; padding: 26px; max-height: 90vh; overflow-y: auto;">
+            <!-- Header -->
+            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); padding-bottom: 16px; margin-bottom: 18px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="width: 38px; height: 38px; border-radius: 10px; background: var(--color-primary); color: #FFF; display: flex; align-items: center; justify-content: center;">
+                        <i data-lucide="calculator" style="width: 18px; height: 18px;"></i>
+                    </div>
+                    <div>
+                        <h3 style="font-size: 16.5px; font-weight: 800; color: var(--color-text-primary);">
+                            Rincian Perhitungan Matematis SPK SAW
+                        </h3>
+                        <p style="font-size: 12px; color: var(--color-text-secondary); margin-top: 2px;">
+                            Kandidat: <strong>{{ $candStudent->name }}</strong> • Proyek: <strong>{{ $sawProject->title ?? 'Proyek' }}</strong>
+                        </p>
+                    </div>
+                </div>
+                <button type="button" wire:click="closeSawBreakdown" class="btn-icon" style="width: 32px; height: 32px;">
+                    <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+                </button>
+            </div>
+
+            <!-- Formula Box -->
+            <div style="padding: 12px 16px; background-color: #F8FAFC; border-radius: 12px; border: 1px solid var(--color-border); margin-bottom: 20px; font-size: 12px; color: var(--color-text-secondary);">
+                <div style="font-weight: 700; color: var(--color-text-primary); margin-bottom: 4px;">
+                    Formula Simple Additive Weighting (SAW):
+                </div>
+                <div>1. Normalisasi Atribut Benefit: <code>r_ij = x_ij / max(x_j)</code></div>
+                <div>2. Nilai Preferensi Akhir: <code>V_i = ∑ (w_j × r_ij)</code></div>
+            </div>
+
+            <!-- Matrix Breakdown Table -->
+            <div style="overflow-x: auto; margin-bottom: 20px;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 12.5px;">
+                    <thead>
+                        <tr style="background-color: var(--color-surface-variant); border-bottom: 2px solid var(--color-border);">
+                            <th style="text-align: left; padding: 10px 12px; font-weight: 700;">Kriteria (C_j)</th>
+                            <th style="text-align: center; padding: 10px; font-weight: 700;">Bobot (w_j)</th>
+                            <th style="text-align: center; padding: 10px; font-weight: 700;">Nilai Mentah (x_ij)</th>
+                            <th style="text-align: center; padding: 10px; font-weight: 700;">Normalisasi (r_ij)</th>
+                            <th style="text-align: right; padding: 10px 12px; font-weight: 700;">Kontribusi (w_j × r_ij)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @php
+                            $critInfo = [
+                                'skill_match' => 'C1: Kecocokan Keahlian (Skill)',
+                                'interest_match' => 'C2: Kecocokan Minat / Topik',
+                                'study_program_match' => 'C3: Kesesuaian Program Studi',
+                                'availability' => 'C4: Ketersediaan Waktu (Komitmen)',
+                                'experience' => 'C5: Pengalaman & Portofolio',
+                                'gpa' => 'C6: Prestasi Akademik (IPK)',
+                            ];
+                        @endphp
+                        @foreach($critInfo as $key => $label)
+                            @php
+                                $w = (float) ($customSawWeights[$key] ?? 0.0);
+                                $raw = (float) ($breakdownData['rawValues'][$key] ?? 0.0);
+                                $norm = (float) ($breakdownData['normalizedValues'][$key] ?? 0.0);
+                                $contrib = (float) ($breakdownData['criterionContributions'][$key] ?? 0.0);
+                            @endphp
+                            <tr style="border-bottom: 1px solid var(--color-border-subtle);">
+                                <td style="padding: 10px 12px; font-weight: 600;">{{ $label }}</td>
+                                <td style="text-align: center; padding: 10px; font-weight: 700; color: var(--color-primary);">{{ round($w * 100) }}%</td>
+                                <td style="text-align: center; padding: 10px;">{{ number_format($raw, 2) }}</td>
+                                <td style="text-align: center; padding: 10px; font-weight: 600;">{{ number_format($norm, 2) }}</td>
+                                <td style="text-align: right; padding: 10px 12px; font-weight: 700; color: var(--color-primary-dark);">{{ number_format($contrib, 4) }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                    <tfoot>
+                        <tr style="background-color: var(--color-primary-pale); border-top: 2px solid var(--color-primary-light);">
+                            <td colspan="4" style="padding: 12px; font-weight: 800; color: var(--color-primary-dark);">
+                                Total Nilai Preferensi Akhir (V_i)
+                            </td>
+                            <td style="padding: 12px; text-align: right; font-weight: 900; font-size: 15px; color: var(--color-primary-dark);">
+                                {{ number_format($breakdownData['score'], 4) }} ({{ $breakdownData['matchPercentage'] }}%)
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end;">
+                <button type="button" wire:click="closeSawBreakdown" class="btn btn-primary btn-sm">
+                    Tutup Rincian
+                </button>
+            </div>
+        </div>
+    </div>
+@endif
+
+<!-- ==========================================
+     4. INVITE CANDIDATE MODAL
+     ========================================== -->
+@if($inviteCandidateTargetId)
+    @php
+        $targetCandidate = \App\Models\Student::find($inviteCandidateTargetId);
+        $myOwnedProjects = \App\Models\Project::where('owner_id', $currentStudentId)->get();
+    @endphp
+    @if($targetCandidate)
+        <div class="modal-overlay" wire:click.self="closeAllModals">
+            <div class="modal-content" style="max-width: 520px; padding: 26px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); padding-bottom: 14px; margin-bottom: 16px;">
+                    <div>
+                        <h3 style="font-size: 17px; font-weight: 800; color: var(--color-text-primary);">
+                            Kirim Undangan Kolaborasi Tim
+                        </h3>
+                        <p style="font-size: 12px; color: var(--color-text-secondary); margin-top: 2px;">
+                            Undang <strong>{{ $targetCandidate->name }}</strong> untuk bergabung ke proyek Anda.
+                        </p>
+                    </div>
+                    <button type="button" wire:click="closeAllModals" class="btn-icon" style="width: 32px; height: 32px;">
+                        <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+                    </button>
+                </div>
+
+                @if($myOwnedProjects->isEmpty())
+                    <div style="padding: 20px; text-align: center; background: #FEF2F2; border-radius: 12px; color: #991B1B; font-size: 13px; margin-bottom: 16px;">
+                        Anda belum memiliki proyek yang diinisiasi sendiri untuk mengundang anggota. Inisiasi proyek baru terlebih dahulu.
+                    </div>
+                    <div style="display: flex; justify-content: flex-end;">
+                        <button type="button" wire:click="closeAllModals" class="btn btn-sm btn-outline">Tutup</button>
+                    </div>
+                @else
+                    <form wire:submit.prevent="submitInvitation" style="display: flex; flex-direction: column; gap: 14px;">
+                        <div>
+                            <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 5px;">Pilih Proyek:</label>
+                            <select wire:model="inviteCandidateProjectId" class="input-field" style="height: 40px; font-size: 13px;">
+                                @foreach($myOwnedProjects as $proj)
+                                    <option value="{{ $proj->id }}">{{ $proj->title }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div>
+                            <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 5px;">Peran / Role yang Ditawarkan:</label>
+                            <input type="text" wire:model="inviteRoleOffered" required class="input-field" style="height: 40px;" placeholder="Contoh: Mobile Developer, UI/UX Designer..." />
+                        </div>
+
+                        <div>
+                            <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 5px;">Pesan Undangan Personal:</label>
+                            <textarea wire:model="inviteMessage" rows="3" class="textarea-field" placeholder="Ceritakan kenapa keahlian beliau sangat dibutuhkan di tim..."></textarea>
+                        </div>
+
+                        <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
+                            <button type="button" wire:click="closeAllModals" class="btn btn-sm btn-outline">Batal</button>
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                                <span>Kirim Undangan Sekarang</span>
+                            </button>
+                        </div>
+                    </form>
+                @endif
+            </div>
+        </div>
+    @endif
+@endif
+
+<!-- ==========================================
+     5. CANDIDATE PROFILE MODAL
+     ========================================== -->
+@if($selectedCandidateId)
+    @php
+        $cand = \App\Models\Student::find($selectedCandidateId);
+    @endphp
+    @if($cand)
+        <div class="modal-overlay" wire:click.self="closeAllModals">
+            <div class="modal-content" style="max-width: 540px; padding: 26px; max-height: 90vh; overflow-y: auto;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border);">
+                    <div style="display: flex; align-items: center; gap: 14px;">
+                        <img src="{{ $cand->avatar }}" alt="{{ $cand->name }}" style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--color-primary);" />
+                        <div>
+                            <h3 style="font-size: 17px; font-weight: 800; color: var(--color-text-primary);">
+                                {{ $cand->name }}
+                            </h3>
+                            <p style="font-size: 12px; color: var(--color-text-secondary); margin-top: 2px;">
+                                NIM: {{ $cand->nim }} • {{ $cand->prodi }} (Angkatan {{ $cand->cohort }})
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" wire:click="closeAllModals" class="btn-icon" style="width: 32px; height: 32px;">
+                        <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+                    </button>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px;">
+                    <div class="tm-card" style="padding: 12px; background: var(--color-surface-variant);">
+                        <span style="font-size: 11px; color: var(--color-text-muted);">IPK Kumulatif:</span>
+                        <div style="font-size: 18px; font-weight: 900; color: var(--color-primary);">{{ number_format($cand->gpa, 2) }}</div>
+                    </div>
+                    <div class="tm-card" style="padding: 12px; background: var(--color-surface-variant);">
+                        <span style="font-size: 11px; color: var(--color-text-muted);">Komitmen Waktu:</span>
+                        <div style="font-size: 15px; font-weight: 800; color: var(--color-success); margin-top: 2px;">{{ $cand->hours_available ?? 15 }} Jam/Minggu</div>
+                    </div>
+                </div>
+
+                @if($cand->bio)
+                    <div style="margin-bottom: 16px;">
+                        <h5 style="font-size: 12.5px; font-weight: 800; margin-bottom: 4px;">Tentang Kandidat:</h5>
+                        <p style="font-size: 12.5px; color: var(--color-text-secondary); line-height: 1.45;">{{ $cand->bio }}</p>
+                    </div>
+                @endif
+
+                <div style="margin-bottom: 14px;">
+                    <h5 style="font-size: 12.5px; font-weight: 800; margin-bottom: 6px;">Keahlian Utama:</h5>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                        @foreach($cand->skills ?? [] as $sk)
+                            <span class="badge badge-primary" style="font-size: 11px;">{{ $sk }}</span>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <h5 style="font-size: 12.5px; font-weight: 800; margin-bottom: 6px;">Minat Topik:</h5>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                        @foreach($cand->interests ?? [] as $int)
+                            <span class="badge badge-sky" style="font-size: 11px;">{{ $int }}</span>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 16px;">
+                    <button
+                        type="button"
+                        wire:click="openChatWith('{{ $cand->id }}')"
+                        class="btn btn-sm btn-outline"
+                        style="font-size: 12px;"
+                    >
+                        <i data-lucide="message-square" style="width: 14px; height: 14px;"></i>
+                        <span>Kirim Chat</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        wire:click="openInviteCandidateModal('{{ $cand->id }}')"
+                        class="btn btn-sm btn-primary"
+                        style="font-size: 12px;"
+                    >
+                        <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                        <span>Undang ke Tim</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
+@endif
+
+<!-- ==========================================
+     6. EDIT PROFILE MODAL
+     ========================================== -->
+@if($isEditProfileModalOpen)
+    <div class="modal-overlay" wire:click.self="closeAllModals">
+        <div class="modal-content" style="max-width: 540px; padding: 26px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); padding-bottom: 12px; margin-bottom: 16px;">
+                <h3 style="font-size: 17px; font-weight: 800; color: var(--color-text-primary);">
+                    Edit Profil Mahasiswa
+                </h3>
+                <button type="button" wire:click="closeAllModals" class="btn-icon" style="width: 32px; height: 32px;">
+                    <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+                </button>
+            </div>
+
+            <form wire:submit.prevent="submitEditProfile" style="display: flex; flex-direction: column; gap: 14px;">
+                <div>
+                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">Bio Perkenalan:</label>
+                    <textarea wire:model="editBio" rows="3" class="textarea-field" placeholder="Tuliskan minat dan keahlian utama Anda..."></textarea>
+                </div>
+
+                <div>
+                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">Ketersediaan Waktu (Jam per Minggu):</label>
+                    <input type="number" wire:model="editHoursAvailable" min="5" max="40" class="input-field" style="height: 38px;" />
+                </div>
+
+                <div>
+                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">Keahlian (Pisahkan koma):</label>
+                    <input type="text" wire:model="editSkillsInput" class="input-field" style="height: 38px;" placeholder="Flutter, Dart, Figma, SQL..." />
+                </div>
+
+                <div>
+                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">Minat Topik (Pisahkan koma):</label>
+                    <input type="text" wire:model="editInterestsInput" class="input-field" style="height: 38px;" placeholder="Mobile App, AI, Healthcare, IoT..." />
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px;">
+                    <button type="button" wire:click="closeAllModals" class="btn btn-sm btn-outline">Batal</button>
+                    <button type="submit" class="btn btn-sm btn-primary">Simpan Profil</button>
+                </div>
+            </form>
+        </div>
+    </div>
+@endif
+
+<!-- ==========================================
+     7. FILTER DRAWER MODAL (Discovery)
+     ========================================== -->
+@if($isFilterDrawerOpen)
+    <div class="modal-overlay" wire:click.self="toggleFilterDrawer">
+        <div class="modal-content" style="max-width: 440px; padding: 24px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); padding-bottom: 12px; margin-bottom: 16px;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <i data-lucide="sliders-horizontal" style="width: 18px; height: 18px; color: var(--color-primary);"></i>
+                    <h3 style="font-size: 16px; font-weight: 800; color: var(--color-text-primary);">
+                        Filter Pencarian Proyek
+                    </h3>
+                </div>
+                <button type="button" wire:click="toggleFilterDrawer" class="btn-icon" style="width: 32px; height: 32px;">
+                    <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+                </button>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px;">
+                <div>
+                    <label style="font-size: 12.5px; font-weight: 700; color: var(--color-text-secondary); display: block; margin-bottom: 6px;">
+                        Target Program Studi:
+                    </label>
+                    <select wire:model.live="filterProgram" class="input-field" style="height: 40px; font-size: 13px;">
+                        <option value="Semua">Semua Program Studi</option>
+                        <option value="Teknik Informatika">Teknik Informatika</option>
+                        <option value="Sistem Informasi">Sistem Informasi</option>
+                        <option value="Teknik Komputer">Teknik Komputer</option>
+                        <option value="Desain Komunikasi Visual">Desain Komunikasi Visual</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label style="font-size: 12.5px; font-weight: 700; color: var(--color-text-secondary); display: block; margin-bottom: 6px;">
+                        Target Angkatan (Cohort):
+                    </label>
+                    <select wire:model.live="filterCohort" class="input-field" style="height: 40px; font-size: 13px;">
+                        <option value="Semua">Semua Angkatan</option>
+                        <option value="2021">Angkatan 2021</option>
+                        <option value="2022">Angkatan 2022</option>
+                        <option value="2023">Angkatan 2023</option>
+                        <option value="2024">Angkatan 2024</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label style="font-size: 12.5px; font-weight: 700; color: var(--color-text-secondary); display: block; margin-bottom: 6px;">
+                        Status Lowongan:
+                    </label>
+                    <select wire:model.live="filterStatus" class="input-field" style="height: 40px; font-size: 13px;">
+                        <option value="Semua">Semua Status</option>
+                        <option value="Buka">Hanya yang Masih Buka Slot</option>
+                        <option value="Penuh">Kuota Sudah Penuh</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 14px;">
+                <button type="button" wire:click="resetDiscoveryFilters" class="btn btn-sm btn-outline" style="color: var(--color-error); border-color: #FECACA;">
+                    Reset Filter
+                </button>
+                <button type="button" wire:click="toggleFilterDrawer" class="btn btn-sm btn-primary">
+                    Terapkan Filter
+                </button>
+            </div>
+        </div>
+    </div>
+@endif
+
+<!-- ==========================================
+     8. CERTIFICATE ZOOM MODAL
+     ========================================== -->
+@if($selectedCertificateItem)
+    <div class="modal-overlay" wire:click.self="closeAllModals">
+        <div class="modal-content" style="max-width: 600px; padding: 24px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
+                <h3 style="font-size: 16px; font-weight: 800; color: var(--color-text-primary);">
+                    {{ $selectedCertificateItem['title'] ?? 'Sertifikat' }}
+                </h3>
+                <button type="button" wire:click="closeAllModals" class="btn-icon" style="width: 32px; height: 32px;">
+                    <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+                </button>
+            </div>
+
+            @if(!empty($selectedCertificateItem['imageUrl']))
+                <div style="border-radius: 12px; overflow: hidden; margin-bottom: 14px; border: 1px solid var(--color-border);">
+                    <img src="{{ $selectedCertificateItem['imageUrl'] }}" alt="Certificate" style="width: 100%; height: auto; max-height: 400px; object-fit: contain;" />
+                </div>
+            @endif
+
+            <p style="font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; margin-bottom: 14px;">
+                {{ $selectedCertificateItem['description'] ?? '' }}
+            </p>
+
+            <div style="display: flex; justify-content: flex-end;">
+                <button type="button" wire:click="closeAllModals" class="btn btn-sm btn-outline">Tutup</button>
+            </div>
+        </div>
+    </div>
+@endif
+
+<!-- ==========================================
+     9. COMPETITION DETAIL MODAL
+     ========================================== -->
+@if($selectedCompetitionId)
+    @php
+        $comp = \App\Models\Competition::with('teams')->find($selectedCompetitionId);
+    @endphp
+    @if($comp)
+        @php
+            $isBookmarked = in_array($comp->id, $bookmarkedCompIds);
+            $hasReminder = in_array($comp->id, $reminderCompIds);
+        @endphp
+        <div class="modal-overlay" wire:click.self="closeAllModals">
+            <div class="modal-content" style="max-width: 640px; padding: 26px; max-height: 90vh; overflow-y: auto;">
+                <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px;">
+                    <div>
+                        <span class="badge badge-sky" style="margin-bottom: 6px;">{{ $comp->category }}</span>
+                        <h2 style="font-size: 19px; font-weight: 900; color: var(--color-text-primary);">
+                            {{ $comp->title }}
+                        </h2>
+                        <p style="font-size: 12.5px; color: var(--color-text-secondary); margin-top: 2px;">
+                            Penyelenggara: <strong>{{ $comp->organizer }}</strong> • Batas: {{ date('d M Y', strtotime($comp->deadline)) }}
+                        </p>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 6px;">
+                        <button
+                            type="button"
+                            wire:click="toggleCompetitionBookmark('{{ $comp->id }}')"
+                            class="btn-icon"
+                            style="width: 32px; height: 32px; color: {{ $isBookmarked ? 'var(--color-primary)' : 'inherit' }};"
+                        >
+                            <i data-lucide="bookmark" style="width: 15px; height: 15px; {{ $isBookmarked ? 'fill: currentColor;' : '' }}"></i>
+                        </button>
+                        <button type="button" wire:click="closeAllModals" class="btn-icon" style="width: 32px; height: 32px;">
+                            <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+                        </button>
+                    </div>
+                </div>
+
+                @if($comp->poster_url)
+                    <div style="height: 200px; border-radius: 14px; overflow: hidden; margin-bottom: 16px; border: 1px solid var(--color-border);">
+                        <img src="{{ $comp->poster_url }}" alt="Poster" style="width: 100%; height: 100%; object-fit: cover;" />
+                    </div>
+                @endif
+
+                <p style="font-size: 13.5px; color: var(--color-text-secondary); line-height: 1.55; margin-bottom: 18px;">
+                    {{ $comp->description }}
+                </p>
+
+                <!-- Teams registered -->
+                <div style="background-color: var(--color-surface-variant); padding: 14px; border-radius: 12px; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 4px;">
+                        <span>Target Tim Delegasi Kampus:</span>
+                        <span style="color: var(--color-primary);">{{ $comp->registered_teams }}/{{ $comp->target_teams }} Tim</span>
+                    </div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted);">
+                        Delegasi resmi difasilitasi oleh Koordinator PJBL Kampus.
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 16px;">
+                    <button
+                        type="button"
+                        wire:click="toggleCompetitionReminder('{{ $comp->id }}')"
+                        class="btn btn-sm btn-outline"
+                        style="color: {{ $hasReminder ? 'var(--color-warning)' : 'inherit' }}; font-size: 12px;"
+                    >
+                        <i data-lucide="bell" style="width: 14px; height: 14px; {{ $hasReminder ? 'fill: currentColor;' : '' }}"></i>
+                        <span>{{ $hasReminder ? 'Pengingat Aktif' : 'Pasang Pengingat' }}</span>
+                    </button>
+
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        @if($comp->guidebook_url && $comp->guidebook_url !== '#')
+                            <a
+                                href="{{ $comp->guidebook_url }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="btn btn-sm btn-outline"
+                                style="font-size: 12px;"
+                            >
+                                <i data-lucide="file-text" style="width: 13px; height: 13px;"></i>
+                                <span>Unduh Juknis</span>
+                            </a>
+                        @endif
+                        <button type="button" wire:click="closeAllModals" class="btn btn-sm btn-primary">
+                            Tutup
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
+@endif
+
+<!-- ==========================================
+     10. DECLINE INVITATION MODAL
+     ========================================== -->
+@if($declineInvModalId)
+    <div class="modal-overlay" wire:click.self="closeAllModals">
+        <div class="modal-content" style="max-width: 480px; padding: 24px;">
+            <h3 style="font-size: 16px; font-weight: 800; color: var(--color-text-primary); margin-bottom: 8px;">
+                Tolak Undangan Kolaborasi Tim
+            </h3>
+            <p style="font-size: 12.5px; color: var(--color-text-secondary); margin-bottom: 14px;">
+                Sampaikan alasan penolakan secara santun kepada inisiator proyek:
+            </p>
+
+            <div style="margin-bottom: 16px;">
+                <textarea wire:model="declineInvReason" rows="3" class="textarea-field" style="font-size: 13px;"></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" wire:click="closeAllModals" class="btn btn-sm btn-outline">Batal</button>
+                <button type="button" wire:click="submitDeclineInvitation" class="btn btn-sm btn-danger">
+                    Konfirmasi Penolakan
+                </button>
+            </div>
+        </div>
+    </div>
+@endif
+
+<!-- ==========================================
+     11. REJECT JOIN REQUEST MODAL
+     ========================================== -->
+@if($rejectJoinReqModalId)
+    <div class="modal-overlay" wire:click.self="closeAllModals">
+        <div class="modal-content" style="max-width: 480px; padding: 24px;">
+            <h3 style="font-size: 16px; font-weight: 800; color: var(--color-text-primary); margin-bottom: 8px;">
+                Tolak Pengajuan Lamaran
+            </h3>
+            <p style="font-size: 12.5px; color: var(--color-text-secondary); margin-bottom: 14px;">
+                Beri catatan penjelasan kepada mahasiswa mengapa lamaran belum dapat diterima:
+            </p>
+
+            <div style="margin-bottom: 16px;">
+                <textarea wire:model="rejectJoinReqReason" rows="3" class="textarea-field" style="font-size: 13px;"></textarea>
+            </div>
+
+            <div style="display: flex; justify-content: flex-end; gap: 10px;">
+                <button type="button" wire:click="closeAllModals" class="btn btn-sm btn-outline">Batal</button>
+                <button type="button" wire:click="submitRejectJoinReq" class="btn btn-sm btn-danger">
+                    Konfirmasi Tolak Lamaran
+                </button>
+            </div>
+        </div>
+    </div>
+@endif

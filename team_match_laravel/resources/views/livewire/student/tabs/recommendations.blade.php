@@ -1,0 +1,229 @@
+<div style="padding: 24px 0 60px;">
+    <!-- Top Section -->
+    <div style="margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; gap: 8px; color: var(--color-primary); font-weight: 700; font-size: 13px; margin-bottom: 4px;">
+            <i data-lucide="sparkles" style="width: 16px; height: 16px;"></i>
+            <span>Sistem Pendukung Keputusan (SPK) SAW</span>
+        </div>
+        <h1 style="font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">
+            Rekomendasi Rekan Tim Terbimbing Algoritma
+        </h1>
+        <p style="font-size: 13.5px; color: var(--color-text-secondary); margin-top: 2px;">
+            Peringkat kandidat dihitung otomatis berdasarkan normalisasi matriks keputusan dan bobot kriteria proyek Anda
+        </p>
+    </div>
+
+    <!-- Project Selector Bar -->
+    <div class="tm-card" style="padding: 16px 20px; background-color: #FFFFFF; margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+        <div style="display: flex; align-items: center; gap: 12px; flex: 1; min-width: 280px;">
+            <div style="width: 36px; height: 36px; border-radius: 10px; background-color: var(--color-primary-pale); color: var(--color-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <i data-lucide="layers" style="width: 18px; height: 18px;"></i>
+            </div>
+            <div style="flex: 1;">
+                <div style="font-size: 11px; color: var(--color-text-muted); font-weight: 700;">
+                    PILIH PROYEK YANG SEDANG DIHITUNG:
+                </div>
+                <select wire:model.live="sawProjectId" style="width: 100%; border: none; background: transparent; font-weight: 800; font-size: 15px; color: var(--color-text-primary); cursor: pointer; outline: none; padding: 2px 0;">
+                    @foreach(\App\Models\Project::all() as $p)
+                        <option value="{{ $p->id }}">{{ $p->title }} ({{ $p->owner_id === $currentStudentId ? 'Inisiasi Saya' : 'Proyek Publik' }})</option>
+                    @endforeach
+                </select>
+            </div>
+        </div>
+
+        <button wire:click="openProjectForm" class="btn btn-secondary btn-sm" style="font-size: 12.5px;">
+            <i data-lucide="plus-circle" style="width: 15px; height: 15px;"></i>
+            <span>Buat Proyek Lain</span>
+        </button>
+    </div>
+
+    <!-- Presets Bar -->
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; background: #FFFFFF; padding: 12px 18px; border-radius: 16px; border: 1.5px solid #BFDBFE; margin-bottom: 20px;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <i data-lucide="sparkles" style="width: 16px; height: 16px; color: var(--color-primary);"></i>
+            <span style="font-size: 12.5px; font-weight: 800; color: var(--color-text-primary);">Preset Bobot Kriteria:</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+            <button
+                type="button"
+                wire:click="setSawPreset('standar')"
+                class="btn btn-sm {{ $sawWeightPreset === 'standar' ? 'btn-primary' : 'btn-outline' }}"
+                style="font-size: 11px; font-weight: 700; border-radius: 999px; padding: 5px 12px;"
+            >
+                Standar Berimbang
+            </button>
+            <button
+                type="button"
+                wire:click="setSawPreset('akademik')"
+                class="btn btn-sm {{ $sawWeightPreset === 'akademik' ? 'btn-primary' : 'btn-outline' }}"
+                style="font-size: 11px; font-weight: 700; border-radius: 999px; padding: 5px 12px;"
+            >
+                Fokus Akademik & IPK
+            </button>
+            <button
+                type="button"
+                wire:click="setSawPreset('pengalaman')"
+                class="btn btn-sm {{ $sawWeightPreset === 'pengalaman' ? 'btn-primary' : 'btn-outline' }}"
+                style="font-size: 11px; font-weight: 700; border-radius: 999px; padding: 5px 12px;"
+            >
+                Fokus Portofolio & Pengalaman
+            </button>
+            <button
+                type="button"
+                wire:click="setSawPreset('teknis')"
+                class="btn btn-sm {{ $sawWeightPreset === 'teknis' ? 'btn-primary' : 'btn-outline' }}"
+                style="font-size: 11px; font-weight: 700; border-radius: 999px; padding: 5px 12px;"
+            >
+                Fokus Keahlian Teknis (Skill 40%)
+            </button>
+        </div>
+    </div>
+
+    <!-- Notice Banner: Transparansi Rumus SPK SAW -->
+    <div
+        style="background-color: var(--color-primary-pale); border: 1px solid var(--color-primary-light); border-radius: 16px; padding: 16px 20px; margin-bottom: 24px; display: flex; gap: 14px;"
+    >
+        <div style="width: 36px; height: 36px; border-radius: 50%; background-color: #DBEAFE; color: var(--color-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+            <i data-lucide="info" style="width: 18px; height: 18px;"></i>
+        </div>
+        <div>
+            <h4 style="font-size: 14px; font-weight: 800; color: var(--color-primary-dark); margin-bottom: 4px;">
+                Transparansi Metode SPK Simple Additive Weighting (SAW)
+            </h4>
+            <p style="font-size: 12.5px; color: var(--color-text-secondary); line-height: 1.5; margin-bottom: 8px;">
+                Perhitungan dilakukan secara objektif melalui 2 tahap: <strong>(1) Normalisasi Matriks Benefit</strong> (r<sub>ij</sub> = x<sub>ij</sub> / max(x<sub>j</sub>)) dan <strong>(2) Pembobotan Nilai Preferensi</strong> (V<sub>i</sub> = ∑ w<sub>j</sub> × r<sub>ij</sub>) pada 6 kriteria: Kecocokan Skill (C1), Minat/Topik (C2), Program Studi (C3), Ketersediaan Waktu (C4), Portofolio/Pengalaman (C5), dan IPK (C6).
+            </p>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 11.5px; font-weight: 600;">
+                <span style="padding: 2px 8px; border-radius: 6px; background-color: #FFFFFF; color: var(--color-primary-dark); border: 1px solid #BFDBFE;">Skill: {{ round($customSawWeights['skill_match'] * 100) }}%</span>
+                <span style="padding: 2px 8px; border-radius: 6px; background-color: #FFFFFF; color: var(--color-primary-dark); border: 1px solid #BFDBFE;">Minat: {{ round($customSawWeights['interest_match'] * 100) }}%</span>
+                <span style="padding: 2px 8px; border-radius: 6px; background-color: #FFFFFF; color: var(--color-primary-dark); border: 1px solid #BFDBFE;">Prodi: {{ round($customSawWeights['study_program_match'] * 100) }}%</span>
+                <span style="padding: 2px 8px; border-radius: 6px; background-color: #FFFFFF; color: var(--color-primary-dark); border: 1px solid #BFDBFE;">Waktu: {{ round($customSawWeights['availability'] * 100) }}%</span>
+                <span style="padding: 2px 8px; border-radius: 6px; background-color: #FFFFFF; color: var(--color-primary-dark); border: 1px solid #BFDBFE;">Portofolio: {{ round($customSawWeights['experience'] * 100) }}%</span>
+                <span style="padding: 2px 8px; border-radius: 6px; background-color: #FFFFFF; color: var(--color-primary-dark); border: 1px solid #BFDBFE;">IPK: {{ round($customSawWeights['gpa'] * 100) }}%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recommendations Feed -->
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+        @foreach($recommendations as $index => $rec)
+            @php
+                $rank = $index + 1;
+                $isTop = $rank === 1;
+                $stu = $rec['student'];
+            @endphp
+            <div
+                class="tm-card tm-card-interactive tm-card-blue-stroke"
+                style="padding: 20px; background-color: #FFFFFF; border: {{ $isTop ? '2px solid var(--color-primary)' : '1.5px solid #BFDBFE' }}; box-shadow: {{ $isTop ? '0 8px 24px rgba(37, 99, 235, 0.12)' : 'var(--shadow-card)' }}; border-radius: 20px;"
+            >
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 14px;">
+                    <div style="display: flex; align-items: center; gap: 14px;">
+                        <div style="width: 44px; height: 44px; border-radius: 14px; background-color: {{ $isTop ? 'var(--color-primary)' : 'var(--color-surface-variant)' }}; color: {{ $isTop ? '#FFFFFF' : 'var(--color-text-primary)' }}; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 900; flex-shrink: 0;">
+                            #{{ $rank }}
+                        </div>
+                        <img
+                            src="{{ $stu->avatar ?? 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150' }}"
+                            alt="{{ $stu->name }}"
+                            style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--color-border);"
+                        />
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <h4 style="font-size: 16.5px; font-weight: 800; color: var(--color-text-primary);">
+                                    {{ $stu->name }}
+                                </h4>
+                                @if($isTop)
+                                    <span class="badge badge-success" style="font-size: 10.5px;">Rekomendasi Utama</span>
+                                @endif
+                            </div>
+                            <div style="font-size: 12px; color: var(--color-text-secondary); margin-top: 2px;">
+                                {{ $stu->prodi }} • Angkatan {{ $stu->cohort }} • IPK {{ number_format($stu->gpa, 2) }} • {{ $stu->availability }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Match Score Badge -->
+                    <div style="padding: 8px 16px; border-radius: 9999px; background-color: {{ $isTop ? 'var(--color-primary-pale)' : 'var(--color-surface-variant)' }}; border: 1.5px solid {{ $isTop ? 'var(--color-primary-light)' : 'var(--color-border)' }}; text-align: right;">
+                        <div style="font-size: 20px; font-weight: 900; color: var(--color-primary); line-height: 1;">
+                            {{ $rec['matchPercentage'] }}%
+                        </div>
+                        <div style="font-size: 10.5px; font-weight: 600; color: var(--color-text-muted);">
+                            Skor V: {{ number_format($rec['score'], 4) }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contributions Bars -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; background-color: var(--color-surface-variant); border-radius: 12px; padding: 12px; margin-bottom: 14px;">
+                    @php
+                        $critLabels = [
+                            'skill_match' => 'Skill',
+                            'interest_match' => 'Minat',
+                            'study_program_match' => 'Prodi',
+                            'availability' => 'Waktu',
+                            'experience' => 'Portofolio',
+                            'gpa' => 'IPK',
+                        ];
+                    @endphp
+                    @foreach($critLabels as $key => $lbl)
+                        @php
+                            $rVal = (float) ($rec['normalizedValues'][$key] ?? 0.0);
+                            $pct = (int) round($rVal * 100);
+                        @endphp
+                        <div>
+                            <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 3px;">
+                                <span style="color: var(--color-text-secondary); font-weight: 600;">{{ $lbl }}</span>
+                                <span style="font-weight: 700; color: var(--color-primary);">{{ $pct }}%</span>
+                            </div>
+                            <div style="height: 4px; background-color: #E2E8F0; border-radius: 999px; overflow: hidden;">
+                                <div style="height: 100%; width: {{ $pct }}%; background-color: var(--color-primary); border-radius: 999px;"></div>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+
+                <!-- Actions -->
+                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--color-border-subtle); padding-top: 12px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <button
+                            type="button"
+                            wire:click="openSawBreakdown('{{ $stu->id }}', '{{ $sawProject->id }}')"
+                            class="btn btn-sm btn-outline"
+                            style="font-size: 12px; color: var(--color-primary); border-color: #BFDBFE;"
+                        >
+                            <i data-lucide="calculator" style="width: 14px; height: 14px;"></i>
+                            <span>Rincian Hitung (Matriks)</span>
+                        </button>
+                        <button
+                            type="button"
+                            wire:click="openCandidateDetail('{{ $stu->id }}')"
+                            class="btn btn-sm btn-outline"
+                            style="font-size: 12px;"
+                        >
+                            <i data-lucide="user" style="width: 14px; height: 14px;"></i>
+                            <span>Profil Lengkap</span>
+                        </button>
+                        <button
+                            type="button"
+                            wire:click="openChatWith('{{ $stu->id }}')"
+                            class="btn btn-sm btn-outline"
+                            style="font-size: 12px;"
+                        >
+                            <i data-lucide="message-square" style="width: 14px; height: 14px;"></i>
+                            <span>Kirim Chat</span>
+                        </button>
+                    </div>
+
+                    <button
+                        type="button"
+                        wire:click="openInviteCandidateModal('{{ $stu->id }}')"
+                        class="btn btn-sm btn-primary"
+                        style="font-size: 12.5px;"
+                    >
+                        <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                        <span>Undang ke Tim</span>
+                    </button>
+                </div>
+            </div>
+        @endforeach
+    </div>
+</div>

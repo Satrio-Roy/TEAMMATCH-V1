@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="id" class="h-full bg-slate-50">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Web Admin TeamMatch — Tata Kelola PJBL & SPK SAW</title>
+  <meta name="description" content="Portal Tata Kelola & Monitoring Proyek PJBL Mahasiswa, Rekomendasi Tim SPK SAW, dan Katalog Lomba Kemahasiswaan.">
+  <link rel="icon" type="image/png" href="assets/img/logo.png">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              300: '#93c5fd',
+              400: '#60a5fa',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              800: '#1e40af',
+              900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js 4.x -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Custom Admin Stylesheet -->
+  <link rel="stylesheet" href="assets/css/admin-custom.css">
+</head>
+<body class="h-full flex overflow-hidden">
+
+  <!-- SIDEBAR NAVIGATION -->
+  <aside id="sidebar" class="w-64 bg-white border-r border-slate-200 flex flex-col flex-shrink-0 z-20 transition-smooth select-none">
+    <!-- Brand Header -->
+    <div class="h-16 px-5 border-b border-slate-100 flex items-center gap-3">
+      <img src="assets/img/logo.png" alt="TeamMatch Logo" class="w-9 h-9 object-contain rounded-lg border border-slate-100 shadow-sm" />
+      <div>
+        <h1 class="text-sm font-extrabold tracking-tight text-slate-900 leading-none">TeamMatch</h1>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded mt-0.5 inline-block">Portal Admin</span>
+      </div>
+    </div>
+
+    <!-- Main Navigation List -->
+    <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+      <div class="px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Utama</div>
+
+      <a href="#dashboard" data-view="dashboard" class="nav-item active flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span>Dashboard Ringkasan</span>
+      </a>
+
+      <a href="#projects" data-view="projects" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors">
+        <i data-lucide="folder-kanban" class="w-4 h-4"></i>
+        <span>Proyek PJBL & Moderasi</span>
+      </a>
+
+      <a href="#students" data-view="students" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors">
+        <i data-lucide="users" class="w-4 h-4"></i>
+        <span>Data Mahasiswa</span>
+      </a>
+
+      <div class="pt-4 px-3 pb-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">Kemahasiswaan</div>
+
+      <a href="#competitions" data-view="competitions" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors">
+        <i data-lucide="trophy" class="w-4 h-4"></i>
+        <span>Katalog Lomba</span>
+      </a>
+
+      <a href="#saw" data-view="saw" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors">
+        <i data-lucide="sliders" class="w-4 h-4"></i>
+        <span>Konfigurasi SPK SAW</span>
+      </a>
+
+      <a href="#reports" data-view="reports" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition-colors">
+        <i data-lucide="file-text" class="w-4 h-4"></i>
+        <span>Laporan & Ekspor IKU</span>
+      </a>
+    </nav>
+
+    <!-- User Profile & Footer Action -->
+    <div class="p-3 border-t border-slate-100 bg-slate-50/50">
+      <div class="flex items-center gap-3 p-2 rounded-xl bg-white border border-slate-200/80 shadow-xs mb-2">
+        <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
+          DH
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-bold text-slate-800 truncate">Dr. Hendra, M.T.</p>
+          <p class="text-[10px] text-slate-500 truncate">Koordinator PJBL Kampus</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-between text-[11px] px-1 text-slate-400">
+        <button onclick="window.tmDataStore.resetMockData(); location.reload();" class="hover:text-rose-600 transition-colors flex items-center gap-1">
+          <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+          <span>Reset Data</span>
+        </button>
+        <span>v1.0.4 Web</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN WRAPPER -->
+  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+    <!-- TOPBAR -->
+    <header id="topbar" class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between gap-4 z-10">
+      <!-- Search Input -->
+      <div class="relative max-w-md w-full">
+        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+        <input type="text" id="globalSearchInput" placeholder="Cari judul proyek, mahasiswa, NIM, atau topik..." class="w-full pl-9 pr-12 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all" />
+        <span class="absolute right-2.5 top-1/2 -translate-y-1/2 px-1.5 py-0.5 bg-slate-200 text-slate-500 rounded text-[10px] font-mono">⌘K</span>
+      </div>
+
+      <!-- Right Header Actions -->
+      <div class="flex items-center gap-3">
+        <!-- Semester Pill -->
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-slate-100 rounded-xl text-xs font-medium text-slate-700">
+          <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-500"></i>
+          <span>Ganjil 2026/2027</span>
+        </div>
+
+        <!-- Notification Bell -->
+        <button class="relative p-2 rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors">
+          <i data-lucide="bell" class="w-5 h-5"></i>
+          <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
+        </button>
+
+        <div class="h-6 w-px bg-slate-200"></div>
+
+        <!-- Quick Add Button -->
+        <button onclick="openAddCompetitionModal()" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm shadow-blue-500/20 transition-colors">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Tambah Lomba</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTENT VIEWS CONTAINER -->
+    <main class="flex-1 overflow-y-auto p-6">
+
+      <!-- ===================================================================
+           VIEW 1: DASHBOARD OVERVIEW
+           =================================================================== -->
+      <div id="view-dashboard" class="space-y-6">
+        <!-- Page Title -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-xl font-black text-slate-900 tracking-tight">Ringkasan Sistem PJBL & Mahasiswa</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Pemantauan progres pembentukan tim mata kuliah terpadu semester ini.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg font-semibold flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              Sistem Aktif & Terhubung ke Mobile
+            </span>
+          </div>
+        </div>
+
+        <!-- KPI Cards Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Card 1 -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs card-hover-border">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Proyek PJBL</span>
+              <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                <i data-lucide="folder-git-2" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="kpiTotalProjects" class="text-2xl font-black text-slate-900">0</span>
+              <span id="kpiActiveProjects" class="text-xs font-semibold text-emerald-600">0 Aktif</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Terdaftar di platform semester ini</p>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs card-hover-border">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Mahasiswa Terdaftar</span>
+              <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="kpiTotalStudents" class="text-2xl font-black text-slate-900">0</span>
+              <span class="text-xs font-semibold text-blue-600">4 Program Studi</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Data sinkron dengan SIAKAD</p>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs card-hover-border">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Tingkat Keterisian Tim</span>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <i data-lucide="pie-chart" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="kpiAssignedRatio" class="text-2xl font-black text-slate-900">0%</span>
+              <span class="text-xs font-semibold text-emerald-600">+14% minggu ini</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Sudah memiliki tim proyek PJBL</p>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs card-hover-border">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Mahasiswa Tanpa Tim</span>
+              <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                <i data-lucide="user-x" class="w-4 h-4"></i>
+              </div>
+            </div>
+            <div class="flex items-baseline gap-2">
+              <span id="kpiUnassignedCount" class="text-2xl font-black text-amber-600">0</span>
+              <span class="text-xs font-bold text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded">Perlu Aksi</span>
+            </div>
+            <p class="text-[11px] text-slate-400 mt-1">Gunakan fitur intervensi koordinator</p>
+          </div>
+        </div>
+
+        <!-- Urgent Interventions Banner -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+              <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-500"></i>
+              Proyek Butuh Intervensi & Persetujuan Dosen
+            </h3>
+            <span class="text-[11px] text-slate-400">Prioritas tinggi</span>
+          </div>
+          <div id="urgentAlertBox" class="space-y-2">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Chart 1: Donut Prodi Distribution -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Distribusi Tim per Program Studi</h3>
+                <p class="text-[11px] text-slate-400">Persentase sebaran proyek PJBL</p>
+              </div>
+              <i data-lucide="layers" class="w-4 h-4 text-slate-400"></i>
+            </div>
+            <div class="relative h-64 flex-1">
+              <canvas id="chartProdiDist"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Bar Chart Skill Demand -->
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs lg:col-span-2 flex flex-col">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Kebutuhan Keahlian Terbanyak yang Dibuka</h3>
+                <p class="text-[11px] text-slate-400">Posisi anggota yang paling banyak dicari inisiator tim</p>
+              </div>
+              <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">Top 5 Kebutuhan</span>
+            </div>
+            <div class="relative h-64 flex-1">
+              <canvas id="chartTeamStatus"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Feed -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-xs">
+          <div class="flex items-center justify-between mb-3 pb-3 border-b border-slate-100">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Log Aktivitas Sistem Terkini</h3>
+              <p class="text-[11px] text-slate-400">Pembaruan dari aplikasi mobile dan portal admin</p>
+            </div>
+            <i data-lucide="activity" class="w-4 h-4 text-slate-400"></i>
+          </div>
+          <div id="recentActivityList" class="divide-y divide-slate-100">
+            <!-- Dynamic logs -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           VIEW 2: PROJECTS MANAGEMENT
+           =================================================================== -->
+      <div id="view-projects" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-black text-slate-900 tracking-tight">Manajemen & Moderasi Proyek PJBL</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Kelola lowongan proyek mahasiswa, validasi pamflet/poster, dan intervensi anggota.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="filterProjectsByStatus('all')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold text-slate-700 transition-colors">Semua</button>
+            <button onclick="filterProjectsByStatus('pending')" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 rounded-xl text-xs font-bold transition-colors">Menunggu Persetujuan</button>
+            <button onclick="filterProjectsByStatus('open')" class="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-bold transition-colors">Aktif</button>
+            <button onclick="filterProjectsByStatus('completed')" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded-xl text-xs font-bold transition-colors">Selesai</button>
+          </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4 w-16">Pamflet</th>
+                  <th class="py-3 px-4">Judul Proyek & Kategori</th>
+                  <th class="py-3 px-4">Ketua Tim & Prodi</th>
+                  <th class="py-3 px-4">Kuota Anggota</th>
+                  <th class="py-3 px-4">Status</th>
+                  <th class="py-3 px-4 text-right">Aksi Tindak Lanjut</th>
+                </tr>
+              </thead>
+              <tbody id="projectsTableBody" class="divide-y divide-slate-100">
+                <!-- Dynamically filled -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           VIEW 3: STUDENTS MANAGEMENT
+           =================================================================== -->
+      <div id="view-students" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-black text-slate-900 tracking-tight">Basis Data Mahasiswa PJBL</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Daftar mahasiswa terdaftar, indeks prestasi, status tim, dan sinkronisasi SIAKAD.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select onchange="filterStudentsByProdi(this.value)" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="all">Semua Program Studi</option>
+              <option value="Teknik Informatika">Teknik Informatika</option>
+              <option value="Sistem Informasi">Sistem Informasi</option>
+              <option value="Teknik Komputer">Teknik Komputer</option>
+              <option value="Desain Komunikasi Visual">Desain Komunikasi Visual</option>
+              <option value="Teknik Elektronika">Teknik Elektronika</option>
+            </select>
+            <button onclick="simulateSiakadSync()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>Sinkronkan SIAKAD</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Students Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">Nama & NIM Mahasiswa</th>
+                  <th class="py-3 px-4">Program Studi</th>
+                  <th class="py-3 px-4">IPK</th>
+                  <th class="py-3 px-4">Keahlian Utama</th>
+                  <th class="py-3 px-4">Status Tim PJBL</th>
+                  <th class="py-3 px-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="studentsTableBody" class="divide-y divide-slate-100">
+                <!-- Dynamically filled -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           VIEW 4: COMPETITIONS CATALOG
+           =================================================================== -->
+      <div id="view-competitions" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-black text-slate-900 tracking-tight">Katalog Lomba & Delegasi Prestasi</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Kelola kompetisi mahasiswa nasional/internasional dan monitor pembentukan tim delegasi kampus.</p>
+          </div>
+          <button onclick="openAddCompetitionModal()" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm shadow-blue-500/20 transition-colors">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>Tambah Kompetisi Baru</span>
+          </button>
+        </div>
+
+        <!-- Competitions Grid -->
+        <div id="competitionsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Dynamically filled -->
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           VIEW 5: SAW ALGORITHM CONFIGURATION & SIMULATOR
+           =================================================================== -->
+      <div id="view-saw" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-black text-slate-900 tracking-tight">Konfigurasi Algoritma SPK SAW (Simple Additive Weighting)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Atur pembobotan 6 kriteria matching rekomendasi tim dan uji kalkulasi matriks secara real-time.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-slate-500">Total Bobot:</span>
+            <span id="sawTotalSum" class="text-sm font-bold text-emerald-600 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">100%</span>
+            <button onclick="saveSawWeightsFromSliders()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm shadow-blue-500/20 transition-colors">
+              Simpan Bobot Baru
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulas Banner -->
+        <div class="p-4 bg-blue-50/80 border border-blue-100 rounded-2xl text-xs text-blue-900 space-y-1">
+          <p class="font-bold flex items-center gap-1.5">
+            <i data-lucide="info" class="w-4 h-4 text-blue-600"></i>
+            Metode SPK SAW Baku:
+          </p>
+          <p>1. <strong>Normalisasi Benefit Kriteria:</strong> <code class="bg-white/80 px-1 py-0.5 rounded font-mono">r_ij = x_ij / max(x_j)</code> untuk seluruh kriteria kompetensi.</p>
+          <p>2. <strong>Nilai Preferensi Akhir:</strong> <code class="bg-white/80 px-1 py-0.5 rounded font-mono">V_i = Σ (w_j * r_ij)</code> di mana total bobot kriteria <code class="bg-white/80 px-1 py-0.5 rounded font-mono">Σ w_j = 1.00 (100%)</code>.</p>
+        </div>
+
+        <!-- Sliders Grid -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+          <h3 class="text-sm font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">Penyesuaian Bobot 6 Kriteria Utama</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+            <!-- C1: Skill Match -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-700">C1: Kecocokan Skill (Benefit)</span>
+                <span id="badge-skill_match" class="font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">30%</span>
+              </div>
+              <input type="range" id="slider-skill_match" min="5" max="50" step="5" class="w-full accent-blue-600 cursor-pointer">
+              <p class="text-[10px] text-slate-400">Persentase kesesuaian skill mahasiswa dengan requirement proyek.</p>
+            </div>
+
+            <!-- C2: Interest Match -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-700">C2: Minat / Topik (Benefit)</span>
+                <span id="badge-interest_match" class="font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">20%</span>
+              </div>
+              <input type="range" id="slider-interest_match" min="5" max="50" step="5" class="w-full accent-blue-600 cursor-pointer">
+              <p class="text-[10px] text-slate-400">Kesesuaian kategori proyek (IoT, EdTech, Healthcare, dll.).</p>
+            </div>
+
+            <!-- C3: Study Program -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-700">C3: Program Studi (Benefit)</span>
+                <span id="badge-study_program_match" class="font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">15%</span>
+              </div>
+              <input type="range" id="slider-study_program_match" min="5" max="50" step="5" class="w-full accent-blue-600 cursor-pointer">
+              <p class="text-[10px] text-slate-400">Relevansi program studi terhadap mata kuliah PJBL.</p>
+            </div>
+
+            <!-- C4: Availability -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-700">C4: Ketersediaan Waktu (Benefit)</span>
+                <span id="badge-availability" class="font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">15%</span>
+              </div>
+              <input type="range" id="slider-availability" min="5" max="50" step="5" class="w-full accent-blue-600 cursor-pointer">
+              <p class="text-[10px] text-slate-400">Status beban tim (Prioritas bagi mahasiswa yang belum punya tim).</p>
+            </div>
+
+            <!-- C5: Experience -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-700">C5: Portofolio Proyek (Benefit)</span>
+                <span id="badge-experience" class="font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">10%</span>
+              </div>
+              <input type="range" id="slider-experience" min="5" max="50" step="5" class="w-full accent-blue-600 cursor-pointer">
+              <p class="text-[10px] text-slate-400">Jumlah riwayat proyek dan sertifikasi yang pernah diselesaikan.</p>
+            </div>
+
+            <!-- C6: GPA -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold text-slate-700">C6: Indeks Prestasi / IPK (Benefit)</span>
+                <span id="badge-gpa" class="font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">10%</span>
+              </div>
+              <input type="range" id="slider-gpa" min="5" max="50" step="5" class="w-full accent-blue-600 cursor-pointer">
+              <p class="text-[10px] text-slate-400">Pencapaian akademis kumulatif mahasiswa (skala 4.0).</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Simulator Decision Matrix & Live Ranking Table -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Simulator Perhitungan SAW Real-time</h3>
+              <p class="text-[11px] text-slate-400">Simulasikan kandidat terbaik untuk proyek tertentu:</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-semibold text-slate-600">Pilih Proyek Uji:</label>
+              <select id="sawProjectSelector" onchange="renderSawMatrix()" class="px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <!-- Dynamically populated -->
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100/70 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-2.5 px-4 w-12">Rank</th>
+                  <th class="py-2.5 px-4">Nama Mahasiswa</th>
+                  <th class="py-2.5 px-4">Prodi</th>
+                  <th class="py-2.5 px-4">r1 (Skill)</th>
+                  <th class="py-2.5 px-4">r2 (Minat)</th>
+                  <th class="py-2.5 px-4">r3 (Prodi)</th>
+                  <th class="py-2.5 px-4">r4 (Avail)</th>
+                  <th class="py-2.5 px-4">r5 (Exp)</th>
+                  <th class="py-2.5 px-4">r6 (IPK)</th>
+                  <th class="py-2.5 px-4 text-right">Skor Akhir (V_i)</th>
+                </tr>
+              </thead>
+              <tbody id="sawRankingTableBody" class="divide-y divide-slate-100">
+                <!-- Dynamically filled -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================
+           VIEW 6: REPORTS & EXPORT
+           =================================================================== -->
+      <div id="view-reports" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-black text-slate-900 tracking-tight">Laporan Rekapitulasi PJBL & IKU Kampus</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Ekspor rekapitulasi data partisipasi proyek untuk kebutuhan akreditasi dan IKU Perguruan Tinggi.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="window.print()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors">
+              <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+              <span>Cetak / PDF</span>
+            </button>
+            <button onclick="exportCsvReport()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm transition-colors">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Unduh CSV / Excel</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Institutional Report Header (for print) -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs card-print">
+          <div class="flex items-center justify-between border-b pb-4 mb-4 border-slate-200">
+            <div class="flex items-center gap-3">
+              <img src="assets/img/logo.png" class="w-12 h-12 object-contain rounded-lg border border-slate-100" />
+              <div>
+                <h3 class="text-base font-black text-slate-900">REKAPITULASI PELAKSANAAN PROYEK BERBASIS PEMBELAJARAN (PJBL)</h3>
+                <p class="text-xs text-slate-500">Semester Ganjil Tahun Akademik 2026/2027 — Platform TeamMatch</p>
+              </div>
+            </div>
+            <div class="text-right text-xs text-slate-400">
+              <p>Tanggal Cetak: <span id="printDate">15 November 2026</span></p>
+              <p>Pengelola: Unit Koordinator PJBL</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                  <th class="py-2.5 px-3">No</th>
+                  <th class="py-2.5 px-3">Judul Proyek</th>
+                  <th class="py-2.5 px-3">Kategori</th>
+                  <th class="py-2.5 px-3">Ketua Tim (Prodi)</th>
+                  <th class="py-2.5 px-3 text-center">Keterisian Kuota</th>
+                  <th class="py-2.5 px-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="reportsTableBody">
+                <!-- Dynamically filled -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mt-8 pt-4 border-t border-slate-200 flex justify-end text-xs text-slate-600">
+            <div class="text-center w-64 space-y-12">
+              <p>Mengetahui,<br><strong>Koordinator PJBL Kampus</strong></p>
+              <p class="font-bold underline">Dr. Ir. Hendra, M.T.<br><span class="font-normal no-underline text-slate-400">NIP. 19780512 200501 1 002</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL CONTAINER (Backdrop & Content) -->
+  <div id="modalBackdrop" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50 hidden overflow-y-auto">
+    <div id="modalContent" class="w-full max-w-3xl my-auto flex items-center justify-center">
+      <!-- Dynamic modal popup injected here -->
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER (Notifications) -->
+  <div id="toastContainer" class="toast-container fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- SCRIPT FILES -->
+  <script src="assets/js/data-store.js"></script>
+  <script src="assets/js/chart-engine.js"></script>
+  <script src="assets/js/admin-app.js"></script>
+</body>
+</html>
+
