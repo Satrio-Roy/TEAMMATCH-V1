@@ -1,66 +1,59 @@
-# Portal Web Admin TeamMatch
+<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
 
-Portal antarmuka web modern (*SaaS Dashboard Aesthetic*) untuk Dosen Koordinator PJBL, Admin Program Studi, dan Unit Kemahasiswaan dalam memantau, memoderasi, dan mengelola ekosistem pencarian tim mahasiswa pada aplikasi **TeamMatch**.
+<p align="center">
+<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
+<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+</p>
 
----
+## About Laravel
 
-## 🚀 Cara Menjalankan (Sangat Simpel — Tanpa Build/Install)
+Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
 
-Anda **tidak memerlukan Node.js, npm, ataupun server khusus**. Cukup:
+- [Simple, fast routing engine](https://laravel.com/docs/routing).
+- [Powerful dependency injection container](https://laravel.com/docs/container).
+- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
+- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
+- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
+- [Robust background job processing](https://laravel.com/docs/queues).
+- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
 
-1. Buka folder `team_match_admin/` di File Explorer Windows.
-2. **Klik dua kali berkas `index.html`**.
-3. Portal Admin langsung terbuka di peramban Anda (Google Chrome, Microsoft Edge, atau Mozilla Firefox) dengan performa instan (0 detik loading).
+Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
-> **Opsi Alternatif (Local Server):**
-> Jika Anda menggunakan ekstensi *Live Server* di VS Code atau Python:
-> ```bash
-> python -m http.server 8080 --directory team_match_admin
-> ```
-> Lalu buka `http://localhost:8080` di browser.
+## Learning Laravel
 
----
+Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
 
-## 🌟 Modul & Fitur Unggulan
+If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
-### 1. 📊 Dashboard Ringkasan & KPI Terpadu
-- **4 Metrik Utama:** Total Proyek PJBL, Jumlah Mahasiswa Terdaftar, Rasio Tim Terbentuk, dan Peringatan Mahasiswa Belum Punya Tim (*Unassigned Alert*).
-- **Visualisasi Interaktif (Chart.js):**
-  - Donut Chart sebaran proyek per Program Studi (Teknik Informatika, Sistem Informasi, Teknik Komputer, DKV & Elektronika).
-  - Bar Chart kebutuhan keahlian/posisi anggota yang paling banyak dicari mahasiswa (IoT, Flutter, UI/UX, Backend, AI).
-- **Log Aktivitas Real-time:** Rekam jejak pembaruan status proyek dan pendaftaran tim.
+## Laravel Sponsors
 
-### 2. 📁 Manajemen & Moderasi Proyek PJBL
-- **Pratinjau Pamflet/Poster Ukuran Penuh:** Klik thumbnail poster untuk melihat pamflet promosi proyek dalam modal resolusi tinggi (sinkron dengan pembaruan mobile).
-- **Validasi Status Proyek:** Tombol persetujuan (*Approve*) atau penolakan (*Reject*) untuk proyek baru yang diajukan mahasiswa.
-- **Intervensi Koordinator:** Tombol pasangkan mahasiswa secara manual jika tim proyek stagnan atau kekurangan anggota menjelang batas waktu.
+We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
 
-### 3. 👥 Basis Data Mahasiswa & Sinkronisasi SIAKAD
-- Tabel data mahasiswa lengkap (NIM, Nama, Prodi, IPK, Portofolio & Keahlian, Status Tim).
-- Filter instan berdasarkan program studi.
-- Tombol simulasi integrasi & sinkronisasi data akademik dari sistem SIAKAD kampus.
+### Premium Partners
 
-### 4. 🏆 Katalog Lomba & Prestasi Kemahasiswaan
-- Etalase kompetisi (Gemastik, Hackathon Maritim, UX Challenge, AI Summit).
-- Pemantauan jumlah delegasi tim mahasiswa yang mewakili kampus.
-- Modal tambah kompetisi baru lengkap dengan tanggal deadline dan pamflet lomba.
+- **[Vehikl](https://vehikl.com)**
+- **[Tighten Co.](https://tighten.co)**
+- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
+- **[64 Robots](https://64robots.com)**
+- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
+- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
+- **[Redberry](https://redberry.international/laravel-development)**
+- **[Active Logic](https://activelogic.com)**
 
-### 5. ⚙️ Konfigurasi Algoritma SPK SAW (Simple Additive Weighting)
-- **Slider Interaktif 6 Kriteria:** Atur bobot $W_j$ secara visual (Kecocokan Skill, Minat Kategori, Relevansi Prodi, Ketersediaan Waktu, Portofolio Proyek, dan IPK).
-- **Validasi Total Bobot:** Indikator otomatis memastikan total persentase tepat bernilai $100\%$ ($1.00$).
-- **Simulator Matriks Normalisasi & Perankingan Real-time:** Tampilkan tabel matematis perhitungan normalisasi ($r_{ij} = x_{ij}/\max(x_j)$) dan nilai preferensi ($V_i$) secara langsung saat slider digeser.
+## Contributing
 
-### 6. 📈 Laporan & Ekspor IKU Kampus
-- Format laporan dinamis siap cetak yang memenuhi standar pelaporan Indikator Kinerja Utama (IKU) perguruan tinggi.
-- **Unduh CSV / Excel:** Ekspor tabel rekapitulasi ke format spreadsheet dalam 1 klik.
-- **Cetak / PDF:** Mode print bersih (*clean print stylesheet*) otomatis menyembunyikan sidebar dan navigasi untuk hasil cetak laporan bertanda tangan resmi.
+Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
 
----
+## Code of Conduct
 
-## 🎨 Identitas Desain & Teknologi
+In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
 
-- **Styling:** Tailwind CSS (Modern SaaS palette, Royal Blue `#2563EB`, background lembut `#F8FAFC`, micro-borders).
-- **Tipografi:** Plus Jakarta Sans & Inter.
-- **Ikon:** Lucide Icons (SVG clean).
-- **Data Persistence:** LocalStorage (perubahan data dan bobot tersimpan di browser Anda).
+## Security Vulnerabilities
 
+If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+
+## License
+
+The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
