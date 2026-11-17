@@ -42,10 +42,10 @@
                     </div>
 
                     <div class="flex items-start gap-3 bg-white/10 rounded-2xl p-3 border border-white/10">
-                        <i data-lucide="database" class="w-5 h-5 text-sky-300 mt-0.5 flex-shrink-0"></i>
+                        <i data-lucide="play-circle" class="w-5 h-5 text-sky-300 mt-0.5 flex-shrink-0"></i>
                         <div>
-                            <h4 class="text-xs font-bold">Basis Data PostgreSQL Terpadu</h4>
-                            <p class="text-[11px] text-blue-200">Satu basis data untuk Web Mahasiswa, Web Admin, dan Android Flutter.</p>
+                            <h4 class="text-xs font-bold">Mode Demo Siap Uji (Zero-Setup)</h4>
+                            <p class="text-[11px] text-blue-200">Data dummy interaktif sudah terpasang otomatis tanpa perlu instalasi database server.</p>
                         </div>
                     </div>
                 </div>

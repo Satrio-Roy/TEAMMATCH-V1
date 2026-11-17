@@ -10,8 +10,6 @@ yarn-debug.log*
 yarn-error.log*
 vendor/
 */vendor/
-*.sqlite
-*.sqlite-journal
 
 # Production Builds
 dist/
