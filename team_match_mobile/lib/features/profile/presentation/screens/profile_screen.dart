@@ -543,6 +543,11 @@ class _ProfileScreenState extends State<ProfileScreen>
             ),
           ),
 
+          if (student.portfolioItems.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            _buildPortfolioVerificationBanner(student),
+          ],
+
           const SizedBox(height: 16),
 
           // Main Edit Profile Action Button
@@ -1359,6 +1364,88 @@ class _ProfileScreenState extends State<ProfileScreen>
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: badgeColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPortfolioVerificationBanner(StudentProfile student) {
+    Color bg;
+    Color border;
+    Color text;
+    IconData icon;
+    String title;
+    String subtitle;
+
+    switch (student.portfolioVerificationStatus) {
+      case 'verified':
+        bg = const Color(0xFFECFDF5);
+        border = const Color(0xFFA7F3D0);
+        text = const Color(0xFF047857);
+        icon = Icons.verified_user_rounded;
+        title = '✓ Portofolio Terverifikasi Dosen';
+        subtitle =
+            'Sertifikat telah di-ACC. Skor rekomendasi tim SPK SAW C5 maksimal (1.00).';
+        break;
+      case 'pending':
+        bg = const Color(0xFFFFFBEB);
+        border = const Color(0xFFFDE68A);
+        text = const Color(0xFFB45309);
+        icon = Icons.schedule_rounded;
+        title = '⏳ Menunggu Verifikasi Dosen';
+        subtitle =
+            '${student.portfolioItems.length} sertifikat dalam antrean review oleh Dosen Pembina.';
+        break;
+      case 'revision':
+        bg = const Color(0xFFFFF1F2);
+        border = const Color(0xFFFECDD3);
+        text = const Color(0xFFBE123C);
+        icon = Icons.error_outline_rounded;
+        title = '⚠️ Portofolio Perlu Revisi';
+        subtitle =
+            'Dosen meminta perbaikan dokumen. Cek catatan reviewer pada kartu sertifikat.';
+        break;
+      default:
+        return const SizedBox.shrink();
+    }
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: border, width: 1.2),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20, color: text),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    color: text,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    color: text.withAlpha(220),
+                    height: 1.35,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

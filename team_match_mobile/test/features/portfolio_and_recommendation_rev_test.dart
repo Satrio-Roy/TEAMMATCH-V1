@@ -279,7 +279,9 @@ void main() {
         await tester.pumpAndSettle();
 
         // Tap Edit Profil Saya
-        await tester.tap(find.text('Edit Profil Saya'));
+        final editBtn = find.text('Edit Profil Saya');
+        await tester.ensureVisible(editBtn);
+        await tester.tap(editBtn);
         await tester.pumpAndSettle();
 
         expect(find.text('Edit Profil Mahasiswa'), findsOneWidget);
@@ -318,9 +320,10 @@ void main() {
         await tester.pumpAndSettle();
 
         // Submit certificate
-        await tester.ensureVisible(find.text('Simpan ke Portofolio'));
+        final submitBtn = find.text('Kirim untuk Verifikasi Dosen');
+        await tester.ensureVisible(submitBtn);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Simpan ke Portofolio'));
+        await tester.tap(submitBtn);
         await tester.pumpAndSettle();
 
         // Verify new certificate appears in edit screen
