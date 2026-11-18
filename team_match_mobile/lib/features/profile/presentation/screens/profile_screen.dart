@@ -13,7 +13,10 @@ import '../../../../core/widgets/state_views.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../projects/domain/models/project.dart';
 import '../../../projects/presentation/providers/project_provider.dart';
+import '../../domain/models/portfolio_item.dart';
 import '../../domain/models/student_profile.dart';
+import '../providers/profile_provider.dart';
+import '../widgets/submit_portfolio_bottom_sheet.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -173,6 +176,101 @@ class _ProfileScreenState extends State<ProfileScreen>
         ).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
       }
     }
+  }
+
+  void _openSubmitPortfolio(BuildContext context, StudentProfile student) {
+    SubmitPortfolioBottomSheet.show(
+      context,
+      title: 'Upload Sertifikat / Portofolio',
+      onSubmit: (newItem) async {
+        final updatedItems =
+            List<PortfolioItem>.from(student.portfolioItems)..add(newItem);
+        final updatedLinks = List<String>.from(student.portfolioLinks);
+        if (newItem.link != null &&
+            newItem.link!.isNotEmpty &&
+            !updatedLinks.contains(newItem.link!)) {
+          updatedLinks.add(newItem.link!);
+        }
+
+        final updated = student.copyWith(
+          portfolioItems: updatedItems,
+          portfolioLinks: updatedLinks,
+        );
+
+        final profileProv = context.read<ProfileProvider>();
+        final authProv = context.read<AuthProvider>();
+
+        final success = await profileProv.updateProfile(updated);
+        if (success) {
+          authProv.updateCurrentProfile(updated);
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'Portofolio berhasil diajukan dan sedang menunggu verifikasi Dosen.',
+                ),
+                backgroundColor: AppColors.primary,
+              ),
+            );
+          }
+        }
+      },
+    );
+  }
+
+  void _confirmDeletePortfolio(
+    BuildContext context,
+    StudentProfile student,
+    PortfolioItem item,
+  ) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Hapus Portofolio?'),
+        content: Text(
+          'Apakah Anda yakin ingin menghapus portofolio "${item.title}"? Tindakan ini tidak dapat dibatalkan.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.of(ctx).pop();
+              final updatedItems =
+                  List<PortfolioItem>.from(student.portfolioItems)
+                    ..removeWhere((i) => i.id == item.id);
+              final updated = student.copyWith(
+                portfolioItems: updatedItems,
+              );
+
+              final profileProv = context.read<ProfileProvider>();
+              final authProv = context.read<AuthProvider>();
+
+              final success = await profileProv.updateProfile(updated);
+              if (success) {
+                authProv.updateCurrentProfile(updated);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content:
+                          Text('Portofolio "${item.title}" berhasil dihapus.'),
+                      backgroundColor: AppColors.primary,
+                    ),
+                  );
+                }
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.error,
+              foregroundColor: Colors.white,
+            ),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -1002,12 +1100,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                     ),
                   ),
                   ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).pushNamed(
-                        AppRoutes.editProfile,
-                        arguments: student,
-                      );
-                    },
+                    onPressed: () => _openSubmitPortfolio(context, student),
                     icon: const Icon(Icons.add_rounded, size: 15),
                     label: const Text(
                       'Ajukan Portofolio',
@@ -1073,12 +1166,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                       ),
                       const SizedBox(height: 14),
                       ElevatedButton.icon(
-                        onPressed: () {
-                          Navigator.of(context).pushNamed(
-                            AppRoutes.editProfile,
-                            arguments: student,
-                          );
-                        },
+                        onPressed: () => _openSubmitPortfolio(context, student),
                         icon: const Icon(Icons.add_rounded, size: 15),
                         label: const Text(
                           'Ajukan Portofolio Pertama',
@@ -1105,7 +1193,14 @@ class _ProfileScreenState extends State<ProfileScreen>
                 )
               else ...[
                 ...student.portfolioItems.map(
-                  (item) => PortfolioCard(item: item),
+                  (item) => PortfolioCard(
+                    item: item,
+                    onDelete: () => _confirmDeletePortfolio(
+                      context,
+                      student,
+                      item,
+                    ),
+                  ),
                 ),
                 ...student.portfolioLinks
                     .where(
