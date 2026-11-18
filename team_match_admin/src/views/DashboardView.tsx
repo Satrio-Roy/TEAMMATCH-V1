@@ -153,7 +153,7 @@ export const DashboardView: React.FC = () => {
             </div>
           </div>
           <button
-            onClick={() => setActiveTab('students')}
+            onClick={() => setActiveTab('portfolio-verification')}
             className="btn btn-sm"
             style={{
               backgroundColor: '#D97706',

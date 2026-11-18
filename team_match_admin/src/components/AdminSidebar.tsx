@@ -12,6 +12,7 @@ import {
   X,
   ExternalLink,
   LogOut,
+  ShieldCheck,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -24,6 +25,9 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
 
   const pendingCount = projects.filter((p) => p.status === 'pending').length;
   const unassignedCount = students.filter((s) => s.statusTeam === 'Belum Ada Tim').length;
+  const pendingPortfoliosCount = students
+    .flatMap((s) => s.portfolioItems || [])
+    .filter((item) => item.verificationStatus === 'pending').length;
 
   const handleNav = (tab: AdminTab) => {
     setActiveTab(tab);
@@ -137,6 +141,47 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               <LayoutDashboard size={18} />
               <span>Dashboard Ringkasan</span>
             </div>
+          </button>
+
+          {/* Dedicated Verifikasi Portofolio Menu */}
+          <button
+            onClick={() => handleNav('portfolio-verification')}
+            className={`btn-nav ${activeTab === 'portfolio-verification' ? 'active' : ''}`}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '10px 14px',
+              borderRadius: '12px',
+              border: activeTab === 'portfolio-verification' ? '1px solid var(--color-primary-light)' : '1px solid transparent',
+              backgroundColor: activeTab === 'portfolio-verification' ? 'var(--color-primary-pale)' : 'transparent',
+              color: activeTab === 'portfolio-verification' ? 'var(--color-primary)' : 'var(--color-text-secondary)',
+              fontWeight: activeTab === 'portfolio-verification' ? 700 : 500,
+              fontSize: '13px',
+              cursor: 'pointer',
+              textAlign: 'left',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <ShieldCheck size={18} />
+              <span>Verifikasi Portofolio</span>
+            </div>
+            {pendingPortfoliosCount > 0 && (
+              <span
+                style={{
+                  fontSize: '10.5px',
+                  fontWeight: 800,
+                  padding: '2px 7px',
+                  borderRadius: '999px',
+                  backgroundColor: '#FEF3C7',
+                  color: '#D97706',
+                  border: '1px solid #FDE68A',
+                }}
+              >
+                {pendingPortfoliosCount} Menunggu
+              </span>
+            )}
           </button>
 
           <button

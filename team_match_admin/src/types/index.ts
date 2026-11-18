@@ -1,5 +1,6 @@
 export type AdminTab =
   | 'dashboard'
+  | 'portfolio-verification'
   | 'projects'
   | 'students'
   | 'competitions'

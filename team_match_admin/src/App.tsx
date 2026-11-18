@@ -18,6 +18,7 @@ import { PortfolioReviewModal } from './components/PortfolioReviewModal';
 
 // Views
 import { DashboardView } from './views/DashboardView';
+import { PortfolioVerificationView } from './views/PortfolioVerificationView';
 import { ProjectsView } from './views/ProjectsView';
 import { StudentsView } from './views/StudentsView';
 import { CompetitionsView } from './views/CompetitionsView';
@@ -33,6 +34,8 @@ const AdminContent: React.FC = () => {
     switch (activeTab) {
       case 'dashboard':
         return <DashboardView />;
+      case 'portfolio-verification':
+        return <PortfolioVerificationView />;
       case 'projects':
         return <ProjectsView />;
       case 'students':
