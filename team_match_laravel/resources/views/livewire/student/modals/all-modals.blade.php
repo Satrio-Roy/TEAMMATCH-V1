@@ -391,7 +391,7 @@
 @if($inviteCandidateTargetId)
     @php
         $targetCandidate = \App\Models\Student::find($inviteCandidateTargetId);
-        $myOwnedProjects = \App\Models\Project::where('owner_id', $currentStudentId)->get();
+        $myOwnedProjects = \App\Models\Project::where('pembuat_id', $currentStudentId)->get();
     @endphp
     @if($targetCandidate)
         <div class="modal-overlay" wire:click.self="closeAllModals">

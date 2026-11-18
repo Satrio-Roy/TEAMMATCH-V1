@@ -3,66 +3,130 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Student extends Model
 {
+    protected $table = 'mahasiswa';
+    protected $primaryKey = 'id';
+    protected $keyType = 'int';
     public $incrementing = false;
-    protected $keyType = 'string';
+    public $timestamps = false;
 
     protected $fillable = [
         'id',
         'nim',
-        'name',
-        'prodi',
-        'cohort',
-        'gpa',
-        'skills',
-        'interests',
-        'bio',
-        'hours_available',
-        'portfolio_links',
-        'portfolio_items',
-        'availability',
-        'project_count',
-        'status_team',
-        'active_project_id',
-        'avatar',
-        'email',
+        'jurusan',
+        'angkatan',
     ];
 
     protected $casts = [
-        'skills' => 'array',
-        'interests' => 'array',
-        'portfolio_links' => 'array',
-        'portfolio_items' => 'array',
-        'gpa' => 'float',
-        'cohort' => 'integer',
-        'hours_available' => 'integer',
-        'project_count' => 'integer',
+        'angkatan' => 'integer',
     ];
 
-    public function activeProject()
+    public function user(): BelongsTo
     {
-        return $this->belongsTo(Project::class, 'active_project_id');
+        return $this->belongsTo(User::class, 'id', 'id');
     }
 
-    public function joinRequests()
+    public function profile(): HasOne
     {
-        return $this->hasMany(JoinRequest::class, 'student_id');
+        return $this->hasOne(Profile::class, 'user_id', 'id');
     }
 
-    public function invitationsReceived()
+    public function joinRequests(): HasMany
     {
-        return $this->hasMany(ProjectInvitation::class, 'invited_student_id');
+        return $this->hasMany(JoinRequest::class, 'user_id', 'id');
     }
 
-    public function invitationsSent()
+    public function getNameAttribute(): string
     {
-        return $this->hasMany(ProjectInvitation::class, 'inviter_student_id');
+        return (string) ($this->user?->nama ?? '');
     }
 
-    public function bookmarks()
+    public function getEmailAttribute(): ?string
     {
-        return $this->hasMany(StudentBookmark::class, 'student_id');
+        return $this->user?->email;
+    }
+
+    public function getAvatarAttribute(): ?string
+    {
+        return $this->user?->foto_profil;
+    }
+
+    public function getProdiAttribute(): ?string
+    {
+        return $this->jurusan;
+    }
+
+    public function getCohortAttribute(): ?int
+    {
+        return $this->angkatan;
+    }
+
+    public function getBioAttribute(): ?string
+    {
+        return $this->profile?->bio;
+    }
+
+    public function getSkillsAttribute(): array
+    {
+        return $this->asList($this->profile?->keahlian);
+    }
+
+    public function getInterestsAttribute(): array
+    {
+        return [];
+    }
+
+    public function getPortfolioLinksAttribute(): array
+    {
+        return $this->asList($this->profile?->portofolio);
+    }
+
+    public function getPortfolioItemsAttribute(): array
+    {
+        return [];
+    }
+
+    public function getAvailabilityAttribute(): string
+    {
+        return 'Tidak diketahui';
+    }
+
+    public function getStatusTeamAttribute(): string
+    {
+        return 'Belum Ada Tim';
+    }
+
+    public function getGpaAttribute(): ?float
+    {
+        return null;
+    }
+
+    public function getHoursAvailableAttribute(): ?int
+    {
+        return null;
+    }
+
+    public function getProjectCountAttribute(): int
+    {
+        return Project::where('pembuat_id', $this->id)->count();
+    }
+
+    private function asList(?string $value): array
+    {
+        if ($value === null || trim($value) === '') {
+            return [];
+        }
+
+        $decoded = json_decode($value, true);
+        if (is_array($decoded)) {
+            return array_values(array_filter($decoded, 'is_string'));
+        }
+
+        return array_values(array_filter(array_map('trim', preg_split('/[,;\n]+/', $value) ?: [])));
     }
 }

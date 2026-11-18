@@ -186,12 +186,12 @@
         </nav>
     </div>
 
-    <!-- Bottom User Profile Card & Quick Switcher -->
+    <!-- Bottom User Profile Card -->
     <div style="flex-shrink: 0; border-top: 1px solid var(--color-border); padding: 12px 14px; background-color: #FFFFFF;">
         <div
             wire:click="setTab('settings')"
             style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background-color: var(--color-surface-variant); border: 1px solid var(--color-border); cursor: pointer;"
-            title="Klik untuk beralih akun mahasiswa demo"
+            title="Pengaturan akun"
         >
             <img src="{{ $currentStudent->avatar }}" alt="{{ $currentStudent->name }}" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--color-primary); flex-shrink: 0;" />
             <div style="min-width: 0; flex: 1;">
@@ -202,9 +202,13 @@
                     {{ $currentStudent->prodi }} (IPK {{ number_format($currentStudent->gpa, 2) }})
                 </div>
             </div>
-            <a href="/admin" target="_blank" title="Buka Portal Admin" style="color: var(--color-primary); padding: 4px; display: flex; align-items: center;" onclick="event.stopPropagation();">
-                <i data-lucide="external-link" style="width: 14px; height: 14px;"></i>
-            </a>
         </div>
+        <form method="POST" action="{{ route('logout') }}" style="margin-top: 8px;">
+            @csrf
+            <button type="submit" class="btn btn-sm btn-outline" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 7px;">
+                <i data-lucide="log-out" style="width: 14px; height: 14px;"></i>
+                <span>Keluar</span>
+            </button>
+        </form>
     </div>
 </aside>

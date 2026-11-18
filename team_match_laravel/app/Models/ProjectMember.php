@@ -3,23 +3,36 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ProjectMember extends Model
 {
+    protected $table = 'tim';
+    public $timestamps = false;
     protected $fillable = [
-        'project_id',
-        'student_id',
-        'name',
-        'role',
+        'proyek_id',
+        'nama_tim',
+        'deskripsi',
+        'jumlah_anggota',
+        'status',
     ];
 
-    public function project()
+    protected $casts = [
+        'jumlah_anggota' => 'integer',
+    ];
+
+    public function project(): BelongsTo
     {
-        return $this->belongsTo(Project::class, 'project_id');
+        return $this->belongsTo(Project::class, 'proyek_id');
     }
 
-    public function student()
+    public function getNameAttribute(): string
     {
-        return $this->belongsTo(Student::class, 'student_id');
+        return (string) $this->nama_tim;
+    }
+
+    public function getRoleAttribute(): string
+    {
+        return (string) $this->status;
     }
 }

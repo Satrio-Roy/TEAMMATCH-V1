@@ -1,39 +1,7 @@
 @php
-    $totalProjects = \App\Models\Project::count();
-    $activeProjects = \App\Models\Project::whereIn('status', ['approved', 'open'])->count();
-    $pendingProjects = \App\Models\Project::where('status', 'pending')->get();
-    $allStudents = \App\Models\Student::all();
-    $studentsWithTeam = $allStudents->where('status_team', '!=', 'Belum Ada Tim')->count();
-    $unassignedStudents = $allStudents->where('status_team', 'Belum Ada Tim');
+    $totalProjects = $allProjects->count();
     $assignedRatio = $allStudents->count() > 0 ? (int) round(($studentsWithTeam / $allStudents->count()) * 100) : 0;
-    
-    // Urgent projects (pending or missing members)
-    $urgentProjects = \App\Models\Project::where('status', 'pending')
-        ->orWhere('urgency', 'high')
-        ->orWhereColumn('filled_slots', '<', 'member_slots')
-        ->take(3)
-        ->get();
-
-    // Urgent competitions
-    $urgentCompetitions = \App\Models\Competition::all()->filter(function($c) {
-        $diff = ceil((strtotime($c->deadline) - time()) / 86400);
-        return $diff > 0 && $diff <= 14;
-    });
-
-    $prodiStats = [
-        ['label' => 'Teknik Informatika', 'count' => 4, 'pct' => 40, 'color' => '#2563EB'],
-        ['label' => 'Sistem Informasi', 'count' => 2, 'pct' => 25, 'color' => '#0284C7'],
-        ['label' => 'Teknik Komputer', 'count' => 3, 'pct' => 25, 'color' => '#6366F1'],
-        ['label' => 'Desain Komunikasi Visual', 'count' => 1, 'pct' => 10, 'color' => '#A855F7'],
-    ];
-
-    $skillDemands = [
-        ['skill' => 'Flutter / Mobile Dev', 'count' => 8, 'pct' => 85],
-        ['skill' => 'IoT & Microcontroller', 'count' => 6, 'pct' => 65],
-        ['skill' => 'UI/UX & Figma', 'count' => 5, 'pct' => 55],
-        ['skill' => 'Machine Learning / AI', 'count' => 4, 'pct' => 45],
-        ['skill' => 'Backend API & Docker', 'count' => 4, 'pct' => 45],
-    ];
+    $urgentCompetitions = collect();
 @endphp
 
 <div style="padding-bottom: 60px;">
@@ -157,7 +125,7 @@
             <!-- Pill 4: Katalog Lomba -->
             <div wire:click="setTab('competitions')" style="padding: 9px 20px; background-color: #FFFFFF; border: 1.5px solid #BFDBFE; border-radius: 9999px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.05);" class="tm-card-interactive">
                 <i data-lucide="trophy" style="width: 17px; height: 17px; color: var(--color-primary);"></i>
-                <span style="font-size: 13px; font-weight: 700; color: #1E3A8A;">Katalog Lomba ({{ \App\Models\Competition::count() }})</span>
+                <span style="font-size: 13px; font-weight: 700; color: #1E3A8A;">Katalog Lomba ({{ $competitions->count() }})</span>
             </div>
 
             <!-- Pill 5: Ekspor CSV -->
@@ -488,7 +456,7 @@
                 </div>
 
                 <div wire:click="setTab('competitions')" style="font-size: 13px; font-weight: 700; color: var(--color-primary); cursor: pointer; display: flex; align-items: center; gap: 4px;">
-                    <span>Katalog Lengkap ({{ \App\Models\Competition::count() }})</span>
+                    <span>Katalog Lengkap ({{ $competitions->count() }})</span>
                     <i data-lucide="chevron-right" style="width: 16px; height: 16px;"></i>
                 </div>
             </div>

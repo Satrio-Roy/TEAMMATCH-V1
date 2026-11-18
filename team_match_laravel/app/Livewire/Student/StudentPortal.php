@@ -4,26 +4,35 @@ namespace App\Livewire\Student;
 
 use App\Models\Project;
 use App\Models\Student;
-use App\Models\Competition;
+use App\Models\Category;
+use App\Models\MemberCriteria;
+use App\Models\MatchingResult;
+use App\Models\ProjectCriteria;
 use App\Models\ProjectMember;
+use App\Models\ProjectRecommendation;
 use App\Models\JoinRequest;
-use App\Models\ProjectInvitation;
 use App\Models\Message;
-use App\Models\StudentBookmark;
-use App\Models\ActivityLog;
+use App\Models\Notification;
+use App\Models\Profile;
 use App\Services\SawCalculationService;
+use Illuminate\Support\Facades\DB;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\Middleware;
 use Livewire\Component;
 use Livewire\Attributes\Url;
 use Livewire\Attributes\Layout;
 
 #[Layout('layouts.student')]
+#[Middleware('auth')]
+#[Middleware('portal:student')]
 class StudentPortal extends Component
 {
     #[Url]
     public string $activeTab = 'home';
 
     // Current Student Account (Switchable demo)
-    public string $currentStudentId = 'student-1';
+    #[Locked]
+    public string $currentStudentId = '';
 
     // Discovery & Search Filters
     public string $searchQuery = '';
@@ -42,12 +51,12 @@ class StudentPortal extends Component
     // Chat State
     public string $chatSearchQuery = '';
     public string $chatFilter = 'all';             // 'all' | 'unread' | 'pinned'
-    public ?string $activeChatPartnerId = 'student-2';
+    public ?string $activeChatPartnerId = null;
     public string $messageText = '';
     public array $pinnedChatUserIds = ['student-2'];
 
     // SAW Recommendations State
-    public string $sawProjectId = 'proj-1';
+    public string $sawProjectId = '';
     public string $sawWeightPreset = 'standar';
     public array $customSawWeights = [];
     public ?string $breakdownCandidateId = null;
@@ -86,7 +95,7 @@ class StudentPortal extends Component
 
     // Invite Candidate Modal
     public ?string $inviteCandidateTargetId = null;
-    public string $inviteCandidateProjectId = 'proj-1';
+    public string $inviteCandidateProjectId = '';
     public string $inviteRoleOffered = 'Frontend Developer';
     public string $inviteMessage = 'Halo! Portofolio dan keahlianmu sangat cocok dengan kriteria tim kami. Tertarik untuk bergabung?';
 
@@ -114,6 +123,12 @@ class StudentPortal extends Component
 
     public function mount()
     {
+        $this->currentStudentId = (string) auth()->id();
+        $this->activeChatPartnerId = $this->currentStudentId !== ''
+            ? (string) (Student::query()->where('id', '!=', $this->currentStudentId)->value('id') ?? '')
+            : null;
+        $this->sawProjectId = (string) (Project::query()->value('id') ?? '');
+        $this->inviteCandidateProjectId = $this->sawProjectId;
         $this->formDeadline = date('Y-m-d', strtotime('+30 days'));
         $this->customSawWeights = [
             'skill_match' => 0.30,
@@ -145,32 +160,9 @@ class StudentPortal extends Component
         $this->toasts = array_values(array_filter($this->toasts, fn($t) => $t['id'] !== $id));
     }
 
-    // Account Switcher
-    public function switchAccount(string $studentId)
-    {
-        $student = Student::find($studentId);
-        if ($student) {
-            $this->currentStudentId = $student->id;
-            // Select first other student as default chat partner
-            $other = Student::where('id', '!=', $student->id)->first();
-            $this->activeChatPartnerId = $other ? $other->id : null;
-
-            // Set default owned project for recommendations if exists
-            $myProj = Project::where('owner_id', $student->id)->first();
-            if ($myProj) {
-                $this->sawProjectId = $myProj->id;
-                $this->inviteCandidateProjectId = $myProj->id;
-            }
-
-            $this->showToast("Beralih ke akun mahasiswa: {$student->name} ({$student->nim})");
-        }
-    }
-
     public function resetDemoData()
     {
-        \Illuminate\Support\Facades\Artisan::call('migrate:fresh --seed');
-        $this->mount();
-        $this->showToast('Seluruh data demonstrasi berhasil direset ke kondisi awal!');
+        $this->showToast('Reset data dinonaktifkan agar data database tidak terhapus.', 'warning');
     }
 
     // Sub-tab Setters
@@ -215,11 +207,6 @@ class StudentPortal extends Component
     public function selectChatPartner(string $partnerId)
     {
         $this->activeChatPartnerId = $partnerId;
-        // Mark messages as read
-        Message::where('sender_id', $partnerId)
-            ->where('receiver_id', $this->currentStudentId)
-            ->where('is_read', false)
-            ->update(['is_read' => true]);
     }
 
     public function sendMessage()
@@ -229,17 +216,11 @@ class StudentPortal extends Component
             return;
         }
 
-        $id = 'msg-' . time() . '-' . rand(100, 999);
-        $convId = 'conv-' . min($this->currentStudentId, $this->activeChatPartnerId) . '-' . max($this->currentStudentId, $this->activeChatPartnerId);
-
         Message::create([
-            'id' => $id,
-            'conversation_id' => $convId,
-            'sender_id' => $this->currentStudentId,
-            'receiver_id' => $this->activeChatPartnerId,
-            'body' => $text,
-            'is_read' => false,
-            'sent_at' => now(),
+            'pengirim_id' => $this->currentStudentId,
+            'penerima_id' => $this->activeChatPartnerId,
+            'pesan' => $text,
+            'waktu' => now(),
         ]);
 
         $this->messageText = '';
@@ -265,9 +246,9 @@ class StudentPortal extends Component
     public function deleteChatHistory(string $partnerId)
     {
         Message::where(function($q) use ($partnerId) {
-            $q->where('sender_id', $this->currentStudentId)->where('receiver_id', $partnerId);
+            $q->where('pengirim_id', $this->currentStudentId)->where('penerima_id', $partnerId);
         })->orWhere(function($q) use ($partnerId) {
-            $q->where('sender_id', $partnerId)->where('receiver_id', $this->currentStudentId);
+            $q->where('pengirim_id', $partnerId)->where('penerima_id', $this->currentStudentId);
         })->delete();
 
         $this->showToast('Riwayat percakapan berhasil dihapus.');
@@ -294,9 +275,10 @@ class StudentPortal extends Component
 
     public function submitApply(string $projectId)
     {
-        $existing = JoinRequest::where('project_id', $projectId)
-            ->where('student_id', $this->currentStudentId)
-            ->where('status', 'pending')
+        $existing = JoinRequest::where('proyek_id', $projectId)
+            ->where('user_id', $this->currentStudentId)
+            ->where('jenis_pengajuan', 'lamaran')
+            ->where('status', 'menunggu')
             ->first();
 
         if ($existing) {
@@ -304,15 +286,13 @@ class StudentPortal extends Component
             return;
         }
 
-        $newId = 'req-' . time() . '-' . rand(100, 999);
         JoinRequest::create([
-            'id' => $newId,
-            'project_id' => $projectId,
-            'student_id' => $this->currentStudentId,
-            'role_applied' => $this->applyRole ?: 'Anggota Tim',
-            'message' => $this->applyMessage,
-            'status' => 'pending',
-            'created_at' => now(),
+            'proyek_id' => $projectId,
+            'user_id' => $this->currentStudentId,
+            'jenis_pengajuan' => 'lamaran',
+            'deskripsi' => $this->applyMessage,
+            'tanggal' => now(),
+            'status' => 'menunggu',
         ]);
 
         $this->showToast('Lamaran bergabung berhasil dikirimkan ke Ketua Proyek!');
@@ -332,24 +312,9 @@ class StudentPortal extends Component
     {
         $req = JoinRequest::with('project', 'student')->find($requestId);
         if ($req && $req->project) {
-            $req->update(['status' => 'accepted']);
+            $req->update(['status' => 'diterima']);
 
-            ProjectMember::create([
-                'project_id' => $req->project_id,
-                'student_id' => $req->student_id,
-                'name' => $req->student->name,
-                'role' => $req->role_applied,
-                'joined_at' => date('Y-m-d'),
-            ]);
-
-            $req->project->increment('filled_slots');
-
-            $req->student->update([
-                'status_team' => 'Anggota Tim',
-                'active_project_id' => $req->project_id,
-            ]);
-
-            $this->showToast("Lamaran {$req->student->name} diterima! Mahasiswa resmi bergabung ke tim.");
+            $this->showToast("Lamaran {$req->student?->name} diterima. Database saat ini tidak menyimpan daftar anggota tim per mahasiswa.");
         }
     }
 
@@ -365,8 +330,8 @@ class StudentPortal extends Component
             $req = JoinRequest::find($this->rejectJoinReqModalId);
             if ($req) {
                 $req->update([
-                    'status' => 'rejected',
-                    'response_note' => $this->rejectJoinReqReason,
+                    'status' => 'ditolak',
+                    'deskripsi' => trim(($req->deskripsi ? $req->deskripsi . "\n\n" : '') . 'Catatan: ' . $this->rejectJoinReqReason),
                 ]);
                 $this->showToast("Permintaan bergabung ditolak.");
             }
@@ -378,7 +343,7 @@ class StudentPortal extends Component
     public function openInviteCandidateModal(string $candidateId)
     {
         $this->inviteCandidateTargetId = $candidateId;
-        $myProjs = Project::where('owner_id', $this->currentStudentId)->get();
+        $myProjs = Project::where('pembuat_id', $this->currentStudentId)->get();
         if ($myProjs->isNotEmpty()) {
             $this->inviteCandidateProjectId = $myProjs->first()->id;
         }
@@ -391,51 +356,33 @@ class StudentPortal extends Component
         }
 
         $project = Project::find($this->inviteCandidateProjectId);
-        $curr = Student::find($this->currentStudentId);
+        if (!$project) {
+            $this->showToast('Proyek tidak ditemukan.', 'warning');
+            return;
+        }
 
-        $newId = 'inv-' . time() . '-' . rand(100, 999);
-        ProjectInvitation::create([
-            'id' => $newId,
-            'project_id' => $project->id,
-            'project_title' => $project->title,
-            'invited_student_id' => $this->inviteCandidateTargetId,
-            'inviter_student_id' => $curr->id,
-            'inviter_name' => $curr->name,
-            'role_offered' => $this->inviteRoleOffered,
-            'message' => $this->inviteMessage,
-            'status' => 'pending',
-            'created_at' => now(),
+        JoinRequest::create([
+            'proyek_id' => $project->id,
+            'user_id' => $this->inviteCandidateTargetId,
+            'jenis_pengajuan' => 'undangan',
+            'deskripsi' => trim($this->inviteRoleOffered . ': ' . $this->inviteMessage),
+            'tanggal' => now(),
+            'status' => 'menunggu',
         ]);
 
         $invitedStudent = Student::find($this->inviteCandidateTargetId);
-        $this->showToast("Undangan kolaborasi berhasil dikirimkan ke {$invitedStudent->name}!");
+        $this->showToast("Undangan kolaborasi berhasil dikirimkan ke {$invitedStudent?->name}!");
         $this->inviteCandidateTargetId = null;
     }
 
     public function acceptInvitation(string $invitationId)
     {
-        $inv = ProjectInvitation::with('project')->find($invitationId);
+        $inv = JoinRequest::with('project')
+            ->where('jenis_pengajuan', 'undangan')
+            ->find($invitationId);
         if ($inv && $inv->project) {
-            $inv->update(['status' => 'accepted']);
-
-            $curr = Student::find($this->currentStudentId);
-
-            ProjectMember::create([
-                'project_id' => $inv->project_id,
-                'student_id' => $curr->id,
-                'name' => $curr->name,
-                'role' => $inv->role_offered,
-                'joined_at' => date('Y-m-d'),
-            ]);
-
-            $inv->project->increment('filled_slots');
-
-            $curr->update([
-                'status_team' => 'Anggota Tim',
-                'active_project_id' => $inv->project_id,
-            ]);
-
-            $this->showToast("Selamat! Anda telah resmi bergabung pada proyek '{$inv->project_title}'!");
+            $inv->update(['status' => 'diterima']);
+            $this->showToast("Undangan untuk '{$inv->project->title}' diterima. Database saat ini tidak menyimpan daftar anggota tim per mahasiswa.");
         }
     }
 
@@ -448,11 +395,11 @@ class StudentPortal extends Component
     public function submitDeclineInvitation()
     {
         if ($this->declineInvModalId) {
-            $inv = ProjectInvitation::find($this->declineInvModalId);
+            $inv = JoinRequest::where('jenis_pengajuan', 'undangan')->find($this->declineInvModalId);
             if ($inv) {
                 $inv->update([
-                    'status' => 'rejected',
-                    'decline_reason' => $this->declineInvReason,
+                    'status' => 'ditolak',
+                    'deskripsi' => trim(($inv->deskripsi ? $inv->deskripsi . "\n\n" : '') . 'Alasan penolakan: ' . $this->declineInvReason),
                 ]);
                 $this->showToast("Tawaran undangan proyek telah ditolak.");
             }
@@ -462,7 +409,7 @@ class StudentPortal extends Component
 
     public function cancelInvitation(string $invitationId)
     {
-        $inv = ProjectInvitation::find($invitationId);
+        $inv = JoinRequest::where('jenis_pengajuan', 'undangan')->find($invitationId);
         if ($inv) {
             $inv->delete();
             $this->showToast('Undangan berhasil ditarik/dibatalkan.');
@@ -577,53 +524,61 @@ class StudentPortal extends Component
     public function submitProjectForm()
     {
         $curr = Student::find($this->currentStudentId);
+        if (!$curr) {
+            $this->showToast('Data mahasiswa belum tersedia di database.', 'warning');
+            return;
+        }
+
         $skills = array_filter(array_map('trim', explode(',', $this->formRequiredSkillsInput)));
+        $category = Category::firstOrCreate(['nama_kategori' => $this->formCategory]);
 
         if ($this->editingProjectId) {
             $proj = Project::find($this->editingProjectId);
             if ($proj) {
-                $proj->update([
-                    'title' => $this->formTitle,
-                    'description' => $this->formDescription,
-                    'category' => $this->formCategory,
-                    'member_slots' => $this->formMemberSlots,
-                    'deadline' => $this->formDeadline,
-                    'poster_url' => $this->formPosterUrl ?: null,
-                    'target_programs' => $this->formTargetPrograms,
-                    'target_cohorts' => $this->formTargetCohorts,
-                    'required_skills' => $skills,
-                ]);
+                DB::transaction(function () use ($proj, $category, $skills) {
+                    $proj->update([
+                        'nama_proyek' => $this->formTitle,
+                        'deskripsi' => $this->formDescription,
+                        'kategori_id' => $category->id,
+                    ]);
+
+                    MemberCriteria::where('proyek_id', $proj->id)->delete();
+                    foreach ($skills as $skill) {
+                        MemberCriteria::create([
+                            'proyek_id' => $proj->id,
+                            'keahlian' => $skill,
+                            'jumlah_anggota' => 1,
+                        ]);
+                    }
+                });
                 $this->showToast("Proyek '{$this->formTitle}' berhasil diperbarui!");
             }
         } else {
-            $newId = 'proj-' . (Project::count() + 1);
-            Project::create([
-                'id' => $newId,
-                'title' => $this->formTitle,
-                'description' => $this->formDescription,
-                'category' => $this->formCategory,
-                'owner_id' => $curr->id,
-                'owner_name' => $curr->name,
-                'prodi' => $curr->prodi,
-                'poster_url' => $this->formPosterUrl ?: null,
-                'member_slots' => $this->formMemberSlots,
-                'filled_slots' => 1,
-                'deadline' => $this->formDeadline,
-                'status' => 'open',
-                'urgency' => 'none',
-                'target_programs' => $this->formTargetPrograms,
-                'target_cohorts' => $this->formTargetCohorts,
-                'required_skills' => $skills,
-                'criteria_weights' => $this->formCriteriaWeights,
-            ]);
+            DB::transaction(function () use ($curr, $category, $skills) {
+                $project = Project::create([
+                    'pembuat_id' => $curr->id,
+                    'kategori_id' => $category->id,
+                    'nama_proyek' => $this->formTitle,
+                    'deskripsi' => $this->formDescription,
+                    'status' => 'aktif',
+                ]);
 
-            ProjectMember::create([
-                'project_id' => $newId,
-                'student_id' => $curr->id,
-                'name' => $curr->name,
-                'role' => 'Inisiator Proyek',
-                'joined_at' => date('Y-m-d'),
-            ]);
+                foreach ($skills as $skill) {
+                    MemberCriteria::create([
+                        'proyek_id' => $project->id,
+                        'keahlian' => $skill,
+                        'jumlah_anggota' => 1,
+                    ]);
+                }
+
+                ProjectMember::create([
+                    'proyek_id' => $project->id,
+                    'nama_tim' => $this->formTitle,
+                    'deskripsi' => 'Tim proyek',
+                    'jumlah_anggota' => 1,
+                    'status' => 'aktif',
+                ]);
+            });
 
             $this->showToast("Proyek baru '{$this->formTitle}' berhasil diinisiasi!");
         }
@@ -648,10 +603,15 @@ class StudentPortal extends Component
         $proj = Project::find($id);
         if ($proj) {
             $title = $proj->title;
-            ProjectMember::where('project_id', $proj->id)->delete();
-            JoinRequest::where('project_id', $proj->id)->delete();
-            ProjectInvitation::where('project_id', $proj->id)->delete();
-            $proj->delete();
+            DB::transaction(function () use ($proj) {
+                JoinRequest::where('proyek_id', $proj->id)->delete();
+                ProjectRecommendation::where('proyek_id', $proj->id)->delete();
+                MatchingResult::where('proyek_id', $proj->id)->delete();
+                ProjectCriteria::where('proyek_id', $proj->id)->delete();
+                MemberCriteria::where('proyek_id', $proj->id)->delete();
+                ProjectMember::where('proyek_id', $proj->id)->delete();
+                $proj->delete();
+            });
             $this->showToast("Proyek '{$title}' berhasil dihapus.");
         }
         $this->closeAllModals();
@@ -662,7 +622,6 @@ class StudentPortal extends Component
     {
         $curr = Student::find($this->currentStudentId);
         $this->editBio = $curr->bio ?? '';
-        $this->editHoursAvailable = $curr->hours_available ?? 15;
         $this->editSkillsInput = implode(', ', $curr->skills ?? []);
         $this->editInterestsInput = implode(', ', $curr->interests ?? []);
         $this->isEditProfileModalOpen = true;
@@ -673,16 +632,15 @@ class StudentPortal extends Component
         $curr = Student::find($this->currentStudentId);
         if ($curr) {
             $skills = array_filter(array_map('trim', explode(',', $this->editSkillsInput)));
-            $interests = array_filter(array_map('trim', explode(',', $this->editInterestsInput)));
+            Profile::updateOrCreate(
+                ['user_id' => $curr->id],
+                [
+                    'bio' => $this->editBio,
+                    'keahlian' => implode(', ', $skills),
+                ],
+            );
 
-            $curr->update([
-                'bio' => $this->editBio,
-                'hours_available' => $this->editHoursAvailable,
-                'skills' => $skills,
-                'interests' => $interests,
-            ]);
-
-            $this->showToast('Profil mahasiswa berhasil diperbarui!');
+            $this->showToast('Bio dan keahlian profil berhasil diperbarui.');
         }
         $this->isEditProfileModalOpen = false;
     }
@@ -707,68 +665,22 @@ class StudentPortal extends Component
 
     public function toggleProjectBookmark(string $projectId)
     {
-        $bm = StudentBookmark::where('student_id', $this->currentStudentId)
-            ->where('type', 'project')
-            ->where('item_id', $projectId)
-            ->first();
-
-        if ($bm) {
-            $bm->delete();
-            $this->showToast('Dihapus dari simpanan profil.');
-        } else {
-            StudentBookmark::create([
-                'student_id' => $this->currentStudentId,
-                'type' => 'project',
-                'item_id' => $projectId,
-            ]);
-            $this->showToast('Lowongan proyek disimpan ke profil Anda!');
-        }
+        $this->showToast('Fitur simpan proyek belum didukung tabel database yang tersedia.', 'warning');
     }
 
     public function toggleCompetitionBookmark(string $compId)
     {
-        $bm = StudentBookmark::where('student_id', $this->currentStudentId)
-            ->where('type', 'competition')
-            ->where('item_id', $compId)
-            ->first();
-
-        if ($bm) {
-            $bm->delete();
-            $this->showToast('Lomba dihapus dari bookmark.');
-        } else {
-            StudentBookmark::create([
-                'student_id' => $this->currentStudentId,
-                'type' => 'competition',
-                'item_id' => $compId,
-            ]);
-            $this->showToast('Lomba disimpan ke bookmark Anda!');
-        }
+        $this->showToast('Tabel kompetisi dan bookmark tidak tersedia pada database ini.', 'warning');
     }
 
     public function toggleCompetitionReminder(string $compId)
     {
-        $bm = StudentBookmark::where('student_id', $this->currentStudentId)
-            ->where('type', 'competition')
-            ->where('item_id', $compId)
-            ->first();
-
-        if ($bm) {
-            $bm->update(['has_reminder' => !$bm->has_reminder]);
-            $this->showToast($bm->has_reminder ? 'Pengingat deadline lomba diaktifkan!' : 'Pengingat dinonaktifkan.');
-        } else {
-            StudentBookmark::create([
-                'student_id' => $this->currentStudentId,
-                'type' => 'competition',
-                'item_id' => $compId,
-                'has_reminder' => true,
-            ]);
-            $this->showToast('Pengingat deadline lomba diaktifkan!');
-        }
+        $this->showToast('Tabel kompetisi dan pengingat tidak tersedia pada database ini.', 'warning');
     }
 
     public function openCompetitionDetail(string $id)
     {
-        $this->selectedCompetitionId = $id;
+        $this->showToast('Database saat ini belum menyediakan tabel kompetisi.', 'warning');
     }
 
     public function closeAllModals()
@@ -790,187 +702,162 @@ class StudentPortal extends Component
 
     public function render()
     {
-        $currentStudent = Student::find($this->currentStudentId) ?: Student::first();
-        $allStudents = Student::all();
+        $studentId = $this->currentStudentId !== '' ? $this->currentStudentId : null;
+        $currentStudent = $studentId
+            ? Student::with(['user', 'profile'])->find($studentId)
+            : null;
+        $allStudents = Student::with(['user', 'profile'])->get();
+        $projects = Project::with(['owner.student', 'category', 'team', 'memberCriteria', 'projectCriteria.criterion'])->get();
 
-        // 1. Discovery Projects Filter
-        $projectsQuery = Project::with('members', 'owner');
-        if ($this->selectedCategory !== 'Semua') {
-            $projectsQuery->where('category', $this->selectedCategory);
-        }
-        if ($this->filterProgram !== 'Semua') {
-            $projectsQuery->whereJsonContains('target_programs', $this->filterProgram);
-        }
-        if ($this->filterCohort !== 'Semua') {
-            $projectsQuery->whereJsonContains('target_cohorts', (int) $this->filterCohort);
-        }
-        if ($this->filterStatus === 'Buka') {
-            $projectsQuery->where('status', 'open');
-        } elseif ($this->filterStatus === 'Penuh') {
-            $projectsQuery->whereRaw('filled_slots >= member_slots');
-        }
-        if (!empty($this->searchQuery)) {
-            $q = '%' . $this->searchQuery . '%';
-            $projectsQuery->where(function ($sub) use ($q) {
-                $sub->where('title', 'like', $q)
-                    ->orWhere('description', 'like', $q)
-                    ->orWhere('owner_name', 'like', $q);
-            });
-        }
-        $discoveryProjects = $projectsQuery->get();
-
-        // 2. Competitions
-        $compQuery = Competition::query();
-        if ($this->compCategoryFilter !== 'Semua') {
-            $compQuery->where('category', $this->compCategoryFilter);
-        }
-        if (!empty($this->compSearchQuery)) {
-            $q = '%' . $this->compSearchQuery . '%';
-            $compQuery->where(function($sub) use ($q) {
-                $sub->where('title', 'like', $q)
-                    ->orWhere('organizer', 'like', $q)
-                    ->orWhere('category', 'like', $q);
-            });
-        }
-        $competitions = $compQuery->get();
-
-        // Urgent competitions (deadline <= 14 days)
-        $urgentCompetitions = $competitions->filter(function($c) {
-            $diff = ceil((strtotime($c->deadline) - time()) / 86400);
-            return $diff > 0 && $diff <= 14;
-        });
-
-        // 3. SAW Recommendation
-        $sawProject = Project::find($this->sawProjectId) ?: Project::first();
-        $recommendations = [];
-        if ($sawProject) {
-            $existingMemberIds = $sawProject->members->pluck('student_id')->toArray();
-            $candidates = Student::where('id', '!=', $this->currentStudentId)
-                ->whereNotIn('id', $existingMemberIds)
-                ->get();
-            $recommendations = SawCalculationService::rankCandidates($candidates, $sawProject, $this->customSawWeights);
-        }
-
-        // Breakdown Target for SawBreakdownModal
-        $breakdownData = null;
-        if ($this->breakdownCandidateId && $sawProject) {
-            $breakdownStudent = Student::find($this->breakdownCandidateId);
-            if ($breakdownStudent) {
-                $allCandidatesForCalc = Student::where('id', '!=', $this->currentStudentId)->get();
-                $allRanked = SawCalculationService::rankCandidates($allCandidatesForCalc, $sawProject, $this->customSawWeights);
-                foreach ($allRanked as $ranked) {
-                    if ($ranked['student']->id === $this->breakdownCandidateId) {
-                        $breakdownData = $ranked;
-                        break;
-                    }
+        $discoveryProjects = $projects->filter(function (Project $project) {
+            if ($this->selectedCategory !== 'Semua' && $project->category !== $this->selectedCategory) {
+                return false;
+            }
+            if ($this->filterProgram !== 'Semua' && $project->prodi !== $this->filterProgram) {
+                return false;
+            }
+            if ($this->filterCohort !== 'Semua' && (string) $project->owner?->student?->cohort !== $this->filterCohort) {
+                return false;
+            }
+            if ($this->filterStatus === 'Buka' && $project->status !== 'open') {
+                return false;
+            }
+            if ($this->filterStatus === 'Penuh' && $project->filled_slots < $project->member_slots) {
+                return false;
+            }
+            if ($this->searchQuery !== '') {
+                $query = mb_strtolower($this->searchQuery);
+                $haystack = mb_strtolower(implode(' ', [
+                    $project->title,
+                    $project->description,
+                    $project->owner_name,
+                    $project->category ?? '',
+                ]));
+                if (!str_contains($haystack, $query)) {
+                    return false;
                 }
             }
+
+            return true;
+        })->values();
+
+        $competitions = collect();
+        $urgentCompetitions = collect();
+        $sawProject = $projects->firstWhere('id', $this->sawProjectId) ?? $projects->first();
+        $candidates = $allStudents
+            ->reject(fn (Student $student) => $student->id === (int) $studentId)
+            ->values();
+        $recommendations = $sawProject
+            ? SawCalculationService::rankCandidates($candidates, $sawProject, $this->customSawWeights)
+            : [];
+        $breakdownData = null;
+        if ($this->breakdownCandidateId && $sawProject) {
+            $breakdownData = collect($recommendations)->first(
+                fn (array $item) => (string) $item['student']->id === $this->breakdownCandidateId,
+            );
         }
 
-        // 4. My Projects
-        $myInitiated = Project::with('members')->where('owner_id', $this->currentStudentId)->get();
-        $myJoinedIds = ProjectMember::where('student_id', $this->currentStudentId)->pluck('project_id');
-        $myJoined = Project::with('members')->whereIn('id', $myJoinedIds)->where('owner_id', '!=', $this->currentStudentId)->get();
+        $myInitiated = $studentId
+            ? $projects->where('pembuat_id', (int) $studentId)->values()
+            : collect();
+        $myJoinedIds = $studentId
+            ? JoinRequest::where('user_id', $studentId)
+                ->where('jenis_pengajuan', 'lamaran')
+                ->where('status', 'diterima')
+                ->pluck('proyek_id')
+            : collect();
+        $myJoined = $projects
+            ->whereIn('id', $myJoinedIds)
+            ->where('pembuat_id', '!=', (int) $studentId)
+            ->values();
 
-        // 5. Join Requests
-        $myInitiatedProjectIds = $myInitiated->pluck('id');
-        $incomingJoinRequests = JoinRequest::with('project', 'student')
-            ->whereIn('project_id', $myInitiatedProjectIds)
-            ->latest()
-            ->get();
-        $outgoingJoinRequests = JoinRequest::with('project', 'student')
-            ->where('student_id', $this->currentStudentId)
-            ->latest()
-            ->get();
+        $incomingJoinRequests = $studentId
+            ? JoinRequest::with(['project', 'student.user'])
+                ->whereIn('proyek_id', $myInitiated->pluck('id'))
+                ->where('jenis_pengajuan', 'lamaran')
+                ->orderByDesc('tanggal')
+                ->get()
+            : collect();
+        $outgoingJoinRequests = $studentId
+            ? JoinRequest::with(['project', 'student.user'])
+                ->where('user_id', $studentId)
+                ->where('jenis_pengajuan', 'lamaran')
+                ->orderByDesc('tanggal')
+                ->get()
+            : collect();
+        $incomingInvitations = $studentId
+            ? JoinRequest::with('project')
+                ->where('user_id', $studentId)
+                ->where('jenis_pengajuan', 'undangan')
+                ->orderByDesc('tanggal')
+                ->get()
+            : collect();
+        $sentInvitations = $studentId
+            ? JoinRequest::with('project')
+                ->whereIn('proyek_id', $myInitiated->pluck('id'))
+                ->where('jenis_pengajuan', 'undangan')
+                ->orderByDesc('tanggal')
+                ->get()
+            : collect();
 
-        // 6. Invitations
-        $incomingInvitations = ProjectInvitation::with('project')
-            ->where('invited_student_id', $this->currentStudentId)
-            ->latest()
-            ->get();
-        $sentInvitations = ProjectInvitation::with('project', 'invitedStudent')
-            ->where('inviter_student_id', $this->currentStudentId)
-            ->latest()
-            ->get();
+        $bookmarkedProjectIds = [];
+        $bookmarkedCompIds = [];
+        $reminderCompIds = [];
+        $bookmarkedProjects = collect();
 
-        // 7. Bookmarks
-        $bookmarkedProjectIds = StudentBookmark::where('student_id', $this->currentStudentId)
-            ->where('type', 'project')
-            ->pluck('item_id')
-            ->toArray();
-        $bookmarkedCompIds = StudentBookmark::where('student_id', $this->currentStudentId)
-            ->where('type', 'competition')
-            ->pluck('item_id')
-            ->toArray();
-        $reminderCompIds = StudentBookmark::where('student_id', $this->currentStudentId)
-            ->where('type', 'competition')
-            ->where('has_reminder', true)
-            ->pluck('item_id')
-            ->toArray();
+        $chatPartners = $allStudents
+            ->reject(fn (Student $student) => $studentId !== null && $student->id === (int) $studentId)
+            ->map(function (Student $student) use ($studentId) {
+                $lastMessage = $studentId
+                    ? Message::where(function ($query) use ($student, $studentId) {
+                        $query->where('pengirim_id', $studentId)->where('penerima_id', $student->id);
+                    })->orWhere(function ($query) use ($student, $studentId) {
+                        $query->where('pengirim_id', $student->id)->where('penerima_id', $studentId);
+                    })->orderByDesc('waktu')->first()
+                    : null;
 
-        // Bookmarked projects for Profile
-        $bookmarkedProjects = Project::whereIn('id', $bookmarkedProjectIds)->get();
-
-        // 8. Chat Conversations
-        $otherStudents = Student::where('id', '!=', $this->currentStudentId)->get();
-        $chatPartners = $otherStudents->map(function($student) {
-            $lastMsg = Message::where(function($q) use ($student) {
-                $q->where('sender_id', $this->currentStudentId)->where('receiver_id', $student->id);
-            })->orWhere(function($q) use ($student) {
-                $q->where('sender_id', $student->id)->where('receiver_id', $this->currentStudentId);
-            })->latest()->first();
-
-            $unreadCount = Message::where('sender_id', $student->id)
-                ->where('receiver_id', $this->currentStudentId)
-                ->where('is_read', false)
-                ->count();
-
-            $isPinned = in_array($student->id, $this->pinnedChatUserIds);
-
-            return [
-                'student' => $student,
-                'lastMessage' => $lastMsg,
-                'unreadCount' => $unreadCount,
-                'isPinned' => $isPinned,
-            ];
-        })->sortByDesc(function($item) {
-            return ($item['isPinned'] ? 10000000000 : 0) + ($item['lastMessage'] ? $item['lastMessage']->created_at->timestamp : 0);
-        });
-
-        // Filtered chat partners
-        if (!empty($this->chatSearchQuery)) {
-            $q = strtolower($this->chatSearchQuery);
-            $chatPartners = $chatPartners->filter(function($cp) use ($q) {
-                return str_contains(strtolower($cp['student']->name), $q) || str_contains(strtolower($cp['student']->prodi), $q);
+                return [
+                    'student' => $student,
+                    'lastMessage' => $lastMessage,
+                    'unreadCount' => 0,
+                    'isPinned' => in_array((string) $student->id, array_map('strval', $this->pinnedChatUserIds), true),
+                ];
             });
+        if ($this->chatSearchQuery !== '') {
+            $query = mb_strtolower($this->chatSearchQuery);
+            $chatPartners = $chatPartners->filter(fn (array $partner) =>
+                str_contains(mb_strtolower($partner['student']->name), $query)
+                || str_contains(mb_strtolower((string) $partner['student']->prodi), $query)
+            );
         }
         if ($this->chatFilter === 'pinned') {
-            $chatPartners = $chatPartners->filter(fn($cp) => $cp['isPinned']);
+            $chatPartners = $chatPartners->where('isPinned', true);
         } elseif ($this->chatFilter === 'unread') {
-            $chatPartners = $chatPartners->filter(fn($cp) => $cp['unreadCount'] > 0);
+            $chatPartners = $chatPartners->where('unreadCount', '>', 0);
         }
+        $chatPartners = $chatPartners->sortByDesc(fn (array $partner) =>
+            ($partner['isPinned'] ? 10000000000 : 0)
+            + ($partner['lastMessage']?->waktu?->timestamp ?? 0)
+        )->values();
 
-        // Active chat partner messages
-        $activeChatPartner = Student::find($this->activeChatPartnerId);
-        $currentChatMessages = [];
-        if ($activeChatPartner) {
-            $currentChatMessages = Message::where(function($q) use ($activeChatPartner) {
-                $q->where('sender_id', $this->currentStudentId)->where('receiver_id', $activeChatPartner->id);
-            })->orWhere(function($q) use ($activeChatPartner) {
-                $q->where('sender_id', $activeChatPartner->id)->where('receiver_id', $this->currentStudentId);
-            })->orderBy('created_at', 'asc')->get();
-        }
+        $activeChatPartner = $this->activeChatPartnerId
+            ? $allStudents->firstWhere('id', (int) $this->activeChatPartnerId)
+            : null;
+        $currentChatMessages = $activeChatPartner && $studentId
+            ? Message::where(function ($query) use ($activeChatPartner, $studentId) {
+                $query->where('pengirim_id', $studentId)->where('penerima_id', $activeChatPartner->id);
+            })->orWhere(function ($query) use ($activeChatPartner, $studentId) {
+                $query->where('pengirim_id', $activeChatPartner->id)->where('penerima_id', $studentId);
+            })->orderBy('waktu')->get()
+            : collect();
 
-        // 9. Badges
         $pendingInvitationCount = $incomingInvitations->where('status', 'pending')->count();
         $incomingJoinRequestCount = $incomingJoinRequests->where('status', 'pending')->count();
-        $urgentCompCount = $urgentCompetitions->count();
-        $unreadMessageCount = Message::where('receiver_id', $this->currentStudentId)
-            ->where('is_read', false)
-            ->count();
-
-        // 10. Notifications feed
-        $notifications = ActivityLog::latest()->take(10)->get();
+        $urgentCompCount = 0;
+        $unreadMessageCount = 0;
+        $notifications = $studentId
+            ? Notification::where('user_id', $studentId)->orderByDesc('waktu')->take(10)->get()
+            : collect();
 
         return view('livewire.student.student-portal', [
             'currentStudent' => $currentStudent,

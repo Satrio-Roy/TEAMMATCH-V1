@@ -3,18 +3,20 @@
 namespace App\Livewire\Admin;
 
 use App\Models\Project;
-use App\Models\Student;
-use App\Models\Competition;
-use App\Models\CompetitionTeam;
 use App\Models\ProjectMember;
+use App\Models\Student;
 use App\Models\SawWeight;
 use App\Models\ActivityLog;
 use App\Services\SawCalculationService;
+use Illuminate\Support\Collection;
 use Livewire\Component;
+use Livewire\Attributes\Middleware;
 use Livewire\Attributes\Url;
 use Livewire\Attributes\Layout;
 
 #[Layout('layouts.admin')]
+#[Middleware('auth')]
+#[Middleware('portal:admin')]
 class AdminPortal extends Component
 {
     #[Url]
@@ -111,49 +113,25 @@ class AdminPortal extends Component
     {
         $member = ProjectMember::find($memberId);
         if ($member) {
-            $projectId = $member->project_id;
-            $studentId = $member->student_id;
             $name = $member->name;
             $member->delete();
 
-            $project = Project::find($projectId);
-            if ($project && $project->filled_slots > 1) {
-                $project->decrement('filled_slots');
-            }
-
-            if ($studentId) {
-                $student = Student::find($studentId);
-                if ($student) {
-                    $student->update([
-                        'status_team' => 'Belum Ada Tim',
-                        'active_project_id' => null,
-                    ]);
-                }
-            }
-
-            $this->showToast("Anggota '{$name}' berhasil dikeluarkan dari tim proyek.");
+            $this->showToast("Data tim '{$name}' berhasil dihapus.");
         }
     }
 
     public function resetDemoData()
     {
-        \Illuminate\Support\Facades\Artisan::call('migrate:fresh --seed');
-        $this->mount();
-        $this->showToast("Seluruh data demonstrasi berhasil direset ke kondisi awal pabrik!");
+        $this->showToast('Reset data dinonaktifkan agar data database tidak terhapus.', 'warning');
     }
 
     public function mount()
     {
-        $activeWeight = SawWeight::where('is_active', true)->first();
-        if ($activeWeight) {
-            $this->sawWeights = [
-                'skill_match' => (float) $activeWeight->skill_match,
-                'interest_match' => (float) $activeWeight->interest_match,
-                'study_program_match' => (float) $activeWeight->study_program_match,
-                'availability' => (float) $activeWeight->availability,
-                'experience' => (float) $activeWeight->experience,
-                'gpa' => (float) $activeWeight->gpa,
-            ];
+        $criteria = SawWeight::query()->orderBy('id')->get();
+        if ($criteria->isNotEmpty()) {
+            $this->sawWeights = $criteria->mapWithKeys(fn (SawWeight $criterion) => [
+                SawCalculationService::criterionKey($criterion->nama_kriteria) => (float) $criterion->bobot,
+            ])->all();
         } else {
             $this->sawWeights = [
                 'skill_match' => 0.30,
@@ -191,13 +169,6 @@ class AdminPortal extends Component
         $project = Project::find($id);
         if ($project) {
             $project->update(['status' => 'approved']);
-            ActivityLog::create([
-                'id' => 'log-' . time(),
-                'action' => 'Persetujuan Proposal',
-                'detail' => "Koordinator menyetujui proposal proyek '{$project->title}'",
-                'time' => 'Baru saja',
-                'type' => 'success',
-            ]);
             $this->showToast("Proposal '{$project->title}' berhasil disetujui (Approved)!");
         }
         $this->closeAllModals();
@@ -208,13 +179,6 @@ class AdminPortal extends Component
         $project = Project::find($id);
         if ($project) {
             $project->update(['status' => 'rejected']);
-            ActivityLog::create([
-                'id' => 'log-' . time(),
-                'action' => 'Penolakan Proposal',
-                'detail' => "Proposal proyek '{$project->title}' ditolak",
-                'time' => 'Baru saja',
-                'type' => 'warning',
-            ]);
             $this->showToast("Proposal '{$project->title}' ditolak.", 'warning');
         }
         $this->closeAllModals();
@@ -231,25 +195,9 @@ class AdminPortal extends Component
         if ($this->takedownProjectId) {
             $project = Project::find($this->takedownProjectId);
             if ($project) {
-                // Free members back to "Belum Ada Tim"
-                $memberIds = $project->members()->pluck('student_id')->filter();
-                Student::whereIn('id', $memberIds)->update([
-                    'status_team' => 'Belum Ada Tim',
-                    'active_project_id' => null,
-                ]);
-
                 $title = $project->title;
-                $project->delete();
-
-                ActivityLog::create([
-                    'id' => 'log-' . time(),
-                    'action' => 'Take Down Proyek',
-                    'detail' => "Proyek '{$title}' diturunkan paksa: {$this->takedownReason}",
-                    'time' => 'Baru saja',
-                    'type' => 'warning',
-                ]);
-
-                $this->showToast("Proyek '{$title}' berhasil di-take down! Mahasiswa terkait telah dikembalikan ke status 'Belum Ada Tim'.", 'warning');
+                $project->update(['status' => 'diturunkan']);
+                $this->showToast("Proyek '{$title}' diturunkan: {$this->takedownReason}", 'warning');
             }
         }
         $this->closeAllModals();
@@ -258,153 +206,50 @@ class AdminPortal extends Component
     public function openInterventionModal(string $projectId)
     {
         $this->interventionProjectId = $projectId;
-        $unassigned = Student::where('status_team', 'Belum Ada Tim')->first();
-        $this->interventionStudentId = $unassigned ? $unassigned->id : '';
+        $unassigned = Student::query()->first();
+        $this->interventionStudentId = $unassigned ? (string) $unassigned->id : '';
         $this->interventionRole = 'Anggota Tim';
     }
 
     public function submitIntervention()
     {
-        if ($this->interventionProjectId && $this->interventionStudentId) {
-            $project = Project::find($this->interventionProjectId);
-            $student = Student::find($this->interventionStudentId);
-
-            if ($project && $student) {
-                ProjectMember::create([
-                    'project_id' => $project->id,
-                    'student_id' => $student->id,
-                    'name' => $student->name,
-                    'role' => $this->interventionRole,
-                ]);
-
-                $student->update([
-                    'status_team' => 'Anggota Tim',
-                    'active_project_id' => $project->id,
-                ]);
-
-                $project->increment('filled_slots');
-
-                ActivityLog::create([
-                    'id' => 'log-' . time(),
-                    'action' => 'Intervensi Koordinator',
-                    'detail' => "Memasangkan {$student->name} ke proyek {$project->title}",
-                    'time' => 'Baru saja',
-                    'type' => 'success',
-                ]);
-
-                $this->showToast("{$student->name} berhasil dipasangkan ke proyek '{$project->title}'!");
-            }
-        }
+        $this->showToast('Tabel tim tidak menyimpan relasi anggota per mahasiswa, jadi intervensi belum dapat dicatat dengan benar.', 'warning');
         $this->closeAllModals();
     }
 
     public function simulateSiakadSync()
     {
-        ActivityLog::create([
-            'id' => 'log-' . time(),
-            'action' => 'Sinkronisasi SIAKAD',
-            'detail' => 'Berhasil menyinkronkan data mahasiswa dari API Kampus',
-            'time' => 'Baru saja',
-            'type' => 'success',
-        ]);
-        $this->showToast('Sinkronisasi SIAKAD Berhasil! Data IPK dan status akademik terbarui.');
+        $this->showToast('Sinkronisasi SIAKAD belum dikonfigurasi.');
     }
 
     public function openAddCompetitionModal()
     {
-        $this->compTitle = '';
-        $this->compCategory = 'Software Development';
-        $this->compOrganizer = '';
-        $this->compDeadline = date('Y-m-d', strtotime('+30 days'));
-        $this->compPosterUrl = '';
-        $this->compGuideUrl = '';
-        $this->compDescription = '';
-        $this->compTargetTeams = 5;
-        $this->isAddCompetitionModalOpen = true;
+        $this->showToast('Tabel kompetisi tidak tersedia pada database ini.', 'warning');
     }
 
     public function submitAddCompetition()
     {
-        $newId = 'comp-' . (Competition::count() + 1);
-        Competition::create([
-            'id' => $newId,
-            'title' => $this->compTitle,
-            'category' => $this->compCategory,
-            'organizer' => $this->compOrganizer,
-            'deadline' => $this->compDeadline,
-            'status' => 'Aktif',
-            'target_teams' => $this->compTargetTeams,
-            'registered_teams' => 0,
-            'poster_url' => $this->compPosterUrl ?: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800',
-            'guidebook_url' => $this->compGuideUrl,
-            'description' => $this->compDescription,
-        ]);
-
-        ActivityLog::create([
-            'id' => 'log-' . time(),
-            'action' => 'Kompetisi Baru',
-            'detail' => "Publikasi kompetisi baru '{$this->compTitle}'",
-            'time' => 'Baru saja',
-            'type' => 'success',
-        ]);
-
-        $this->showToast("Kompetisi '{$this->compTitle}' berhasil ditambahkan ke katalog!");
-        $this->closeAllModals();
+        $this->showToast('Tabel kompetisi tidak tersedia pada database ini.', 'warning');
     }
 
     public function openEditCompetitionModal(string $id)
     {
-        $comp = Competition::find($id);
-        if ($comp) {
-            $this->editCompId = $comp->id;
-            $this->compTitle = $comp->title;
-            $this->compCategory = $comp->category;
-            $this->compOrganizer = $comp->organizer;
-            $this->compDeadline = $comp->deadline;
-            $this->compPosterUrl = $comp->poster_url ?? '';
-            $this->compGuideUrl = $comp->guidebook_url ?? '';
-            $this->compDescription = $comp->description ?? '';
-            $this->compTargetTeams = $comp->target_teams;
-        }
+        $this->showToast('Tabel kompetisi tidak tersedia pada database ini.', 'warning');
     }
 
     public function submitEditCompetition()
     {
-        if ($this->editCompId) {
-            $comp = Competition::find($this->editCompId);
-            if ($comp) {
-                $comp->update([
-                    'title' => $this->compTitle,
-                    'category' => $this->compCategory,
-                    'organizer' => $this->compOrganizer,
-                    'deadline' => $this->compDeadline,
-                    'poster_url' => $this->compPosterUrl,
-                    'guidebook_url' => $this->compGuideUrl,
-                    'description' => $this->compDescription,
-                    'target_teams' => $this->compTargetTeams,
-                ]);
-                $this->showToast("Kompetisi '{$comp->title}' berhasil diperbarui!");
-            }
-        }
-        $this->closeAllModals();
+        $this->showToast('Tabel kompetisi tidak tersedia pada database ini.', 'warning');
     }
 
     public function openDeleteCompetitionModal(string $id)
     {
-        $this->deleteCompId = $id;
+        $this->showToast('Tabel kompetisi tidak tersedia pada database ini.', 'warning');
     }
 
     public function confirmDeleteCompetition()
     {
-        if ($this->deleteCompId) {
-            $comp = Competition::find($this->deleteCompId);
-            if ($comp) {
-                $title = $comp->title;
-                $comp->delete();
-                $this->showToast("Kompetisi '{$title}' berhasil dihapus dari katalog.", 'warning');
-            }
-        }
-        $this->closeAllModals();
+        $this->showToast('Tabel kompetisi tidak tersedia pada database ini.', 'warning');
     }
 
     public function openPosterModal(string $url, string $title)
@@ -425,7 +270,7 @@ class AdminPortal extends Component
 
     public function openCompetitionDetailModal(string $id)
     {
-        $this->selectedCompetitionId = $id;
+        $this->showToast('Tabel kompetisi tidak tersedia pada database ini.', 'warning');
     }
 
     public function closeAllModals()
@@ -449,7 +294,18 @@ class AdminPortal extends Component
             return;
         }
 
-        SawWeight::where('is_active', true)->update($this->sawWeights);
+        $criteria = SawWeight::query()->orderBy('id')->get();
+        if ($criteria->isEmpty()) {
+            $this->showToast('Belum ada kriteria SAW pada tabel kriteria_saw.', 'warning');
+            return;
+        }
+
+        foreach ($criteria as $criterion) {
+            $key = SawCalculationService::criterionKey($criterion->nama_kriteria);
+            if (array_key_exists($key, $this->sawWeights)) {
+                $criterion->update(['bobot' => $this->sawWeights[$key]]);
+            }
+        }
         $this->showToast("Konfigurasi bobot SPK SAW berhasil disimpan & diterapkan!");
     }
 
@@ -470,54 +326,69 @@ class AdminPortal extends Component
 
     public function render()
     {
-        // Projects filter
-        $projectsQuery = Project::with('members');
-        if ($this->statusFilter === 'pending') {
-            $projectsQuery->where('status', 'pending');
-        } elseif ($this->statusFilter === 'open') {
-            $projectsQuery->whereIn('status', ['open', 'approved']);
-        } elseif ($this->statusFilter === 'completed') {
-            $projectsQuery->where('status', 'completed');
-        }
+        $allProjects = Project::with(['owner.student', 'category', 'team', 'memberCriteria'])->get();
+        $allStudents = Student::with(['user', 'profile'])->get();
+        $search = mb_strtolower(trim($this->globalSearch));
 
-        if (!empty($this->globalSearch)) {
-            $q = '%' . $this->globalSearch . '%';
-            $projectsQuery->where(function ($sub) use ($q) {
-                $sub->where('title', 'like', $q)
-                    ->orWhere('owner_name', 'like', $q)
-                    ->orWhere('category', 'like', $q)
-                    ->orWhere('prodi', 'like', $q);
-            });
-        }
-        $projects = $projectsQuery->get();
+        $projects = $allProjects->filter(function (Project $project) use ($search) {
+            if ($this->statusFilter === 'pending' && $project->status !== 'pending') {
+                return false;
+            }
+            if ($this->statusFilter === 'open' && $project->status !== 'open') {
+                return false;
+            }
+            if ($this->statusFilter === 'completed' && $project->status !== 'completed') {
+                return false;
+            }
+            if ($search !== '' && !str_contains(mb_strtolower(implode(' ', [
+                $project->title,
+                $project->owner_name,
+                $project->category ?? '',
+                $project->prodi ?? '',
+            ])), $search)) {
+                return false;
+            }
 
-        // Students filter
-        $studentsQuery = Student::query();
-        if ($this->prodiFilter !== 'all') {
-            $studentsQuery->where('prodi', $this->prodiFilter);
-        }
-        if (!empty($this->globalSearch)) {
-            $q = '%' . $this->globalSearch . '%';
-            $studentsQuery->where(function ($sub) use ($q) {
-                $sub->where('name', 'like', $q)
-                    ->orWhere('nim', 'like', $q)
-                    ->orWhere('prodi', 'like', $q);
-            });
-        }
-        $students = $studentsQuery->get();
+            return true;
+        })->values();
 
-        // Competitions
-        $competitions = Competition::with('teams')->get();
+        $students = $allStudents->filter(function (Student $student) use ($search) {
+            if ($this->prodiFilter !== 'all' && $student->prodi !== $this->prodiFilter) {
+                return false;
+            }
+            if ($search !== '' && !str_contains(mb_strtolower(implode(' ', [
+                $student->name,
+                $student->nim,
+                $student->prodi ?? '',
+            ])), $search)) {
+                return false;
+            }
 
-        // Activity logs
-        $activityLogs = ActivityLog::latest()->take(6)->get();
+            return true;
+        })->values();
 
-        // SAW calculation for config preview
-        $sawRankResults = [];
-        $sawProject = Project::find($this->selectedSawProjectId) ?: Project::first();
-        if ($sawProject) {
-            $sawRankResults = SawCalculationService::rankCandidates(Student::all(), $sawProject, $this->sawWeights);
-        }
+        $competitions = collect();
+        $activityLogs = ActivityLog::query()->orderByDesc('tanggal')->take(6)->get();
+        $sawProject = $allProjects->firstWhere('id', $this->selectedSawProjectId) ?? $allProjects->first();
+        $sawRankResults = $sawProject
+            ? SawCalculationService::rankCandidates($allStudents, $sawProject, $this->sawWeights)
+            : [];
+        $pendingProjects = $allProjects->where('status', 'pending')->values();
+        $urgentProjects = $allProjects
+            ->filter(fn (Project $project) => $project->status === 'pending'
+                || ($project->status === 'open' && $project->filled_slots < $project->member_slots))
+            ->take(3)
+            ->values();
+        $studentsWithTeam = 0;
+        $unassignedStudents = $allStudents;
+        $prodiStats = $allStudents->groupBy(fn (Student $student) => $student->prodi ?: 'Belum diatur')
+            ->map(fn (Collection $group, string $label) => [
+                'label' => $label,
+                'count' => $group->count(),
+                'pct' => $allStudents->isNotEmpty() ? (int) round($group->count() / $allStudents->count() * 100) : 0,
+                'color' => '#2563EB',
+            ])->values();
+        $skillDemands = collect();
 
         return view('livewire.admin.admin-portal', [
             'projects' => $projects,
@@ -525,8 +396,15 @@ class AdminPortal extends Component
             'competitions' => $competitions,
             'activityLogs' => $activityLogs,
             'sawRankResults' => $sawRankResults,
-            'allProjects' => Project::all(),
-            'allStudents' => Student::all(),
+            'allProjects' => $allProjects,
+            'allStudents' => $allStudents,
+            'pendingProjects' => $pendingProjects,
+            'urgentProjects' => $urgentProjects,
+            'activeProjects' => $allProjects->where('status', 'open')->count(),
+            'studentsWithTeam' => $studentsWithTeam,
+            'unassignedStudents' => $unassignedStudents,
+            'prodiStats' => $prodiStats,
+            'skillDemands' => $skillDemands,
         ]);
     }
 }

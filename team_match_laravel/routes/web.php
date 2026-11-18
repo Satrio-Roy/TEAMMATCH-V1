@@ -3,31 +3,37 @@
 use Illuminate\Support\Facades\Route;
 use App\Livewire\Student\StudentPortal;
 use App\Livewire\Admin\AdminPortal;
+use App\Http\Controllers\Auth\AuthenticatedSessionController;
 
-// Portal Web Mahasiswa (Default Home)
-Route::get('/', StudentPortal::class)->name('student.portal');
+Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
+Route::post('/login', [AuthenticatedSessionController::class, 'store'])->middleware('throttle:5,1');
+Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
+    ->middleware('auth')
+    ->name('logout');
 
-// Portal Web Admin (Tata Kelola Ekosistem PJBL)
-Route::get('/admin', AdminPortal::class)->name('admin.portal');
+Route::get('/', StudentPortal::class)
+    ->middleware(['auth', 'portal:student'])
+    ->name('student.portal');
 
-// Route Aliases & Fallbacks to prevent RouteNotFoundException
-Route::get('/dashboard', function () {
-    return redirect()->route('admin.portal');
-})->name('admin.dashboard');
+Route::get('/admin', AdminPortal::class)
+    ->middleware(['auth', 'portal:admin'])
+    ->name('admin.portal');
 
-Route::get('/mahasiswa/dashboard', function () {
-    return redirect()->route('student.portal');
-})->name('mahasiswa.dashboard');
+Route::middleware(['auth'])->group(function (): void {
+    Route::get('/dashboard', fn () => redirect()->route('admin.portal'))
+        ->middleware('portal:admin')
+        ->name('admin.dashboard');
 
-Route::get('/mahasiswa', function () {
-    return redirect()->route('student.portal');
-})->name('mahasiswa');
+    Route::get('/mahasiswa/dashboard', fn () => redirect()->route('student.portal'))
+        ->middleware('portal:student')
+        ->name('mahasiswa.dashboard');
 
-Route::get('/login', function () {
-    return redirect()->route('student.portal');
-})->name('login');
+    Route::get('/mahasiswa', fn () => redirect()->route('student.portal'))
+        ->middleware('portal:student')
+        ->name('mahasiswa');
+});
 
 Route::get('/register', function () {
-    return redirect()->route('student.portal');
+    return redirect()->route('login');
 })->name('register');
 

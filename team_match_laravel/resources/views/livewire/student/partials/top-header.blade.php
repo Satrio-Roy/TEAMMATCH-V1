@@ -75,7 +75,7 @@
         <div
             wire:click="setTab('settings')"
             style="display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 999px; background: #FFFFFF; border: 1px solid var(--color-border); cursor: pointer;"
-            title="Ganti Akun Demo / Pengaturan"
+            title="Pengaturan akun"
         >
             <img
                 src="{{ $currentStudent->avatar ?? 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150' }}"

@@ -51,7 +51,10 @@
         <div class="projects-grid">
             @forelse($myInitiated as $p)
                 @php
-                    $reqCount = \App\Models\JoinRequest::where('project_id', $p->id)->where('status', 'pending')->count();
+                    $reqCount = \App\Models\JoinRequest::where('proyek_id', $p->id)
+                        ->where('jenis_pengajuan', 'lamaran')
+                        ->where('status', 'menunggu')
+                        ->count();
                 @endphp
                 <div class="tm-card tm-card-blue-stroke" style="padding: 22px; background-color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between;">
                     <div>

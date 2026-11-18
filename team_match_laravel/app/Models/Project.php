@@ -3,60 +3,192 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Project extends Model
 {
-    public $incrementing = false;
-    protected $keyType = 'string';
+    protected $table = 'proyek';
+    protected $primaryKey = 'id';
+    protected $keyType = 'int';
+    public $timestamps = false;
 
     protected $fillable = [
-        'id',
-        'title',
-        'description',
-        'category',
-        'owner_id',
-        'owner_name',
-        'prodi',
-        'poster_url',
-        'member_slots',
-        'filled_slots',
-        'deadline',
+        'pembuat_id',
+        'kategori_id',
+        'nama_proyek',
+        'deskripsi',
         'status',
-        'urgency',
-        'target_programs',
-        'target_cohorts',
-        'criteria_weights',
-        'required_skills',
-        'skill_slots',
     ];
 
     protected $casts = [
-        'target_programs' => 'array',
-        'target_cohorts' => 'array',
-        'criteria_weights' => 'array',
-        'required_skills' => 'array',
-        'skill_slots' => 'array',
-        'member_slots' => 'integer',
-        'filled_slots' => 'integer',
+        'tanggal_buat' => 'datetime',
     ];
 
-    public function members()
+    public function owner(): BelongsTo
     {
-        return $this->hasMany(ProjectMember::class, 'project_id');
+        return $this->belongsTo(User::class, 'pembuat_id');
     }
 
-    public function owner()
+    public function category(): BelongsTo
     {
-        return $this->belongsTo(Student::class, 'owner_id');
+        return $this->belongsTo(Category::class, 'kategori_id');
     }
 
-    public function joinRequests()
+    public function members(): HasMany
     {
-        return $this->hasMany(JoinRequest::class, 'project_id');
+        return $this->hasMany(ProjectMember::class, 'proyek_id');
     }
 
-    public function invitations()
+    public function team(): HasOne
     {
-        return $this->hasMany(ProjectInvitation::class, 'project_id');
+        return $this->hasOne(ProjectMember::class, 'proyek_id');
+    }
+
+    public function memberCriteria(): HasMany
+    {
+        return $this->hasMany(MemberCriteria::class, 'proyek_id');
+    }
+
+    public function joinRequests(): HasMany
+    {
+        return $this->hasMany(JoinRequest::class, 'proyek_id');
+    }
+
+    public function getTitleAttribute(): string
+    {
+        return (string) $this->nama_proyek;
+    }
+
+    public function setTitleAttribute(string $value): void
+    {
+        $this->attributes['nama_proyek'] = $value;
+    }
+
+    public function getDescriptionAttribute(): ?string
+    {
+        return $this->deskripsi;
+    }
+
+    public function setDescriptionAttribute(?string $value): void
+    {
+        $this->attributes['deskripsi'] = $value;
+    }
+
+    public function getOwnerIdAttribute(): int
+    {
+        return (int) $this->pembuat_id;
+    }
+
+    public function getOwnerNameAttribute(): string
+    {
+        return (string) ($this->owner?->nama ?? '');
+    }
+
+    public function getProdiAttribute(): ?string
+    {
+        return $this->owner?->student?->jurusan;
+    }
+
+    public function getCategoryNameAttribute(): ?string
+    {
+        return $this->category()->value('nama_kategori');
+    }
+
+    public function getCategoryAttribute(): ?string
+    {
+        return $this->categoryName;
+    }
+
+    public function getRequiredSkillsAttribute(): array
+    {
+        return $this->memberCriteria
+            ->pluck('keahlian')
+            ->filter()
+            ->values()
+            ->all();
+    }
+
+    public function getSkillSlotsAttribute(): array
+    {
+        return $this->memberCriteria
+            ->filter(fn (MemberCriteria $criteria) => $criteria->keahlian !== null)
+            ->mapWithKeys(fn (MemberCriteria $criteria) => [
+                $criteria->keahlian => (int) ($criteria->jumlah_anggota ?? 1),
+            ])
+            ->all();
+    }
+
+    public function getMemberSlotsAttribute(): int
+    {
+        $slots = (int) $this->memberCriteria->sum(fn (MemberCriteria $criteria) => $criteria->jumlah_anggota ?? 1);
+        return max(1, $slots);
+    }
+
+    public function getFilledSlotsAttribute(): int
+    {
+        return (int) ($this->team?->jumlah_anggota ?? 0);
+    }
+
+    public function getDeadlineAttribute(): ?string
+    {
+        return null;
+    }
+
+    public function getPosterUrlAttribute(): ?string
+    {
+        return null;
+    }
+
+    public function getTargetProgramsAttribute(): array
+    {
+        return [];
+    }
+
+    public function getTargetCohortsAttribute(): array
+    {
+        return [];
+    }
+
+    public function getCriteriaWeightsAttribute(): array
+    {
+        return $this->projectCriteria
+            ->mapWithKeys(fn (ProjectCriteria $criteria) => [
+                (string) ($criteria->criterion?->nama_kriteria ?? $criteria->kriteria_id) => (float) $criteria->bobot,
+            ])
+            ->all();
+    }
+
+    public function projectCriteria(): HasMany
+    {
+        return $this->hasMany(ProjectCriteria::class, 'proyek_id');
+    }
+
+    public function getUrgencyAttribute(): string
+    {
+        return 'none';
+    }
+
+    public function setStatusAttribute(string $value): void
+    {
+        $this->attributes['status'] = match ($value) {
+            'open', 'approved' => 'aktif',
+            'completed' => 'selesai',
+            'pending' => 'menunggu',
+            'rejected' => 'ditolak',
+            default => $value,
+        };
+    }
+
+    public function getStatusAttribute(): string
+    {
+        return match ($this->attributes['status'] ?? '') {
+            'aktif' => 'open',
+            'selesai' => 'completed',
+            'menunggu' => 'pending',
+            'ditolak' => 'rejected',
+            default => (string) ($this->attributes['status'] ?? ''),
+        };
     }
 }

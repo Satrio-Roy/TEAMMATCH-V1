@@ -44,7 +44,7 @@
                         <i data-lucide="folder-kanban" style="width: 18px; height: 18px; color: {{ $activeTab === 'projects' ? 'var(--color-primary)' : 'inherit' }};"></i>
                         <span>Moderasi Proyek</span>
                     </div>
-                    @php $pendingCount = \App\Models\Project::where('status', 'pending')->count(); @endphp
+                    @php $pendingCount = \App\Models\Project::where('status', 'menunggu')->count(); @endphp
                     @if($pendingCount > 0)
                         <span style="background-color: #D97706; color: #FFFFFF; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px;">
                             {{ $pendingCount }}
@@ -61,10 +61,10 @@
                         <i data-lucide="users" style="width: 18px; height: 18px; color: {{ $activeTab === 'students' ? 'var(--color-primary)' : 'inherit' }};"></i>
                         <span>Basis Data Mahasiswa</span>
                     </div>
-                    @php $unassignedCount = \App\Models\Student::where('status_team', 'Belum Ada Tim')->count(); @endphp
-                    @if($unassignedCount > 0)
+                    @php $studentCount = \App\Models\Student::count(); @endphp
+                    @if($studentCount > 0)
                         <span style="background-color: #FEF3C7; color: #B45309; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px;">
-                            {{ $unassignedCount }}
+                            {{ $studentCount }}
                         </span>
                     @endif
                 </button>
@@ -124,16 +124,21 @@
             </div>
             <div style="min-width: 0; flex: 1;">
                 <div style="font-size: 12.5px; font-weight: 800; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                    Koordinator PJBL
+                    {{ auth()->user()->name }}
                 </div>
                 <div style="font-size: 11px; color: var(--color-text-muted);">
-                    NIDN: 0012058801
+                    {{ auth()->user()->email }}
                 </div>
             </div>
-            <a href="/" target="_blank" title="Buka Portal Mahasiswa" style="color: var(--color-primary); display: flex; align-items: center; padding: 4px;">
-                <i data-lucide="external-link" style="width: 15px; height: 15px;"></i>
-            </a>
         </div>
+
+        <form method="POST" action="{{ route('logout') }}" style="margin-top: 10px;">
+            @csrf
+            <button type="submit" class="btn btn-sm btn-outline" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; padding: 8px;">
+                <i data-lucide="log-out" style="width: 13px; height: 13px;"></i>
+                <span>Keluar</span>
+            </button>
+        </form>
 
         <button
             type="button"

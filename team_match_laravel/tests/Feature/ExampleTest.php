@@ -2,33 +2,40 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Database\Seeders\DatabaseSeeder;
+use App\Models\User;
 use Tests\TestCase;
+use Tests\Support\TeamMatchSchema;
 
 class ExampleTest extends TestCase
 {
-    use RefreshDatabase;
-
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(DatabaseSeeder::class);
+        TeamMatchSchema::create();
     }
 
-    public function test_student_portal_returns_successful_response(): void
+    public function test_student_portal_redirects_guests_to_login(): void
     {
-        $response = $this->get('/');
-        $response->assertStatus(200);
-        $response->assertSee('Selamat Datang');
-        $response->assertSee('Pusat Informasi Lomba');
+        $this->get('/')->assertRedirect(route('login'));
     }
 
-    public function test_admin_portal_returns_successful_response(): void
+    public function test_student_portal_returns_successful_response_after_login(): void
     {
-        $response = $this->get('/admin');
-        $response->assertStatus(200);
-        $response->assertSee('Portal Tata Kelola');
-        $response->assertSee('Pusat Kendali Moderasi');
+        $userId = TeamMatchSchema::createStudentUser();
+
+        $this->actingAs(User::findOrFail($userId))
+            ->get('/')
+            ->assertOk()
+            ->assertSee('Mahasiswa Pengujian');
+    }
+
+    public function test_admin_portal_returns_successful_response_after_login(): void
+    {
+        $userId = TeamMatchSchema::createAdminUser();
+
+        $this->actingAs(User::findOrFail($userId))
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('Portal Tata Kelola');
     }
 }

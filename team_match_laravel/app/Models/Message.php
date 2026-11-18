@@ -3,34 +3,55 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Message extends Model
 {
-    public $incrementing = false;
-    protected $keyType = 'string';
-
+    protected $table = 'chat';
+    public $timestamps = false;
     protected $fillable = [
-        'id',
-        'conversation_id',
-        'sender_id',
-        'receiver_id',
-        'body',
-        'is_read',
-        'sent_at',
+        'pengirim_id',
+        'penerima_id',
+        'pesan',
+        'waktu',
     ];
 
     protected $casts = [
-        'is_read' => 'boolean',
-        'sent_at' => 'datetime',
+        'waktu' => 'datetime',
     ];
 
-    public function sender()
+    public function sender(): BelongsTo
     {
-        return $this->belongsTo(Student::class, 'sender_id');
+        return $this->belongsTo(User::class, 'pengirim_id');
     }
 
-    public function receiver()
+    public function receiver(): BelongsTo
     {
-        return $this->belongsTo(Student::class, 'receiver_id');
+        return $this->belongsTo(User::class, 'penerima_id');
+    }
+
+    public function getSenderIdAttribute(): int
+    {
+        return (int) $this->pengirim_id;
+    }
+
+    public function getReceiverIdAttribute(): int
+    {
+        return (int) $this->penerima_id;
+    }
+
+    public function getBodyAttribute(): string
+    {
+        return (string) $this->pesan;
+    }
+
+    public function getSentAtAttribute(): mixed
+    {
+        return $this->waktu;
+    }
+
+    public function getIsReadAttribute(): bool
+    {
+        return false;
     }
 }

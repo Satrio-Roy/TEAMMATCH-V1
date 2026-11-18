@@ -5,34 +5,34 @@ namespace App\Services;
 use App\Models\Student;
 use App\Models\Project;
 use App\Models\SawWeight;
+use Illuminate\Support\Str;
 
 class SawCalculationService
 {
     public static function getDefaultCriteria(array $customWeights = []): array
     {
-        $weights = $customWeights;
-        if (empty($weights)) {
-            $activeWeight = SawWeight::where('is_active', true)->first();
-            if ($activeWeight) {
-                $weights = [
-                    'skill_match' => (float) $activeWeight->skill_match,
-                    'interest_match' => (float) $activeWeight->interest_match,
-                    'study_program_match' => (float) $activeWeight->study_program_match,
-                    'availability' => (float) $activeWeight->availability,
-                    'experience' => (float) $activeWeight->experience,
-                    'gpa' => (float) $activeWeight->gpa,
+        $storedCriteria = SawWeight::query()->orderBy('id')->get();
+        if ($storedCriteria->isNotEmpty()) {
+            return $storedCriteria->map(function (SawWeight $criterion) use ($customWeights) {
+                $key = self::criterionKey($criterion->nama_kriteria);
+
+                return [
+                    'key' => $key,
+                    'label' => $criterion->nama_kriteria,
+                    'weight' => $customWeights[$key] ?? (float) $criterion->bobot,
+                    'type' => strtolower((string) $criterion->jenis) === 'cost' ? 'cost' : 'benefit',
                 ];
-            } else {
-                $weights = [
-                    'skill_match' => 0.30,
-                    'interest_match' => 0.20,
-                    'study_program_match' => 0.15,
-                    'availability' => 0.15,
-                    'experience' => 0.10,
-                    'gpa' => 0.10,
-                ];
-            }
+            })->all();
         }
+
+        $weights = $customWeights ?: [
+            'skill_match' => 0.30,
+            'interest_match' => 0.20,
+            'study_program_match' => 0.15,
+            'availability' => 0.15,
+            'experience' => 0.10,
+            'gpa' => 0.10,
+        ];
 
         return [
             ['key' => 'skill_match', 'label' => 'Kecocokan Keahlian (Skill Match)', 'weight' => $weights['skill_match'] ?? 0.30, 'type' => 'benefit'],
@@ -42,6 +42,21 @@ class SawCalculationService
             ['key' => 'experience', 'label' => 'Pengalaman & Portofolio', 'weight' => $weights['experience'] ?? 0.10, 'type' => 'benefit'],
             ['key' => 'gpa', 'label' => 'Indeks Prestasi Kumulatif (IPK)', 'weight' => $weights['gpa'] ?? 0.10, 'type' => 'benefit'],
         ];
+    }
+
+    public static function criterionKey(string $name): string
+    {
+        $normalized = Str::lower($name);
+
+        return match (true) {
+            str_contains($normalized, 'keahlian'), str_contains($normalized, 'skill') => 'skill_match',
+            str_contains($normalized, 'minat'), str_contains($normalized, 'interest') => 'interest_match',
+            str_contains($normalized, 'prodi'), str_contains($normalized, 'jurusan'), str_contains($normalized, 'program studi') => 'study_program_match',
+            str_contains($normalized, 'waktu'), str_contains($normalized, 'komitmen'), str_contains($normalized, 'availability') => 'availability',
+            str_contains($normalized, 'pengalaman'), str_contains($normalized, 'portofolio'), str_contains($normalized, 'experience') => 'experience',
+            str_contains($normalized, 'ipk'), str_contains($normalized, 'gpa') => 'gpa',
+            default => Str::slug($name, '_'),
+        };
     }
 
     public static function computeRawScores(Student $candidate, Project $project): array

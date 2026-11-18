@@ -4,7 +4,7 @@
     $completedTeams = $projects->where('status', 'completed')->count();
     $activeTeams = $projects->whereIn('status', ['approved', 'open'])->count();
     $totalStudents = \App\Models\Student::count();
-    $assignedStudents = \App\Models\Student::where('status_team', '!=', 'Belum Ada Tim')->count();
+    $assignedStudents = 0;
     $studentParticipationRate = $totalStudents > 0 ? round(($assignedStudents / $totalStudents) * 100) : 0;
 @endphp
 

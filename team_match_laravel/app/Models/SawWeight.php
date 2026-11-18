@@ -3,26 +3,39 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class SawWeight extends Model
 {
+    protected $table = 'kriteria_saw';
+    public $timestamps = false;
     protected $fillable = [
-        'is_active',
-        'skill_match',
-        'interest_match',
-        'study_program_match',
-        'availability',
-        'experience',
-        'gpa',
+        'nama_kriteria',
+        'bobot',
+        'jenis',
     ];
 
     protected $casts = [
-        'is_active' => 'boolean',
-        'skill_match' => 'float',
-        'interest_match' => 'float',
-        'study_program_match' => 'float',
-        'availability' => 'float',
-        'experience' => 'float',
-        'gpa' => 'float',
+        'bobot' => 'float',
     ];
+
+    public function projectCriteria(): HasMany
+    {
+        return $this->hasMany(ProjectCriteria::class, 'kriteria_id');
+    }
+
+    public function getNameAttribute(): string
+    {
+        return (string) $this->nama_kriteria;
+    }
+
+    public function getWeightAttribute(): float
+    {
+        return (float) $this->bobot;
+    }
+
+    public function getTypeAttribute(): string
+    {
+        return (string) $this->jenis;
+    }
 }
