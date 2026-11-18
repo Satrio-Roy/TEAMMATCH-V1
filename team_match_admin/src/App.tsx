@@ -14,6 +14,7 @@ import { EditCompetitionModal } from './components/EditCompetitionModal';
 import { AddCompetitionModal } from './components/AddCompetitionModal';
 import { DeleteCompetitionModal } from './components/DeleteCompetitionModal';
 import { PosterModal } from './components/PosterModal';
+import { PortfolioReviewModal } from './components/PortfolioReviewModal';
 
 // Views
 import { DashboardView } from './views/DashboardView';
@@ -77,6 +78,7 @@ const AdminContent: React.FC = () => {
         <AddCompetitionModal />
         <DeleteCompetitionModal />
         <PosterModal />
+        <PortfolioReviewModal />
         <ToastContainer />
       </div>
     </div>

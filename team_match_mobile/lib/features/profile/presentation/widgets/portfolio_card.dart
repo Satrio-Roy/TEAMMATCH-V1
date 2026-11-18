@@ -85,6 +85,68 @@ class PortfolioCard extends StatelessWidget {
     );
   }
 
+  Widget _buildVerificationBadge(PortfolioItem item) {
+    Color bg;
+    Color border;
+    Color text;
+    IconData icon;
+    String label;
+
+    switch (item.verificationStatus) {
+      case 'verified':
+        bg = const Color(0xFFECFDF5);
+        border = const Color(0xFFA7F3D0);
+        text = const Color(0xFF059669);
+        icon = Icons.check_circle_rounded;
+        label = 'Terverifikasi Dosen';
+        break;
+      case 'pending':
+        bg = const Color(0xFFFFFBEB);
+        border = const Color(0xFFFDE68A);
+        text = const Color(0xFFD97706);
+        icon = Icons.schedule_rounded;
+        label = 'Menunggu Verifikasi';
+        break;
+      case 'revision':
+        bg = const Color(0xFFFFF1F2);
+        border = const Color(0xFFFECDD3);
+        text = const Color(0xFFE11D48);
+        icon = Icons.error_outline_rounded;
+        label = 'Perlu Revisi';
+        break;
+      default:
+        bg = const Color(0xFFF8FAFC);
+        border = const Color(0xFFE2E8F0);
+        text = const Color(0xFF64748B);
+        icon = Icons.help_outline_rounded;
+        label = 'Belum Mengajukan';
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: border, width: 1),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 13, color: text),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              color: text,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final hasImage = item.imageUrl != null && item.imageUrl!.isNotEmpty;
@@ -216,6 +278,81 @@ class PortfolioCard extends StatelessWidget {
                       ),
                   ],
                 ),
+                const SizedBox(height: 8),
+                _buildVerificationBadge(item),
+                if (item.verificationStatus == 'revision' &&
+                    item.reviewerNotes != null &&
+                    item.reviewerNotes!.isNotEmpty)
+                  Container(
+                    margin: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF1F2),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFFECDD3)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(Icons.feedback_outlined,
+                                size: 14, color: Color(0xFFE11D48)),
+                            SizedBox(width: 6),
+                            Text(
+                              'Catatan Reviewer Dosen:',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFFE11D48),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          item.reviewerNotes!,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF9F1239),
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (item.verificationStatus == 'verified' &&
+                    item.reviewerNotes != null &&
+                    item.reviewerNotes!.isNotEmpty)
+                  Container(
+                    margin: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFECFDF5),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: const Color(0xFFA7F3D0)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.verified_user_rounded,
+                            size: 14, color: Color(0xFF059669)),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            item.reviewerNotes!,
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF065F46),
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 if (item.description.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(

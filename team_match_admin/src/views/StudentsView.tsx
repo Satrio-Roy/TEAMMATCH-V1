@@ -1,14 +1,22 @@
 import React, { useState } from 'react';
 import { useAdmin } from '../context/AdminContext';
-import { RefreshCw, Check } from 'lucide-react';
+import { RefreshCw, Check, Award, Clock, AlertTriangle } from 'lucide-react';
 
 export const StudentsView: React.FC = () => {
-  const { students, globalSearch, simulateSiakadSync, openStudentDetailModal } = useAdmin();
+  const { students, globalSearch, simulateSiakadSync, openStudentDetailModal, openPortfolioReviewModal } = useAdmin();
 
   const [prodiFilter, setProdiFilter] = useState('all');
+  const [verificationFilter, setVerificationFilter] = useState<'all' | 'pending' | 'verified' | 'revision'>('all');
+
+  const pendingCount = students.filter((s) => s.portfolioVerificationStatus === 'pending').length;
+  const verifiedCount = students.filter((s) => s.portfolioVerificationStatus === 'verified').length;
+  const revisionCount = students.filter((s) => s.portfolioVerificationStatus === 'revision').length;
 
   const filteredStudents = students.filter((s) => {
     const matchProdi = prodiFilter === 'all' || s.prodi === prodiFilter;
+    const matchVerification =
+      verificationFilter === 'all' || s.portfolioVerificationStatus === verificationFilter;
+
     const q = globalSearch.toLowerCase().trim();
     const matchSearch =
       !q ||
@@ -17,7 +25,7 @@ export const StudentsView: React.FC = () => {
       s.prodi.toLowerCase().includes(q) ||
       s.skills.some((sk) => sk.toLowerCase().includes(q));
 
-    return matchProdi && matchSearch;
+    return matchProdi && matchVerification && matchSearch;
   });
 
   return (
@@ -59,6 +67,60 @@ export const StudentsView: React.FC = () => {
         </div>
       </div>
 
+      {/* Verification Filter Tabs */}
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <button
+          type="button"
+          onClick={() => setVerificationFilter('all')}
+          className={`btn btn-sm ${verificationFilter === 'all' ? 'btn-primary' : 'btn-outline'}`}
+          style={{ fontSize: '12px' }}
+        >
+          Semua ({students.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setVerificationFilter('pending')}
+          className={`btn btn-sm ${verificationFilter === 'pending' ? 'btn-primary' : 'btn-outline'}`}
+          style={{
+            fontSize: '12px',
+            borderColor: '#FDE68A',
+            color: verificationFilter === 'pending' ? '#fff' : '#D97706',
+            backgroundColor: verificationFilter === 'pending' ? '#D97706' : '#FFFBEB',
+          }}
+        >
+          <Clock size={13} />
+          <span>Menunggu Verifikasi ({pendingCount})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setVerificationFilter('verified')}
+          className={`btn btn-sm ${verificationFilter === 'verified' ? 'btn-primary' : 'btn-outline'}`}
+          style={{
+            fontSize: '12px',
+            borderColor: '#A7F3D0',
+            color: verificationFilter === 'verified' ? '#fff' : '#059669',
+            backgroundColor: verificationFilter === 'verified' ? '#059669' : '#ECFDF5',
+          }}
+        >
+          <Check size={13} />
+          <span>Terverifikasi ({verifiedCount})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setVerificationFilter('revision')}
+          className={`btn btn-sm ${verificationFilter === 'revision' ? 'btn-primary' : 'btn-outline'}`}
+          style={{
+            fontSize: '12px',
+            borderColor: '#FECDD3',
+            color: verificationFilter === 'revision' ? '#fff' : '#E11D48',
+            backgroundColor: verificationFilter === 'revision' ? '#E11D48' : '#FFF1F2',
+          }}
+        >
+          <AlertTriangle size={13} />
+          <span>Perlu Revisi ({revisionCount})</span>
+        </button>
+      </div>
+
       {/* Table */}
       <div className="admin-table-container">
         <table className="admin-table">
@@ -68,6 +130,7 @@ export const StudentsView: React.FC = () => {
               <th>Program Studi</th>
               <th>IPK</th>
               <th>Keahlian Utama</th>
+              <th>Portofolio & Verifikasi</th>
               <th>Status Tim PJBL</th>
               <th style={{ textAlign: 'right' }}>Aksi</th>
             </tr>
@@ -75,7 +138,7 @@ export const StudentsView: React.FC = () => {
           <tbody>
             {filteredStudents.length === 0 ? (
               <tr>
-                <td colSpan={6} style={{ textAlign: 'center', padding: '36px', color: 'var(--color-text-muted)' }}>
+                <td colSpan={7} style={{ textAlign: 'center', padding: '36px', color: 'var(--color-text-muted)' }}>
                   Tidak ada mahasiswa yang sesuai dengan filter.
                 </td>
               </tr>
@@ -120,7 +183,7 @@ export const StudentsView: React.FC = () => {
 
                   {/* Skills */}
                   <td>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', maxWidth: '240px' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', maxWidth: '200px' }}>
                       {s.skills.slice(0, 3).map((sk) => (
                         <span
                           key={sk}
@@ -149,6 +212,50 @@ export const StudentsView: React.FC = () => {
                         >
                           +{s.skills.length - 3}
                         </span>
+                      )}
+                    </div>
+                  </td>
+
+                  {/* Portofolio & Verifikasi */}
+                  <td>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
+                      {s.portfolioVerificationStatus === 'verified' && (
+                        <span className="badge" style={{ backgroundColor: '#ECFDF5', color: '#059669', border: '1px solid #A7F3D0', fontWeight: 700, fontSize: '10.5px' }}>
+                          ✓ Terverifikasi (ACC)
+                        </span>
+                      )}
+                      {s.portfolioVerificationStatus === 'pending' && (
+                        <span className="badge" style={{ backgroundColor: '#FFFBEB', color: '#D97706', border: '1px solid #FDE68A', fontWeight: 700, fontSize: '10.5px' }}>
+                          ⏳ Menunggu Review
+                        </span>
+                      )}
+                      {s.portfolioVerificationStatus === 'revision' && (
+                        <span className="badge" style={{ backgroundColor: '#FFF1F2', color: '#E11D48', border: '1px solid #FECDD3', fontWeight: 700, fontSize: '10.5px' }}>
+                          ⚠️ Perlu Revisi
+                        </span>
+                      )}
+                      {(!s.portfolioVerificationStatus || s.portfolioVerificationStatus === 'unsubmitted') && (
+                        <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>Belum Unggah</span>
+                      )}
+
+                      {s.portfolioItems && s.portfolioItems.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => openPortfolioReviewModal(s.id, s.name, s.portfolioItems![0])}
+                          style={{
+                            padding: '3px 8px',
+                            fontSize: '11px',
+                            fontWeight: 700,
+                            borderRadius: '6px',
+                            backgroundColor: '#EFF6FF',
+                            color: 'var(--color-primary)',
+                            border: '1px solid #BFDBFE',
+                            cursor: 'pointer',
+                            marginTop: '2px',
+                          }}
+                        >
+                          Review ({s.portfolioItems.length}) &rarr;
+                        </button>
                       )}
                     </div>
                   </td>

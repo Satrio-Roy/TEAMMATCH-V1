@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import type {
   StudentProfile,
+  PortfolioItem,
   Project,
   JoinRequest,
   ProjectInvitation,
@@ -35,6 +36,8 @@ interface AppContextType {
   allProfiles: StudentProfile[];
   switchProfile: (profileId: string) => void;
   updateProfile: (updated: Partial<StudentProfile>) => void;
+  submitPortfolioItem: (item: Omit<PortfolioItem, 'id' | 'verificationStatus'>) => void;
+  deletePortfolioItem: (itemId: string) => void;
 
   // Projects
   projects: Project[];
@@ -218,6 +221,48 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       prev.map((p) => (p.id === currentProfile.id ? { ...p, ...updated } : p))
     );
     showToast('Profil berhasil diperbarui!');
+  };
+
+  const submitPortfolioItem = (itemData: Omit<PortfolioItem, 'id' | 'verificationStatus'>) => {
+    const newItem: PortfolioItem = {
+      ...itemData,
+      id: `cert-${Date.now()}`,
+      verificationStatus: 'pending',
+      reviewerNotes: 'Menunggu peninjauan & verifikasi oleh Dosen Koordinator PJBL.',
+    };
+
+    setAllProfiles((prev) =>
+      prev.map((p) => {
+        if (p.id !== currentProfile.id) return p;
+        const currentItems = p.portfolioItems || [];
+        const updatedItems = [...currentItems, newItem];
+        const updatedLinks = itemData.link && !p.portfolioLinks.includes(itemData.link)
+          ? [...p.portfolioLinks, itemData.link]
+          : p.portfolioLinks;
+        return {
+          ...p,
+          portfolioItems: updatedItems,
+          portfolioLinks: updatedLinks,
+          portfolioVerificationStatus: 'pending',
+        };
+      })
+    );
+
+    showToast('Portofolio berhasil diajukan dan sedang menunggu verifikasi Dosen!');
+  };
+
+  const deletePortfolioItem = (itemId: string) => {
+    setAllProfiles((prev) =>
+      prev.map((p) => {
+        if (p.id !== currentProfile.id) return p;
+        const updatedItems = (p.portfolioItems || []).filter((item) => item.id !== itemId);
+        return {
+          ...p,
+          portfolioItems: updatedItems,
+        };
+      })
+    );
+    showToast('Berkas portofolio berhasil dihapus.');
   };
 
   const toggleBookmarkProject = (projectId: string) => {
@@ -632,6 +677,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         allProfiles,
         switchProfile,
         updateProfile,
+        submitPortfolioItem,
+        deletePortfolioItem,
         projects,
         bookmarkedProjectIds,
         toggleBookmarkProject,

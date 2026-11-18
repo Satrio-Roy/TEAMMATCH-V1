@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { ProjectCard } from '../components/ProjectCard';
 import { EditProfileModal } from '../components/EditProfileModal';
+import { SubmitPortfolioModal } from '../components/SubmitPortfolioModal';
 import type { PortfolioItem } from '../types';
 import {
   User,
@@ -14,6 +15,9 @@ import {
   Calendar,
   X,
   CheckCircle,
+  AlertCircle,
+  Plus,
+  Trash2,
 } from 'lucide-react';
 
 export const ProfileView: React.FC = () => {
@@ -22,9 +26,11 @@ export const ProfileView: React.FC = () => {
     projects,
     bookmarkedProjectIds,
     setActiveTab,
+    deletePortfolioItem,
   } = useApp();
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isSubmitPortfolioModalOpen, setIsSubmitPortfolioModalOpen] = useState(false);
   const [activeTabSub, setActiveTabSub] = useState<'about' | 'portfolio'>('about');
   const [selectedPortfolioItem, setSelectedPortfolioItem] = useState<PortfolioItem | null>(null);
 
@@ -104,6 +110,48 @@ export const ProfileView: React.FC = () => {
                   <CheckCircle size={11} />
                   <span>{currentProfile.teamStatus || 'Mencari Tim'}</span>
                 </span>
+                {currentProfile.portfolioVerificationStatus === 'verified' && (
+                  <span
+                    className="badge"
+                    style={{
+                      backgroundColor: '#ECFDF5',
+                      color: '#059669',
+                      border: '1px solid #A7F3D0',
+                      fontWeight: 700,
+                    }}
+                  >
+                    <CheckCircle size={11} />
+                    <span>✓ Terverifikasi Dosen</span>
+                  </span>
+                )}
+                {currentProfile.portfolioVerificationStatus === 'pending' && (
+                  <span
+                    className="badge"
+                    style={{
+                      backgroundColor: '#FFFBEB',
+                      color: '#D97706',
+                      border: '1px solid #FDE68A',
+                      fontWeight: 700,
+                    }}
+                  >
+                    <Clock size={11} />
+                    <span>⏳ Menunggu Verifikasi Dosen</span>
+                  </span>
+                )}
+                {currentProfile.portfolioVerificationStatus === 'revision' && (
+                  <span
+                    className="badge"
+                    style={{
+                      backgroundColor: '#FFF1F2',
+                      color: '#E11D48',
+                      border: '1px solid #FECDD3',
+                      fontWeight: 700,
+                    }}
+                  >
+                    <AlertCircle size={11} />
+                    <span>⚠️ Perlu Revisi Portofolio</span>
+                  </span>
+                )}
               </div>
 
               <div style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginTop: '4px' }}>
@@ -360,7 +408,7 @@ export const ProfileView: React.FC = () => {
         <div>
           {/* 1. Sertifikat & Prestasi Section */}
           <div style={{ marginBottom: '32px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px', flexWrap: 'wrap', gap: '10px' }}>
               <div>
                 <h3 style={{ fontSize: '18px', fontWeight: 800, color: 'var(--color-text-primary)' }}>
                   Sertifikat & Portofolio Karya
@@ -369,18 +417,38 @@ export const ProfileView: React.FC = () => {
                   Bukti kompetensi resmi dan penghargaan lomba yang memperkuat skor rekomendasi tim
                 </p>
               </div>
-              <span className="badge badge-sky" style={{ fontWeight: 700 }}>
-                {portfolioItems.length} Berkas
-              </span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span className="badge badge-sky" style={{ fontWeight: 700 }}>
+                  {portfolioItems.length} Berkas
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  style={{ padding: '6px 14px', fontSize: '12px', display: 'flex', alignItems: 'center', gap: '6px' }}
+                  onClick={() => setIsSubmitPortfolioModalOpen(true)}
+                >
+                  <Plus size={14} />
+                  <span>Ajukan Portofolio</span>
+                </button>
+              </div>
             </div>
 
             {portfolioItems.length === 0 ? (
               <div className="tm-card tm-card-blue-stroke" style={{ padding: '36px', textAlign: 'center', backgroundColor: '#FFFFFF' }}>
                 <Award size={36} color="var(--color-text-muted)" style={{ margin: '0 auto 8px' }} />
                 <h4 style={{ fontSize: '15px', fontWeight: 700 }}>Belum Ada Sertifikat Ditambahkan</h4>
-                <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginTop: '4px' }}>
-                  Gunakan tombol Edit Profil untuk mengunggah sertifikat dan bukti portofolio Anda.
+                <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginTop: '4px', marginBottom: '14px' }}>
+                  Unggah sertifikat dan bukti portofolio Anda untuk diverifikasi oleh Dosen.
                 </p>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  style={{ padding: '8px 16px', fontSize: '13px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                  onClick={() => setIsSubmitPortfolioModalOpen(true)}
+                >
+                  <Plus size={14} />
+                  <span>Ajukan Portofolio Pertama</span>
+                </button>
               </div>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '16px' }}>
@@ -433,12 +501,83 @@ export const ProfileView: React.FC = () => {
 
                       {/* Info */}
                       <div style={{ padding: '16px' }}>
-                        <h4 style={{ fontSize: '15px', fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: '6px', lineHeight: 1.35 }}>
-                          {item.title}
-                        </h4>
+                        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '6px' }}>
+                          <h4 style={{ fontSize: '15px', fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: '6px', lineHeight: 1.35 }}>
+                            {item.title}
+                          </h4>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deletePortfolioItem(item.id);
+                            }}
+                            title="Hapus berkas"
+                            style={{
+                              background: 'none',
+                              border: 'none',
+                              color: '#EF4444',
+                              cursor: 'pointer',
+                              padding: '2px',
+                              flexShrink: 0,
+                            }}
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+
+                        {/* Status Badge */}
+                        <div style={{ marginBottom: '8px', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                          {item.verificationStatus === 'verified' && (
+                            <span className="badge" style={{ backgroundColor: '#ECFDF5', color: '#059669', border: '1px solid #A7F3D0', fontWeight: 700, fontSize: '11px' }}>
+                              <CheckCircle size={12} />
+                              <span>✓ Terverifikasi Dosen</span>
+                            </span>
+                          )}
+                          {item.verificationStatus === 'pending' && (
+                            <span className="badge" style={{ backgroundColor: '#FFFBEB', color: '#D97706', border: '1px solid #FDE68A', fontWeight: 700, fontSize: '11px' }}>
+                              <Clock size={12} />
+                              <span>⏳ Menunggu Verifikasi Dosen</span>
+                            </span>
+                          )}
+                          {item.verificationStatus === 'revision' && (
+                            <span className="badge" style={{ backgroundColor: '#FFF1F2', color: '#E11D48', border: '1px solid #FECDD3', fontWeight: 700, fontSize: '11px' }}>
+                              <AlertCircle size={12} />
+                              <span>⚠️ Perlu Revisi</span>
+                            </span>
+                          )}
+                          {(!item.verificationStatus || item.verificationStatus === 'unsubmitted') && (
+                            <span className="badge" style={{ backgroundColor: '#F8FAFC', color: '#64748B', border: '1px solid #E2E8F0', fontWeight: 600, fontSize: '11px' }}>
+                              Belum Mengajukan
+                            </span>
+                          )}
+                        </div>
+
                         <p style={{ fontSize: '12.5px', color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
                           {item.description}
                         </p>
+
+                        {/* Reviewer Notes if revision */}
+                        {item.verificationStatus === 'revision' && item.reviewerNotes && (
+                          <div style={{ marginTop: '10px', padding: '10px', backgroundColor: '#FFF1F2', borderRadius: '8px', border: '1px solid #FECDD3' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11.5px', fontWeight: 700, color: '#E11D48', marginBottom: '4px' }}>
+                              <AlertCircle size={13} />
+                              <span>Catatan Reviewer Dosen:</span>
+                            </div>
+                            <p style={{ fontSize: '12px', color: '#9F1239', margin: 0, lineHeight: 1.4 }}>
+                              {item.reviewerNotes}
+                            </p>
+                          </div>
+                        )}
+
+                        {/* Note if verified */}
+                        {item.verificationStatus === 'verified' && item.reviewerNotes && (
+                          <div style={{ marginTop: '8px', padding: '6px 10px', backgroundColor: '#ECFDF5', borderRadius: '8px', border: '1px solid #A7F3D0', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            <CheckCircle size={13} color="#059669" />
+                            <span style={{ fontSize: '11.5px', color: '#065F46', fontWeight: 600 }}>
+                              {item.reviewerNotes}
+                            </span>
+                          </div>
+                        )}
                       </div>
                     </div>
 
@@ -534,8 +673,26 @@ export const ProfileView: React.FC = () => {
             </div>
 
             <div style={{ padding: '24px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
                 <span className="badge badge-sky">Sertifikat Resmi</span>
+                {selectedPortfolioItem.verificationStatus === 'verified' && (
+                  <span className="badge" style={{ backgroundColor: '#ECFDF5', color: '#059669', border: '1px solid #A7F3D0', fontWeight: 700 }}>
+                    <CheckCircle size={11} />
+                    <span>✓ Terverifikasi Dosen</span>
+                  </span>
+                )}
+                {selectedPortfolioItem.verificationStatus === 'pending' && (
+                  <span className="badge" style={{ backgroundColor: '#FFFBEB', color: '#D97706', border: '1px solid #FDE68A', fontWeight: 700 }}>
+                    <Clock size={11} />
+                    <span>⏳ Menunggu Verifikasi Dosen</span>
+                  </span>
+                )}
+                {selectedPortfolioItem.verificationStatus === 'revision' && (
+                  <span className="badge" style={{ backgroundColor: '#FFF1F2', color: '#E11D48', border: '1px solid #FECDD3', fontWeight: 700 }}>
+                    <AlertCircle size={11} />
+                    <span>⚠️ Perlu Revisi</span>
+                  </span>
+                )}
                 {selectedPortfolioItem.date && (
                   <span style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
                     Diterbitkan: {selectedPortfolioItem.date}
@@ -548,6 +705,18 @@ export const ProfileView: React.FC = () => {
               <p style={{ fontSize: '13.5px', color: 'var(--color-text-secondary)', lineHeight: 1.6, marginBottom: '20px' }}>
                 {selectedPortfolioItem.description}
               </p>
+
+              {selectedPortfolioItem.verificationStatus === 'revision' && selectedPortfolioItem.reviewerNotes && (
+                <div style={{ marginBottom: '18px', padding: '12px', backgroundColor: '#FFF1F2', borderRadius: '10px', border: '1px solid #FECDD3' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, color: '#E11D48', marginBottom: '4px' }}>
+                    <AlertCircle size={14} />
+                    <span>Catatan Reviewer Dosen:</span>
+                  </div>
+                  <p style={{ fontSize: '12.5px', color: '#9F1239', margin: 0, lineHeight: 1.45 }}>
+                    {selectedPortfolioItem.reviewerNotes}
+                  </p>
+                </div>
+              )}
 
               {selectedPortfolioItem.link && (
                 <a
@@ -568,6 +737,9 @@ export const ProfileView: React.FC = () => {
 
       {/* Edit Profile Modal */}
       <EditProfileModal isOpen={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} />
+
+      {/* Submit Portfolio Modal */}
+      <SubmitPortfolioModal isOpen={isSubmitPortfolioModalOpen} onClose={() => setIsSubmitPortfolioModalOpen(false)} />
 
       <style>{`
         @media (max-width: 768px) {

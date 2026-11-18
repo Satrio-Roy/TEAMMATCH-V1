@@ -5,6 +5,9 @@ class PortfolioItem {
   final String description;
   final String? link;
   final DateTime? date;
+  final String verificationStatus; // 'unsubmitted', 'pending', 'verified', 'revision'
+  final String? reviewerNotes;
+  final DateTime? verifiedAt;
 
   const PortfolioItem({
     required this.id,
@@ -13,6 +16,9 @@ class PortfolioItem {
     this.description = '',
     this.link,
     this.date,
+    this.verificationStatus = 'verified',
+    this.reviewerNotes,
+    this.verifiedAt,
   });
 
   Map<String, dynamic> toJson() {
@@ -23,6 +29,9 @@ class PortfolioItem {
       'description': description,
       if (link != null) 'link': link,
       if (date != null) 'date': date!.toIso8601String(),
+      'verification_status': verificationStatus,
+      if (reviewerNotes != null) 'reviewer_notes': reviewerNotes,
+      if (verifiedAt != null) 'verified_at': verifiedAt!.toIso8601String(),
     };
   }
 
@@ -36,6 +45,11 @@ class PortfolioItem {
       date: json['date'] != null
           ? DateTime.tryParse(json['date'] as String)
           : null,
+      verificationStatus: json['verification_status'] as String? ?? 'verified',
+      reviewerNotes: json['reviewer_notes'] as String?,
+      verifiedAt: json['verified_at'] != null
+          ? DateTime.tryParse(json['verified_at'] as String)
+          : null,
     );
   }
 
@@ -46,6 +60,9 @@ class PortfolioItem {
     String? description,
     String? link,
     DateTime? date,
+    String? verificationStatus,
+    String? reviewerNotes,
+    DateTime? verifiedAt,
   }) {
     return PortfolioItem(
       id: id ?? this.id,
@@ -54,6 +71,9 @@ class PortfolioItem {
       description: description ?? this.description,
       link: link ?? this.link,
       date: date ?? this.date,
+      verificationStatus: verificationStatus ?? this.verificationStatus,
+      reviewerNotes: reviewerNotes ?? this.reviewerNotes,
+      verifiedAt: verifiedAt ?? this.verifiedAt,
     );
   }
 }

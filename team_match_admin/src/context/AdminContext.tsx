@@ -3,6 +3,7 @@ import type {
   AdminTab,
   ProjectItem,
   StudentProfile,
+  PortfolioItem,
   CompetitionItem,
   SawWeights,
   ActivityLog,
@@ -47,6 +48,12 @@ interface AdminContextType {
   simulateSiakadSync: () => void;
   resetData: () => void;
   exportCsvReport: () => void;
+
+  verifyStudentPortfolio: (studentId: string, portfolioId: string) => void;
+  requestStudentPortfolioRevision: (studentId: string, portfolioId: string, notes: string) => void;
+  portfolioReviewModalData: { studentId: string; studentName: string; item: PortfolioItem } | null;
+  openPortfolioReviewModal: (studentId: string, studentName: string, item: PortfolioItem) => void;
+  closePortfolioReviewModal: () => void;
 
   // Modals
   projectDetailModalId: string | null;
@@ -112,6 +119,31 @@ const DEFAULT_STUDENTS: StudentProfile[] = [
     activeProjectId: 'proj-1',
     avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150',
     email: 'ahmad.fauzan@student.ac.id',
+    portfolioVerificationStatus: 'verified',
+    portfolioItems: [
+      {
+        id: 'cert-1-1',
+        title: 'Sertifikat Juara 1 Gemastik Pemrograman Aplikasi',
+        imageUrl: 'https://images.unsplash.com/photo-1589330694653-dad6ef0140be?w=600',
+        description: 'Juara 1 Pagelaran Mahasiswa Nasional Bidang TIK (Gemastik) divisi Pengembangan Aplikasi Perangkat Bergerak dengan implementasi Flutter & Clean Architecture.',
+        link: 'https://github.com/dummy-fauzan/flutter-showcase',
+        date: '2025-11-15',
+        verificationStatus: 'verified',
+        reviewerNotes: 'Portofolio lengkap dan telah divalidasi resmi oleh Dosen Pembimbing.',
+        verifiedAt: '2025-11-20',
+      },
+      {
+        id: 'cert-1-2',
+        title: 'Sertifikat Google Associate Android Developer',
+        imageUrl: 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=600',
+        description: 'Sertifikasi kompetensi resmi tingkat internasional dalam merancang, membangun, dan menguji aplikasi mobile berstandar industri modern.',
+        link: 'https://linkedin.com/in/dummy-ahmad-fauzan',
+        date: '2025-08-20',
+        verificationStatus: 'verified',
+        reviewerNotes: 'Sertifikasi kompetensi Google terverifikasi valid.',
+        verifiedAt: '2025-08-25',
+      },
+    ],
   },
   {
     id: 'student-2',
@@ -128,6 +160,20 @@ const DEFAULT_STUDENTS: StudentProfile[] = [
     activeProjectId: 'proj-2',
     avatar: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150',
     email: 'siti.nurhaliza@student.ac.id',
+    portfolioVerificationStatus: 'verified',
+    portfolioItems: [
+      {
+        id: 'cert-2-1',
+        title: 'Sertifikat Professional Scrum Master I',
+        imageUrl: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=600',
+        description: 'Sertifikasi keahlian dalam memimpin sprint Agile, menyusun product backlog, dan memfasilitasi kolaborasi tim lintas disiplin.',
+        link: 'https://notion.so/dummy-siti/system-requirement-sample',
+        date: '2025-09-10',
+        verificationStatus: 'verified',
+        reviewerNotes: 'Sertifikasi Scrum Master valid dan terverifikasi di Scrum.org.',
+        verifiedAt: '2025-09-15',
+      },
+    ],
   },
   {
     id: 'student-3',
@@ -144,6 +190,19 @@ const DEFAULT_STUDENTS: StudentProfile[] = [
     activeProjectId: null,
     avatar: 'https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=150',
     email: 'budi.santoso@student.ac.id',
+    portfolioVerificationStatus: 'pending',
+    portfolioItems: [
+      {
+        id: 'cert-3-1',
+        title: 'Sertifikat Backend Masterclass Laravel & Docker',
+        imageUrl: 'https://images.unsplash.com/photo-1589330694653-dad6ef0140be?w=600',
+        description: 'Pelatihan intensif arsitektur RESTful API high-performance, Redis caching, dan pipeline kontainerisasi Docker.',
+        link: 'https://github.com/dummy-budi/laravel-rest-api',
+        date: '2025-10-05',
+        verificationStatus: 'pending',
+        reviewerNotes: 'Menunggu review dari Dosen Koordinator PJBL.',
+      },
+    ],
   },
   {
     id: 'student-4',
@@ -160,6 +219,19 @@ const DEFAULT_STUDENTS: StudentProfile[] = [
     activeProjectId: 'proj-2',
     avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150',
     email: 'dewi.anggraini@student.ac.id',
+    portfolioVerificationStatus: 'revision',
+    portfolioItems: [
+      {
+        id: 'cert-4-1',
+        title: 'Sertifikat Juara 2 UI/UX National Design Challenge',
+        imageUrl: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=600',
+        description: 'Penghargaan perancangan antarmuka aplikasi edukasi ramah disabilitas berbasis pedoman aksesibilitas WCAG 2.1 level AA.',
+        link: 'https://behance.net/dummy-dewi-ux',
+        date: '2025-12-01',
+        verificationStatus: 'revision',
+        reviewerNotes: 'Tautan Figma memerlukan izin akses (permission denied). Mohon ubah pengaturan share link menjadi Anyone with the link can view.',
+      },
+    ],
   },
   {
     id: 'student-5',
@@ -176,6 +248,19 @@ const DEFAULT_STUDENTS: StudentProfile[] = [
     activeProjectId: 'proj-1',
     avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
     email: 'reza.pratama@student.ac.id',
+    portfolioVerificationStatus: 'pending',
+    portfolioItems: [
+      {
+        id: 'cert-5-1',
+        title: 'Sertifikat Deep Learning & Computer Vision',
+        imageUrl: 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=600',
+        description: 'Sertifikasi perancangan model CNN dan transfer learning untuk klasifikasi citra real-time dengan TensorFlow.',
+        link: 'https://github.com/dummy-reza/ai-waste-classifier',
+        date: '2025-07-18',
+        verificationStatus: 'pending',
+        reviewerNotes: 'Menunggu review dokumen sertifikat oleh Dosen.',
+      },
+    ],
   },
   {
     id: 'student-6',
@@ -192,6 +277,20 @@ const DEFAULT_STUDENTS: StudentProfile[] = [
     activeProjectId: null,
     avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
     email: 'nabila.putri@student.ac.id',
+    portfolioVerificationStatus: 'verified',
+    portfolioItems: [
+      {
+        id: 'cert-6-1',
+        title: 'Sertifikat Embedded Systems & IoT Engineering',
+        imageUrl: 'https://images.unsplash.com/photo-1589330694653-dad6ef0140be?w=600',
+        description: 'Sertifikasi perancangan modul sensor ESP32, komunikasi data MQTT/HTTP, dan integrasi dashboard telemetri.',
+        link: 'https://github.com/dummy-nabila/esp32-sensors',
+        date: '2025-08-30',
+        verificationStatus: 'verified',
+        reviewerNotes: 'Purwarupa IoT dan implementasi sensor ESP32 telah divalidasi.',
+        verifiedAt: '2025-09-05',
+      },
+    ],
   },
   {
     id: 'student-7',
@@ -458,6 +557,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [deleteCompetitionModalId, setDeleteCompetitionModalId] = useState<string | null>(null);
   const [isAddCompetitionModalOpen, setIsAddCompetitionModalOpen] = useState(false);
   const [posterModalData, setPosterModalData] = useState<{ url: string; title: string } | null>(null);
+  const [portfolioReviewModalData, setPortfolioReviewModalData] = useState<{
+    studentId: string;
+    studentName: string;
+    item: PortfolioItem;
+  } | null>(null);
 
   // States with local storage sync
   const [projects, setProjects] = useState<ProjectItem[]>(() => {
@@ -705,8 +809,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       // C4: Availability (0 - 1)
       const c4 = student.statusTeam === 'Belum Ada Tim' ? 1.0 : student.availability === 'Tersedia' ? 0.6 : 0.2;
 
-      // C5: Experience / Project Count (Normalized to 1 - 5)
-      const c5 = Math.min(student.projectCount, 5) / 5;
+      // C5: Experience / Portfolio Verification
+      let c5Bonus = 0;
+      if (student.portfolioVerificationStatus === 'verified') c5Bonus = 0.35;
+      else if (student.portfolioVerificationStatus === 'pending') c5Bonus = 0.15;
+      const c5 = Math.min(1.0, (Math.min(student.projectCount, 5) / 5) * 0.7 + c5Bonus);
 
       // C6: GPA (Normalized to 4.0)
       const c6 = student.gpa / 4.0;
@@ -800,6 +907,68 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     showToast('Laporan CSV berhasil diunduh!', 'success');
   };
 
+  const openPortfolioReviewModal = (studentId: string, studentName: string, item: PortfolioItem) => {
+    setPortfolioReviewModalData({ studentId, studentName, item });
+  };
+
+  const closePortfolioReviewModal = () => {
+    setPortfolioReviewModalData(null);
+  };
+
+  const verifyStudentPortfolio = (studentId: string, portfolioId: string) => {
+    setStudents((prev) =>
+      prev.map((student) => {
+        if (student.id !== studentId) return student;
+        const currentItems = student.portfolioItems || [];
+        const updatedItems = currentItems.map((p) =>
+          p.id === portfolioId
+            ? {
+                ...p,
+                verificationStatus: 'verified' as const,
+                reviewerNotes: 'Portofolio telah disetujui (ACC) dan divalidasi resmi oleh Dosen Pembimbing.',
+                verifiedAt: new Date().toISOString(),
+              }
+            : p
+        );
+        const hasOtherPending = updatedItems.some((i) => i.verificationStatus === 'pending');
+        return {
+          ...student,
+          portfolioItems: updatedItems,
+          portfolioVerificationStatus: hasOtherPending ? ('pending' as const) : ('verified' as const),
+        };
+      })
+    );
+    addLog('Verifikasi Portofolio', `Menyetujui portofolio karya mahasiswa (${studentId})`, 'success');
+    showToast('Portofolio mahasiswa berhasil diverifikasi (ACC)!', 'success');
+    closePortfolioReviewModal();
+  };
+
+  const requestStudentPortfolioRevision = (studentId: string, portfolioId: string, notes: string) => {
+    setStudents((prev) =>
+      prev.map((student) => {
+        if (student.id !== studentId) return student;
+        const currentItems = student.portfolioItems || [];
+        const updatedItems = currentItems.map((p) =>
+          p.id === portfolioId
+            ? {
+                ...p,
+                verificationStatus: 'revision' as const,
+                reviewerNotes: notes || 'Mohon perbaiki berkas portofolio atau periksa izin tautan eksternal Anda.',
+              }
+            : p
+        );
+        return {
+          ...student,
+          portfolioItems: updatedItems,
+          portfolioVerificationStatus: 'revision' as const,
+        };
+      })
+    );
+    addLog('Revisi Portofolio', `Meminta revisi portofolio mahasiswa (${studentId}): ${notes}`, 'warning');
+    showToast('Permintaan revisi portofolio telah dikirimkan ke mahasiswa.', 'info');
+    closePortfolioReviewModal();
+  };
+
   const closeAllModals = () => {
     setProjectDetailModalId(null);
     setDeleteProjectModalId(null);
@@ -810,6 +979,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setDeleteCompetitionModalId(null);
     setIsAddCompetitionModalOpen(false);
     setPosterModalData(null);
+    setPortfolioReviewModalData(null);
   };
 
   return (
@@ -860,6 +1030,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setIsAddCompetitionModalOpen,
         posterModalData,
         openPosterModal: (url: string, title: string) => setPosterModalData({ url, title }),
+        portfolioReviewModalData,
+        openPortfolioReviewModal,
+        closePortfolioReviewModal,
+        verifyStudentPortfolio,
+        requestStudentPortfolioRevision,
         closeAllModals,
       }}
     >

@@ -18,6 +18,20 @@ class StudentProfile {
   final DateTime createdAt;
   final DateTime updatedAt;
 
+  String get portfolioVerificationStatus {
+    if (portfolioItems.isEmpty) return 'unsubmitted';
+    if (portfolioItems.any((item) => item.verificationStatus == 'verified')) {
+      return 'verified';
+    }
+    if (portfolioItems.any((item) => item.verificationStatus == 'pending')) {
+      return 'pending';
+    }
+    if (portfolioItems.any((item) => item.verificationStatus == 'revision')) {
+      return 'revision';
+    }
+    return 'unsubmitted';
+  }
+
   const StudentProfile({
     required this.id,
     required this.fullName,

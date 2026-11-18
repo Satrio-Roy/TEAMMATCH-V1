@@ -49,6 +49,7 @@ export const DashboardView: React.FC = () => {
   const studentsWithTeam = students.filter((s) => s.statusTeam !== 'Belum Ada Tim').length;
   const unassignedStudents = students.filter((s) => s.statusTeam === 'Belum Ada Tim');
   const assignedRatio = students.length > 0 ? Math.round((studentsWithTeam / students.length) * 100) : 0;
+  const pendingPortfoliosCount = students.filter((s) => s.portfolioVerificationStatus === 'pending').length;
 
   // Urgent projects that need coordinator review or members
   const urgentProjs = useMemo(() => {
@@ -107,9 +108,71 @@ export const DashboardView: React.FC = () => {
   };
 
   return (
-    <div style={{ paddingBottom: '60px' }}>
+    <div style={{ paddingBottom: '60px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+      {/* 0. Pending Portfolio Verification Banner */}
+      {pendingPortfoliosCount > 0 && (
+        <div
+          style={{
+            padding: '14px 20px',
+            backgroundColor: '#FFFBEB',
+            borderRadius: '16px',
+            border: '1.5px solid #FDE68A',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
+            boxShadow: '0 2px 8px rgba(245, 158, 11, 0.1)',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div
+              style={{
+                width: '38px',
+                height: '38px',
+                borderRadius: '10px',
+                backgroundColor: '#F59E0B',
+                color: '#FFFFFF',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: 900,
+                fontSize: '16px',
+                boxShadow: '0 2px 6px rgba(245, 158, 11, 0.3)',
+              }}
+            >
+              {pendingPortfoliosCount}
+            </div>
+            <div>
+              <h4 style={{ fontSize: '14px', fontWeight: 800, color: '#92400E', margin: 0 }}>
+                {pendingPortfoliosCount} Portofolio Mahasiswa Menunggu Verifikasi Dosen
+              </h4>
+              <p style={{ fontSize: '12px', color: '#B45309', margin: '2px 0 0' }}>
+                Mahasiswa telah mengunggah sertifikat/karya baru yang memerlukan validasi resmi untuk skor SPK SAW.
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => setActiveTab('students')}
+            className="btn btn-sm"
+            style={{
+              backgroundColor: '#D97706',
+              color: '#FFFFFF',
+              border: 'none',
+              fontWeight: 700,
+              fontSize: '12.5px',
+              padding: '7px 16px',
+              borderRadius: '8px',
+              cursor: 'pointer',
+            }}
+          >
+            Moderasi Sekarang &rarr;
+          </button>
+        </div>
+      )}
+
       {/* 1. Header Greeting (Identik Web Mahasiswa HomeView) */}
-      <div style={{ marginBottom: '22px' }}>
+      <div style={{ marginBottom: '4px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--color-primary)', fontWeight: 700, fontSize: '13px', marginBottom: '4px' }}>
           <Sparkles size={16} />
           <span>Portal Tata Kelola & SPK Rekomendasi Ekosistem PJBL</span>

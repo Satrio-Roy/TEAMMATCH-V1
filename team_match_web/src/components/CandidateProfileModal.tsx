@@ -1,6 +1,6 @@
 import React from 'react';
 import { useApp } from '../context/AppContext';
-import { X, MessageSquare, ExternalLink, Award, Clock, Send } from 'lucide-react';
+import { X, MessageSquare, ExternalLink, Award, Clock, Send, CheckCircle } from 'lucide-react';
 
 export const CandidateProfileModal: React.FC = () => {
   const {
@@ -78,6 +78,20 @@ export const CandidateProfileModal: React.FC = () => {
                   <Award size={11} />
                   <span>IPK {selectedCandidate.gpa.toFixed(2)}</span>
                 </span>
+                {selectedCandidate.portfolioVerificationStatus === 'verified' && (
+                  <span
+                    className="badge"
+                    style={{
+                      backgroundColor: '#ECFDF5',
+                      color: '#059669',
+                      border: '1px solid #A7F3D0',
+                      fontWeight: 700,
+                    }}
+                  >
+                    <CheckCircle size={11} />
+                    <span>✓ Terverifikasi Dosen</span>
+                  </span>
+                )}
               </div>
             </div>
           </div>

@@ -588,8 +588,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   ),
                   const SizedBox(height: 20),
                   AppButton(
-                    label: 'Simpan ke Portofolio',
-                    icon: Icons.check_circle_outline_rounded,
+                    label: 'Kirim untuk Verifikasi Dosen',
+                    icon: Icons.send_rounded,
                     onPressed: () {
                       final title = titleController.text.trim();
                       final desc = descController.text.trim();
@@ -615,14 +615,25 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           imageUrl: selectedImageUrl,
                           link: link.isNotEmpty ? link : null,
                           date: DateTime.now(),
+                          verificationStatus: 'pending',
+                          reviewerNotes:
+                              'Menunggu peninjauan & verifikasi oleh Dosen Koordinator PJBL.',
                         );
                         _portfolioItems.add(newItem);
                         if (link.isNotEmpty &&
                             !_portfolioLinks.contains(link)) {
-                          _portfolioLinks.add(link);
+                           _portfolioLinks.add(link);
                         }
                       });
                       Navigator.of(ctx).pop();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text(
+                            'Portofolio berhasil diajukan dan sedang menunggu verifikasi Dosen.',
+                          ),
+                          backgroundColor: AppColors.primary,
+                        ),
+                      );
                     },
                   ),
                 ],

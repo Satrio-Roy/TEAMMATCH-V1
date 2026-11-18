@@ -93,10 +93,19 @@ export function computeRawScores(candidate: StudentProfile, project: Project): R
       availabilityScore = 0.5;
   }
 
-  // 5. C5: Experience
+  // 5. C5: Experience & Portfolio (Dengan Integrasi Validasi Dosen)
+  let verificationBonus = 0.0;
+  if (candidate.portfolioVerificationStatus === 'verified') {
+    verificationBonus = 0.35;
+  } else if (candidate.portfolioVerificationStatus === 'pending') {
+    verificationBonus = 0.15;
+  }
   const projectExp = (candidate.projectCount || 0) * 0.2;
-  const portfolioExp = (candidate.portfolioLinks ? candidate.portfolioLinks.length : 0) * 0.15;
-  const experienceScore = Math.min(1.0, 0.2 + projectExp + portfolioExp);
+  const portfolioExp =
+    ((candidate.portfolioLinks ? candidate.portfolioLinks.length : 0) +
+      (candidate.portfolioItems ? candidate.portfolioItems.length : 0)) *
+    0.1;
+  const experienceScore = Math.min(1.0, 0.2 + projectExp + portfolioExp + verificationBonus);
 
   // 6. C6: GPA
   const gpaScore = Math.min(1.0, Math.max(0.0, (candidate.gpa || 0) / 4.0));

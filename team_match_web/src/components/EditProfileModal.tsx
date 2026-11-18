@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
-import { X, Plus, Trash2, Check, User, Upload } from 'lucide-react';
+import { X, Plus, Trash2, Check, User, Upload, Award, ShieldCheck, Clock, AlertTriangle } from 'lucide-react';
+import { SubmitPortfolioModal } from './SubmitPortfolioModal';
 
 interface EditProfileModalProps {
   isOpen: boolean;
@@ -8,7 +9,7 @@ interface EditProfileModalProps {
 }
 
 export const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, onClose }) => {
-  const { currentProfile, updateProfile, showToast } = useApp();
+  const { currentProfile, updateProfile, deletePortfolioItem, showToast } = useApp();
 
   const [avatarUrl, setAvatarUrl] = useState<string | undefined>(currentProfile.avatarUrl);
   const [bio, setBio] = useState(currentProfile.bio);
@@ -17,6 +18,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, onCl
   const [skills, setSkills] = useState<string[]>(currentProfile.skills);
   const [interests, setInterests] = useState<string[]>(currentProfile.interests);
   const [portfolioLinks, setPortfolioLinks] = useState<string[]>(currentProfile.portfolioLinks || []);
+  const [isSubmitPortfolioModalOpen, setIsSubmitPortfolioModalOpen] = useState(false);
 
   const [newSkill, setNewSkill] = useState('');
   const [newInterest, setNewInterest] = useState('');
@@ -391,7 +393,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, onCl
           </div>
 
           {/* Portfolio Links */}
-          <div style={{ marginBottom: '24px' }}>
+          <div style={{ marginBottom: '20px' }}>
             <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px' }}>
               Tautan Portofolio / GitHub
             </label>
@@ -434,6 +436,149 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, onCl
             </div>
           </div>
 
+          {/* Portofolio & Sertifikat (Selaras 100% dengan Mobile) */}
+          <div
+            style={{
+              padding: '16px',
+              backgroundColor: '#F8FAFC',
+              borderRadius: '16px',
+              border: '1px solid #BFDBFE',
+              marginBottom: '24px',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div
+                  style={{
+                    width: '32px',
+                    height: '32px',
+                    borderRadius: '8px',
+                    backgroundColor: '#EFF6FF',
+                    color: 'var(--color-primary)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Award size={18} />
+                </div>
+                <div>
+                  <h4 style={{ fontSize: '13.5px', fontWeight: 800, color: 'var(--color-text-primary)', margin: 0 }}>
+                    Portofolio & Sertifikat
+                  </h4>
+                  <p style={{ fontSize: '11.5px', color: 'var(--color-text-secondary)', margin: 0 }}>
+                    Unggah foto bukti sertifikat dari komputer untuk verifikasi dosen
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setIsSubmitPortfolioModalOpen(true)}
+                className="btn btn-primary btn-sm"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '6px 12px',
+                  fontSize: '11.5px',
+                  fontWeight: 700,
+                  flexShrink: 0,
+                }}
+              >
+                <Upload size={13} />
+                <span>Upload Foto Portofolio</span>
+              </button>
+            </div>
+
+            {/* Existing Portfolio Items Mini List */}
+            {currentProfile.portfolioItems && currentProfile.portfolioItems.length > 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '12px' }}>
+                {currentProfile.portfolioItems.map((item) => (
+                  <div
+                    key={item.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '8px 12px',
+                      backgroundColor: '#FFFFFF',
+                      borderRadius: '10px',
+                      border: '1px solid #E2E8F0',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', overflow: 'hidden' }}>
+                      <img
+                        src={item.imageUrl}
+                        alt={item.title}
+                        style={{ width: '42px', height: '32px', borderRadius: '6px', objectFit: 'cover', flexShrink: 0 }}
+                      />
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-text-primary)', textOverflow: 'ellipsis', whiteSpace: 'nowrap', overflow: 'hidden' }}>
+                          {item.title}
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '2px' }}>
+                          {item.verificationStatus === 'verified' && (
+                            <span style={{ fontSize: '10.5px', color: '#059669', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                              <ShieldCheck size={11} /> Terverifikasi Dosen
+                            </span>
+                          )}
+                          {item.verificationStatus === 'pending' && (
+                            <span style={{ fontSize: '10.5px', color: '#D97706', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                              <Clock size={11} /> Menunggu Verifikasi
+                            </span>
+                          )}
+                          {item.verificationStatus === 'revision' && (
+                            <span style={{ fontSize: '10.5px', color: '#DC2626', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                              <AlertTriangle size={11} /> Perlu Revisi
+                            </span>
+                          )}
+                          {(!item.verificationStatus || item.verificationStatus === 'unsubmitted') && (
+                            <span style={{ fontSize: '10.5px', color: '#64748B', fontWeight: 600 }}>
+                              Draft
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => deletePortfolioItem(item.id)}
+                      title="Hapus portofolio"
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        color: '#EF4444',
+                        cursor: 'pointer',
+                        padding: '4px',
+                        display: 'flex',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div
+                style={{
+                  padding: '12px',
+                  backgroundColor: '#FFFFFF',
+                  borderRadius: '10px',
+                  border: '1px dashed #CBD5E1',
+                  textAlign: 'center',
+                  marginTop: '10px',
+                }}
+              >
+                <p style={{ fontSize: '11.5px', color: 'var(--color-text-secondary)', margin: 0 }}>
+                  Belum ada sertifikat/portofolio yang diunggah. Klik <strong>"Upload Foto Portofolio"</strong> untuk memilih berkas dari komputer.
+                </p>
+              </div>
+            )}
+          </div>
+
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
             <button type="button" onClick={onClose} className="btn btn-outline">
               Batal
@@ -444,6 +589,12 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({ isOpen, onCl
             </button>
           </div>
         </form>
+
+        {/* Modal Upload Portofolio Selaras Mobile */}
+        <SubmitPortfolioModal
+          isOpen={isSubmitPortfolioModalOpen}
+          onClose={() => setIsSubmitPortfolioModalOpen(false)}
+        />
       </div>
     </div>
   );

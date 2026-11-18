@@ -165,6 +165,40 @@ class CandidateProfileScreen extends StatelessWidget {
                                     ),
                                   ),
                                 ),
+                                if (candidate.portfolioVerificationStatus ==
+                                    'verified')
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFECFDF5),
+                                      borderRadius: BorderRadius.circular(999),
+                                      border: Border.all(
+                                        color: const Color(0xFFA7F3D0),
+                                      ),
+                                    ),
+                                    child: const Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.check_circle_rounded,
+                                          size: 12,
+                                          color: Color(0xFF059669),
+                                        ),
+                                        SizedBox(width: 4),
+                                        Text(
+                                          'Terverifikasi Dosen',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w700,
+                                            color: Color(0xFF059669),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 10,

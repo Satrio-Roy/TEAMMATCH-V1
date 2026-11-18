@@ -184,10 +184,18 @@ class SawEngine {
         availabilityScore = 0.5;
     }
 
-    // 5. C5: Experience & Portfolio
+    // 5. C5: Experience & Portfolio (Dengan Integrasi Validasi Dosen)
+    double verificationBonus = 0.0;
+    if (candidate.portfolioVerificationStatus == 'verified') {
+      verificationBonus = 0.35;
+    } else if (candidate.portfolioVerificationStatus == 'pending') {
+      verificationBonus = 0.15;
+    }
     final projectExp = candidate.projectCount * 0.2;
-    final portfolioExp = candidate.portfolioLinks.length * 0.15;
-    final experienceScore = math.min(1.0, 0.2 + projectExp + portfolioExp);
+    final portfolioExp =
+        (candidate.portfolioLinks.length + candidate.portfolioItems.length) * 0.1;
+    final experienceScore =
+        math.min(1.0, 0.2 + projectExp + portfolioExp + verificationBonus);
 
     // 6. C6: Indeks Prestasi Kumulatif (IPK) skala 4.00
     final gpaScore = math.min(1.0, math.max(0.0, candidate.gpa / 4.0));

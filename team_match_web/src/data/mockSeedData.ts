@@ -37,6 +37,7 @@ export const initialProfiles: StudentProfile[] = [
     teamStatus: 'Sudah Punya Tim',
     projectCount: 3,
     gpa: 3.78,
+    portfolioVerificationStatus: 'verified',
     portfolioItems: [
       {
         id: 'cert-1-1',
@@ -45,6 +46,9 @@ export const initialProfiles: StudentProfile[] = [
         description: 'Juara 1 Pagelaran Mahasiswa Nasional Bidang TIK (Gemastik) divisi Pengembangan Aplikasi Perangkat Bergerak dengan implementasi Flutter & Clean Architecture.',
         link: 'https://github.com/dummy-fauzan/flutter-showcase',
         date: '2025-11-15',
+        verificationStatus: 'verified',
+        reviewerNotes: 'Portofolio lengkap dan telah divalidasi resmi oleh Dosen Pembimbing.',
+        verifiedAt: '2025-11-20',
       },
       {
         id: 'cert-1-2',
@@ -53,6 +57,9 @@ export const initialProfiles: StudentProfile[] = [
         description: 'Sertifikasi kompetensi resmi tingkat internasional dalam merancang, membangun, dan menguji aplikasi mobile berstandar industri modern.',
         link: 'https://linkedin.com/in/dummy-ahmad-fauzan',
         date: '2025-08-20',
+        verificationStatus: 'verified',
+        reviewerNotes: 'Sertifikasi kompetensi Google terverifikasi valid.',
+        verifiedAt: '2025-08-25',
       },
     ],
   },
@@ -71,6 +78,7 @@ export const initialProfiles: StudentProfile[] = [
     teamStatus: 'Sudah Punya Tim',
     projectCount: 2,
     gpa: 3.92,
+    portfolioVerificationStatus: 'verified',
     portfolioItems: [
       {
         id: 'cert-2-1',
@@ -79,6 +87,9 @@ export const initialProfiles: StudentProfile[] = [
         description: 'Sertifikasi keahlian dalam memimpin sprint Agile, menyusun product backlog, dan memfasilitasi kolaborasi tim lintas disiplin.',
         link: 'https://notion.so/dummy-siti/system-requirement-sample',
         date: '2025-09-10',
+        verificationStatus: 'verified',
+        reviewerNotes: 'Sertifikasi Scrum Master valid dan terverifikasi di Scrum.org.',
+        verifiedAt: '2025-09-15',
       },
     ],
   },
@@ -97,6 +108,7 @@ export const initialProfiles: StudentProfile[] = [
     teamStatus: 'Sudah Punya Tim',
     projectCount: 4,
     gpa: 3.65,
+    portfolioVerificationStatus: 'pending',
     portfolioItems: [
       {
         id: 'cert-3-1',
@@ -105,6 +117,8 @@ export const initialProfiles: StudentProfile[] = [
         description: 'Pelatihan intensif arsitektur RESTful API high-performance, Redis caching, dan pipeline kontainerisasi Docker.',
         link: 'https://github.com/dummy-budi/laravel-rest-api',
         date: '2025-10-05',
+        verificationStatus: 'pending',
+        reviewerNotes: 'Menunggu review dari Dosen Koordinator PJBL.',
       },
     ],
   },
@@ -123,6 +137,7 @@ export const initialProfiles: StudentProfile[] = [
     teamStatus: 'Sudah Punya Tim',
     projectCount: 2,
     gpa: 3.84,
+    portfolioVerificationStatus: 'revision',
     portfolioItems: [
       {
         id: 'cert-4-1',
@@ -131,6 +146,8 @@ export const initialProfiles: StudentProfile[] = [
         description: 'Penghargaan perancangan antarmuka aplikasi edukasi ramah disabilitas berbasis pedoman aksesibilitas WCAG 2.1 level AA.',
         link: 'https://behance.net/dummy-dewi-ux',
         date: '2025-12-01',
+        verificationStatus: 'revision',
+        reviewerNotes: 'Tautan Figma memerlukan izin akses (permission denied). Mohon ubah pengaturan share link menjadi Anyone with the link can view.',
       },
     ],
   },
@@ -149,6 +166,7 @@ export const initialProfiles: StudentProfile[] = [
     teamStatus: 'Sudah Punya Tim',
     projectCount: 3,
     gpa: 3.50,
+    portfolioVerificationStatus: 'pending',
     portfolioItems: [
       {
         id: 'cert-5-1',
@@ -157,6 +175,8 @@ export const initialProfiles: StudentProfile[] = [
         description: 'Sertifikasi perancangan model CNN dan transfer learning untuk klasifikasi citra real-time dengan TensorFlow.',
         link: 'https://github.com/dummy-reza/ai-waste-classifier',
         date: '2025-07-18',
+        verificationStatus: 'pending',
+        reviewerNotes: 'Menunggu review dokumen sertifikat oleh Dosen.',
       },
     ],
   },
@@ -175,6 +195,7 @@ export const initialProfiles: StudentProfile[] = [
     teamStatus: 'Mencari Tim',
     projectCount: 1,
     gpa: 3.42,
+    portfolioVerificationStatus: 'verified',
     portfolioItems: [
       {
         id: 'cert-6-1',
@@ -183,6 +204,9 @@ export const initialProfiles: StudentProfile[] = [
         description: 'Sertifikasi perancangan modul sensor ESP32, komunikasi data MQTT/HTTP, dan integrasi dashboard telemetri.',
         link: 'https://github.com/dummy-nabila/esp32-sensors',
         date: '2025-08-30',
+        verificationStatus: 'verified',
+        reviewerNotes: 'Purwarupa IoT dan implementasi sensor ESP32 telah divalidasi.',
+        verifiedAt: '2025-09-05',
       },
     ],
   },

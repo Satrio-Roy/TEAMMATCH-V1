@@ -12,6 +12,18 @@ export interface ProjectMember {
   role: string;
 }
 
+export interface PortfolioItem {
+  id: string;
+  title: string;
+  imageUrl?: string;
+  description: string;
+  link?: string;
+  date?: string;
+  verificationStatus?: 'unsubmitted' | 'pending' | 'verified' | 'revision';
+  reviewerNotes?: string;
+  verifiedAt?: string;
+}
+
 export interface StudentProfile {
   id: string;
   nim: string;
@@ -27,6 +39,8 @@ export interface StudentProfile {
   activeProjectId: string | null;
   avatar: string;
   email: string;
+  portfolioItems?: PortfolioItem[];
+  portfolioVerificationStatus?: 'unsubmitted' | 'pending' | 'verified' | 'revision';
 }
 
 export interface SawWeights {

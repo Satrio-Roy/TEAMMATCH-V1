@@ -12,6 +12,9 @@ export interface PortfolioItem {
   description: string;
   link?: string;
   date?: string;
+  verificationStatus?: 'unsubmitted' | 'pending' | 'verified' | 'revision';
+  reviewerNotes?: string;
+  verifiedAt?: string;
 }
 
 export interface StudentProfile {
@@ -31,6 +34,7 @@ export interface StudentProfile {
   hoursAvailable?: number;
   teamStatus?: 'Mencari Tim' | 'Sudah Punya Tim';
   portfolioItems?: PortfolioItem[];
+  portfolioVerificationStatus?: 'unsubmitted' | 'pending' | 'verified' | 'revision';
 }
 
 export interface ProjectMember {

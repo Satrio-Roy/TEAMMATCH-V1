@@ -286,41 +286,49 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* Inputs & Form Fields */
-.input-field {
+.input-field,
+.tm-input {
   width: 100%;
-  padding: 10px 16px;
-  border-radius: var(--radius-pill);
-  border: 1.5px solid var(--color-border);
-  background-color: var(--color-surface);
+  padding: 11px 16px;
+  border-radius: 12px;
+  border: 1.5px solid #CBD5E1;
+  background-color: #F8FAFC;
   color: var(--color-text-primary);
   font-family: var(--font-family);
-  font-size: 14px;
+  font-size: 13.5px;
   outline: none;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  transition: all 0.2s ease;
 }
 
-.input-field:focus {
+.input-field:focus,
+.tm-input:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
 }
 
-.textarea-field {
+.textarea-field,
+.tm-textarea {
   width: 100%;
   padding: 12px 16px;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--color-border);
-  background-color: var(--color-surface);
+  border-radius: 14px;
+  border: 1.5px solid #CBD5E1;
+  background-color: #F8FAFC;
   color: var(--color-text-primary);
   font-family: var(--font-family);
-  font-size: 14px;
+  font-size: 13.5px;
+  line-height: 1.55;
   outline: none;
   resize: vertical;
-  min-height: 80px;
+  min-height: 84px;
+  transition: all 0.2s ease;
 }
 
-.textarea-field:focus {
+.textarea-field:focus,
+.tm-textarea:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
 }
 
 /* Modal Overlay & Card */
