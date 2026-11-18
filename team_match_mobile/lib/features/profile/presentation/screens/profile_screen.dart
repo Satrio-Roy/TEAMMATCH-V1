@@ -1001,35 +1001,107 @@ class _ProfileScreenState extends State<ProfileScreen>
                       ],
                     ),
                   ),
-                  if (student.portfolioItems.isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.primaryPale,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        '${student.portfolioItems.length} Sertifikat',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.primary,
-                        ),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).pushNamed(
+                        AppRoutes.editProfile,
+                        arguments: student,
+                      );
+                    },
+                    icon: const Icon(Icons.add_rounded, size: 15),
+                    label: const Text(
+                      'Ajukan Portofolio',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ],
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      minimumSize: const Size(0, 32),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      elevation: 0,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 14),
               if (student.portfolioItems.isEmpty &&
                   student.portfolioLinks.isEmpty)
-                const Text(
-                  'Belum ada portofolio atau foto sertifikat yang diunggah. Tambahkan bukti sertifikat dan deskripsinya melalui tombol Edit Profil.',
-                  style: TextStyle(fontSize: 13, color: AppColors.textMuted),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 24,
+                    horizontal: 16,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF8FAFC),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                  ),
+                  child: Column(
+                    children: [
+                      const Icon(
+                        Icons.card_membership_rounded,
+                        size: 36,
+                        color: AppColors.textMuted,
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Belum Ada Sertifikat Ditambahkan',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF0F172A),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Unggah sertifikat dan bukti portofolio Anda untuk diverifikasi oleh Dosen.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppColors.textSecondary,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 14),
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.of(context).pushNamed(
+                            AppRoutes.editProfile,
+                            arguments: student,
+                          );
+                        },
+                        icon: const Icon(Icons.add_rounded, size: 15),
+                        label: const Text(
+                          'Ajukan Portofolio Pertama',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          elevation: 0,
+                        ),
+                      ),
+                    ],
+                  ),
                 )
               else ...[
                 ...student.portfolioItems.map(

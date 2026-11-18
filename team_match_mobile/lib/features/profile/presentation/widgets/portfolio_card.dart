@@ -29,9 +29,15 @@ class PortfolioCard extends StatelessWidget {
             Container(
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFFBFDBFE), width: 1.2),
-                boxShadow: AppColors.cardShadow,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFBFDBFE), width: 1.5),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x330F172A),
+                    blurRadius: 30,
+                    offset: Offset(0, 10),
+                  ),
+                ],
               ),
               clipBehavior: Clip.antiAlias,
               child: Column(
@@ -98,21 +104,21 @@ class PortfolioCard extends StatelessWidget {
         border = const Color(0xFFA7F3D0);
         text = const Color(0xFF059669);
         icon = Icons.check_circle_rounded;
-        label = 'Terverifikasi Dosen';
+        label = '✓ Terverifikasi Dosen';
         break;
       case 'pending':
         bg = const Color(0xFFFFFBEB);
         border = const Color(0xFFFDE68A);
         text = const Color(0xFFD97706);
         icon = Icons.schedule_rounded;
-        label = 'Menunggu Verifikasi';
+        label = '⏳ Menunggu Verifikasi Dosen';
         break;
       case 'revision':
         bg = const Color(0xFFFFF1F2);
         border = const Color(0xFFFECDD3);
         text = const Color(0xFFE11D48);
         icon = Icons.error_outline_rounded;
-        label = 'Perlu Revisi';
+        label = '⚠️ Perlu Revisi';
         break;
       default:
         bg = const Color(0xFFF8FAFC);
@@ -123,23 +129,26 @@ class PortfolioCard extends StatelessWidget {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: border, width: 1),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: border, width: 1.2),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 13, color: text),
           const SizedBox(width: 5),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: text,
+          Flexible(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: text,
+              ),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],
@@ -150,45 +159,107 @@ class PortfolioCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasImage = item.imageUrl != null && item.imageUrl!.isNotEmpty;
+    final dateFormatted = item.date != null
+        ? DateFormatter.formatShortDate(item.date!)
+        : '2026-11-18';
 
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: Color(0xFFBFDBFE), width: 1.2),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFBFDBFE), width: 1.5),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0D0F172A),
+            blurRadius: 16,
+            offset: Offset(0, 4),
+          ),
+        ],
       ),
-      elevation: 0,
       clipBehavior: Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // 1. Thumbnail Image Banner with Calendar Date Badge
           if (hasImage)
             GestureDetector(
               onTap: () => _showImagePreview(context, item.imageUrl!),
               child: Stack(
                 children: [
                   SizedBox(
-                    height: 140,
+                    height: 145,
                     width: double.infinity,
                     child: AppSmartImage(
                       imageSource: item.imageUrl,
-                      height: 140,
+                      height: 145,
                       width: double.infinity,
                       fit: BoxFit.cover,
                       fallbackIcon: Icons.card_membership_rounded,
                       fallbackLabel: 'Sertifikat Portofolio',
                     ),
                   ),
+                  // Dark bottom gradient overlay
+                  Positioned.fill(
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            Color(0x990F172A),
+                          ],
+                          stops: [0.5, 1.0],
+                        ),
+                      ),
+                    ),
+                  ),
+                  // Floating Date Pill (bottom-left)
                   Positioned(
-                    right: 8,
+                    left: 10,
                     bottom: 8,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
-                        vertical: 4,
+                        vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withAlpha(160),
+                        color: Colors.black.withAlpha(140),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.calendar_today_rounded,
+                            size: 11,
+                            color: Colors.white,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            dateFormatted,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  // Zoom Pill (bottom-right)
+                  Positioned(
+                    right: 10,
+                    bottom: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withAlpha(140),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: const Row(
@@ -199,7 +270,7 @@ class PortfolioCard extends StatelessWidget {
                             size: 13,
                             color: Colors.white,
                           ),
-                          SizedBox(width: 4),
+                          SizedBox(width: 3),
                           Text(
                             'Perbesar',
                             style: TextStyle(
@@ -215,52 +286,27 @@ class PortfolioCard extends StatelessWidget {
                 ],
               ),
             ),
+
+          // 2. Card Content Body
           Padding(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Header: Title + Trash Button
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
-                        color: hasImage
-                            ? AppColors.primaryPale
-                            : AppColors.primaryLight.withAlpha(50),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(
-                        hasImage ? Icons.verified_rounded : Icons.link_rounded,
-                        size: 18,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.title,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textPrimary,
-                            ),
-                          ),
-                          if (item.date != null) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              DateFormatter.formatShortDate(item.date!),
-                              style: const TextStyle(
-                                fontSize: 11,
-                                color: AppColors.textMuted,
-                              ),
-                            ),
-                          ],
-                        ],
+                      child: Text(
+                        item.title,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF0F172A),
+                          letterSpacing: -0.2,
+                          height: 1.25,
+                        ),
                       ),
                     ),
                     if (onDelete != null)
@@ -268,7 +314,7 @@ class PortfolioCard extends StatelessWidget {
                         icon: const Icon(
                           Icons.delete_outline_rounded,
                           size: 20,
-                          color: AppColors.error,
+                          color: Color(0xFFEF4444),
                         ),
                         visualDensity: VisualDensity.compact,
                         padding: EdgeInsets.zero,
@@ -279,16 +325,33 @@ class PortfolioCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 8),
+
+                // Status Badge Chip (Identik Web)
                 _buildVerificationBadge(item),
+
+                // Description Paragraph
+                if (item.description.isNotEmpty) ...[
+                  const SizedBox(height: 10),
+                  Text(
+                    item.description,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF64748B),
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+
+                // Reviewer Notes if revision
                 if (item.verificationStatus == 'revision' &&
                     item.reviewerNotes != null &&
                     item.reviewerNotes!.isNotEmpty)
                   Container(
-                    margin: const EdgeInsets.only(top: 8),
+                    margin: const EdgeInsets.only(top: 10),
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: const Color(0xFFFFF1F2),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: const Color(0xFFFECDD3)),
                     ),
                     child: Column(
@@ -321,29 +384,31 @@ class PortfolioCard extends StatelessWidget {
                       ],
                     ),
                   ),
+
+                // Verified Note
                 if (item.verificationStatus == 'verified' &&
                     item.reviewerNotes != null &&
                     item.reviewerNotes!.isNotEmpty)
                   Container(
-                    margin: const EdgeInsets.only(top: 8),
+                    margin: const EdgeInsets.only(top: 10),
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 6),
+                        horizontal: 10, vertical: 8),
                     decoration: BoxDecoration(
                       color: const Color(0xFFECFDF5),
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: const Color(0xFFA7F3D0)),
                     ),
                     child: Row(
                       children: [
                         const Icon(Icons.verified_user_rounded,
-                            size: 14, color: Color(0xFF059669)),
-                        const SizedBox(width: 6),
+                            size: 15, color: Color(0xFF059669)),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             item.reviewerNotes!,
                             style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w500,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
                               color: Color(0xFF065F46),
                             ),
                             maxLines: 2,
@@ -353,20 +418,12 @@ class PortfolioCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                if (item.description.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    item.description,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      color: AppColors.textSecondary,
-                      height: 1.4,
-                    ),
-                  ),
-                ],
+
+                // External Link
                 if (item.link != null && item.link!.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(
                         Icons.open_in_new_rounded,
@@ -374,7 +431,7 @@ class PortfolioCard extends StatelessWidget {
                         color: AppColors.primary,
                       ),
                       const SizedBox(width: 6),
-                      Expanded(
+                      Flexible(
                         child: Text(
                           item.link!,
                           style: const TextStyle(
@@ -387,6 +444,43 @@ class PortfolioCard extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ),
+                ],
+
+                // 3. Bottom Row: "Lihat Sertifikat →" (Identik Web)
+                if (hasImage) ...[
+                  const SizedBox(height: 12),
+                  const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: InkWell(
+                      onTap: () => _showImagePreview(context, item.imageUrl!),
+                      borderRadius: BorderRadius.circular(6),
+                      child: const Padding(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 6, vertical: 4),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'Lihat Sertifikat',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF2563EB),
+                              ),
+                            ),
+                            SizedBox(width: 4),
+                            Icon(
+                              Icons.arrow_forward_rounded,
+                              size: 15,
+                              color: Color(0xFF2563EB),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ],
