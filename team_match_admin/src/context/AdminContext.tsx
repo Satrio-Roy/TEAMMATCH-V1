@@ -11,6 +11,71 @@ import type {
   ToastItem,
 } from '../types';
 
+const API_URL = 'http://127.0.0.1:8000/api';
+
+interface ApiProject {
+  id: number;
+  pembuat_id: number;
+  kategori_id: number | null;
+  nama_proyek: string;
+  deskripsi: string | null;
+  status: string | null;
+  tanggal_buat: string | null;
+  nama_pembuat: string | null;
+  email_pembuat: string | null;
+}
+
+const mapApiProject = (project: ApiProject): ProjectItem => ({
+  id: String(project.id),
+  title: project.nama_proyek,
+  description: project.deskripsi || '',
+  category: project.kategori_id
+    ? String(project.kategori_id)
+    : 'Belum ditentukan',
+  ownerId: String(project.pembuat_id),
+  ownerName: project.nama_pembuat || 'Tidak diketahui',
+  prodi: '-',
+  posterUrl: null,
+  memberSlots: 0,
+  filledSlots: 0,
+  deadline: '-',
+  status: project.status === 'aktif' ? 'open' : 'pending',
+  urgency: 'none',
+  targetPrograms: [],
+  targetCohorts: [],
+  criteriaWeights: DEFAULT_SAW_WEIGHTS,
+  requiredSkills: [],
+  members: [],
+});
+
+interface ApiStudent {
+  id: number;
+  nim: string;
+  jurusan: string;
+  angkatan: number;
+  nama: string;
+  email: string;
+}
+
+const mapApiStudent = (student: ApiStudent): StudentProfile => ({
+  id: String(student.id),
+  nim: student.nim,
+  name: student.nama,
+  prodi: student.jurusan,
+  cohort: student.angkatan,
+
+  // Data berikut belum tersedia dari API.
+  gpa: 0,
+  skills: [],
+  interests: [],
+  availability: 'Tersedia',
+  projectCount: 0,
+  statusTeam: 'Belum Ada Tim',
+  activeProjectId: null,
+  avatar: '',
+  email: student.email,
+});
+
 interface AdminContextType {
   // Auth
   isAuthenticated: boolean;
@@ -563,16 +628,58 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     item: PortfolioItem;
   } | null>(null);
 
-  // States with local storage sync
-  const [projects, setProjects] = useState<ProjectItem[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.PROJECTS);
-    return saved ? JSON.parse(saved) : DEFAULT_PROJECTS;
-  });
 
-  const [students, setStudents] = useState<StudentProfile[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.STUDENTS);
-    return saved ? JSON.parse(saved) : DEFAULT_STUDENTS;
-  });
+  const [projects, setProjects] = useState<ProjectItem[]>([]);
+
+  const [students, setStudents] = useState<StudentProfile[]>([]);
+
+  // Mengambil data mahasiswa dari Laravel API
+  useEffect(() => {
+    const fetchStudents = async () => {
+      try {
+        const response = await fetch(`${API_URL}/mahasiswa`);
+
+        if (!response.ok) {
+          throw new Error('Gagal mengambil data mahasiswa');
+        }
+
+        const result = await response.json();
+
+        if (result.success && Array.isArray(result.data)) {
+          setStudents(result.data.map(mapApiStudent));
+        }
+      } catch (error) {
+        console.error('Error mengambil data mahasiswa:', error);
+      }
+    };
+
+    fetchStudents();
+  }, []);
+
+  // Mengambil data proyek dari Laravel API
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        const response = await fetch(`${API_URL}/proyek`);
+
+        if (!response.ok) {
+          throw new Error('Gagal mengambil data proyek');
+        }
+
+        const result = await response.json();
+
+        if (result.success && Array.isArray(result.data)) {
+          setProjects(result.data.map(mapApiProject));
+        }
+      } catch (error) {
+        console.error('Error mengambil data proyek:', error);
+      }
+    };
+
+    fetchProjects();
+  }, []);
+
+
 
   const [competitions, setCompetitions] = useState<CompetitionItem[]>(() => {
     const saved = localStorage.getItem(STORAGE_KEYS.COMPETITIONS);
@@ -593,9 +700,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(projects));
   }, [projects]);
 
-  useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.STUDENTS, JSON.stringify(students));
-  }, [students]);
+
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.COMPETITIONS, JSON.stringify(competitions));
@@ -875,13 +980,13 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const resetData = () => {
     localStorage.removeItem(STORAGE_KEYS.PROJECTS);
-    localStorage.removeItem(STORAGE_KEYS.STUDENTS);
+
     localStorage.removeItem(STORAGE_KEYS.COMPETITIONS);
     localStorage.removeItem(STORAGE_KEYS.SAW_WEIGHTS);
     localStorage.removeItem(STORAGE_KEYS.ACTIVITY_LOGS);
 
     setProjects(DEFAULT_PROJECTS);
-    setStudents(DEFAULT_STUDENTS);
+
     setCompetitions(DEFAULT_COMPETITIONS);
     setSawWeights(DEFAULT_SAW_WEIGHTS);
     setActivityLogs(DEFAULT_ACTIVITY_LOGS);
@@ -923,11 +1028,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const updatedItems = currentItems.map((p) =>
           p.id === portfolioId
             ? {
-                ...p,
-                verificationStatus: 'verified' as const,
-                reviewerNotes: 'Portofolio telah disetujui (ACC) dan divalidasi resmi oleh Dosen Pembimbing.',
-                verifiedAt: new Date().toISOString(),
-              }
+              ...p,
+              verificationStatus: 'verified' as const,
+              reviewerNotes: 'Portofolio telah disetujui (ACC) dan divalidasi resmi oleh Dosen Pembimbing.',
+              verifiedAt: new Date().toISOString(),
+            }
             : p
         );
         const hasOtherPending = updatedItems.some((i) => i.verificationStatus === 'pending');
@@ -951,10 +1056,10 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const updatedItems = currentItems.map((p) =>
           p.id === portfolioId
             ? {
-                ...p,
-                verificationStatus: 'revision' as const,
-                reviewerNotes: notes || 'Mohon perbaiki berkas portofolio atau periksa izin tautan eksternal Anda.',
-              }
+              ...p,
+              verificationStatus: 'revision' as const,
+              reviewerNotes: notes || 'Mohon perbaiki berkas portofolio atau periksa izin tautan eksternal Anda.',
+            }
             : p
         );
         return {
