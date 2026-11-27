@@ -363,8 +363,33 @@
                     </div>
 
                     <div>
-                        <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 5px;">URL Gambar Pamflet/Poster:</label>
-                        <input type="text" wire:model="formPosterUrl" placeholder="https://..." class="input-field" style="height: 40px;" />
+                        <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 5px;">Gambar Pamflet / Poster Proyek:</label>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            @if($formPosterFile)
+                                <img src="{{ $formPosterFile->temporaryUrl() }}" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover; border: 1.5px solid #BFDBFE; flex-shrink: 0;" alt="Preview" />
+                            @elseif(!empty($formPosterUrl))
+                                <img src="{{ str_starts_with($formPosterUrl, 'http') ? $formPosterUrl : asset($formPosterUrl) }}" style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover; border: 1.5px solid #BFDBFE; flex-shrink: 0;" alt="Poster" />
+                            @else
+                                <div style="width: 40px; height: 40px; border-radius: 8px; background: #F1F5F9; border: 1.5px dashed #CBD5E1; display: flex; align-items: center; justify-content: center; color: #94A3B8; flex-shrink: 0;">
+                                    <i data-lucide="image" style="width: 18px; height: 18px;"></i>
+                                </div>
+                            @endif
+                            <div style="flex: 1; min-width: 0;">
+                                <input
+                                    type="file"
+                                    wire:model="formPosterFile"
+                                    accept="image/png,image/jpeg,image/webp,image/jpg"
+                                    class="input-field"
+                                    style="height: 40px; padding: 6px 10px; font-size: 12px; cursor: pointer; width: 100%;"
+                                />
+                                <div wire:loading wire:target="formPosterFile" style="font-size: 11px; color: var(--color-primary); font-weight: 600; margin-top: 2px;">
+                                    Mengunggah gambar...
+                                </div>
+                                @error('formPosterFile')
+                                    <span style="font-size: 11px; color: #DC2626; display: block; margin-top: 2px;">{{ $message }}</span>
+                                @enderror
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -433,9 +458,8 @@
                                     type="button"
                                     @click="selectPreset(pName)"
                                     :style="selectedPreset === pName
-                                        ? 'background-color: #2563EB; color: #FFFFFF; border: 1.5px solid #2563EB; font-weight: 700;'
-                                        : 'background-color: #FFFFFF; color: #0F172A; border: 1px solid #CBD5E1; font-weight: 600;'"
-                                    style="padding: 6px 14px; border-radius: 999px; font-size: 12px; cursor: pointer; transition: all 0.15s ease;"
+                                        ? 'background-color: #2563EB; color: #FFFFFF; border: 1.5px solid #2563EB; font-weight: 700; border-radius: 10px; padding: 7px 14px; font-size: 12px; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 2px 4px rgba(37,99,235,0.2);'
+                                        : 'background-color: #FFFFFF; color: #0F172A; border: 1.5px solid #CBD5E1; font-weight: 600; border-radius: 10px; padding: 7px 14px; font-size: 12px; cursor: pointer; transition: all 0.15s ease;'"
                                     x-text="pName"
                                 ></button>
                             </template>

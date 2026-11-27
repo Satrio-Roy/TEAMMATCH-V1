@@ -86,6 +86,7 @@ class StudentPortal extends Component
     public int $formMemberSlots = 4;
     public string $formDeadline = '';
     public string $formPosterUrl = '';
+    public $formPosterFile = null;
     public string $formRequiredSkillsInput = '';
     public array $formTargetPrograms = ['Teknik Informatika'];
     public array $formTargetCohorts = [2022];
@@ -222,6 +223,18 @@ class StudentPortal extends Component
     public function selectChatPartner(string $partnerId)
     {
         $this->activeChatPartnerId = $partnerId;
+        $myId = (int) ($this->currentStudentId ?: auth()->id());
+        if ($myId && $partnerId) {
+            Message::where('pengirim_id', (int) $partnerId)
+                ->where('penerima_id', $myId)
+                ->where('dibaca', false)
+                ->update(['dibaca' => true]);
+        }
+    }
+
+    public function closeChat(): void
+    {
+        $this->activeChatPartnerId = null;
     }
 
     public function sendMessage()
@@ -231,14 +244,18 @@ class StudentPortal extends Component
             return;
         }
 
+        $myId = (int) ($this->currentStudentId ?: auth()->id());
+
         Message::create([
-            'pengirim_id' => $this->currentStudentId,
-            'penerima_id' => $this->activeChatPartnerId,
+            'pengirim_id' => $myId,
+            'penerima_id' => (int) $this->activeChatPartnerId,
             'pesan' => $text,
-            'waktu' => now(),
+            'waktu' => now()->setTimezone('Asia/Jakarta'),
+            'dibaca' => false,
         ]);
 
         $this->messageText = '';
+        $this->dispatch('message-sent');
     }
 
     public function sendQuickReply(string $text)
@@ -260,13 +277,34 @@ class StudentPortal extends Component
 
     public function deleteChatHistory(string $partnerId)
     {
-        Message::where(function($q) use ($partnerId) {
-            $q->where('pengirim_id', $this->currentStudentId)->where('penerima_id', $partnerId);
-        })->orWhere(function($q) use ($partnerId) {
-            $q->where('pengirim_id', $partnerId)->where('penerima_id', $this->currentStudentId);
+        $myId = (int) ($this->currentStudentId ?: auth()->id());
+        Message::where(function($q) use ($partnerId, $myId) {
+            $q->where('pengirim_id', $myId)->where('penerima_id', (int) $partnerId);
+        })->orWhere(function($q) use ($partnerId, $myId) {
+            $q->where('pengirim_id', (int) $partnerId)->where('penerima_id', $myId);
         })->delete();
 
         $this->showToast('Riwayat percakapan berhasil dihapus.');
+    }
+
+    public function deleteMessage(int $messageId)
+    {
+        $myId = (int) ($this->currentStudentId ?: auth()->id());
+        $message = Message::find($messageId);
+
+        if (!$message) {
+            $this->showToast('Pesan tidak ditemukan.', 'error');
+            return;
+        }
+
+        // Otorisasi: Pastikan pengguna hanya dapat menghapus pesan miliknya sendiri
+        if ((int) $message->pengirim_id !== $myId) {
+            $this->showToast('Anda tidak memiliki izin untuk menghapus pesan ini.', 'error');
+            return;
+        }
+
+        $message->delete();
+        $this->showToast('Pesan berhasil dihapus.');
     }
 
     public function openChatWith(string $partnerId)
@@ -512,6 +550,7 @@ class StudentPortal extends Component
     // Project Form (Create / Edit)
     public function openProjectForm(?string $id = null)
     {
+        $this->formPosterFile = null;
         $curr = Student::find($this->currentStudentId);
         if ($id) {
             $proj = Project::find($id);
@@ -601,14 +640,33 @@ class StudentPortal extends Component
             'gpa' => 'Indeks Prestasi Kumulatif (IPK)',
         ];
 
+        $posterPath = $this->formPosterUrl;
+        if ($this->formPosterFile) {
+            $this->validate([
+                'formPosterFile' => 'image|mimes:jpeg,png,jpg,webp|max:5120',
+            ], [
+                'formPosterFile.image' => 'Berkas pamflet harus berupa file gambar valid.',
+                'formPosterFile.mimes' => 'Format pamflet yang diizinkan adalah JPG, JPEG, PNG, atau WEBP.',
+                'formPosterFile.max' => 'Ukuran pamflet tidak boleh melebihi 5 MB.',
+            ]);
+
+            $ext = strtolower($this->formPosterFile->getClientOriginalExtension() ?: 'jpg');
+            $filename = 'poster_' . time() . '_' . Str::random(6) . '.' . $ext;
+            $destination = public_path('uploads/posters');
+            $this->saveUploadedFile($this->formPosterFile, $destination, $filename);
+            $posterPath = 'uploads/posters/' . $filename;
+            $this->formPosterUrl = $posterPath;
+        }
+
         if ($this->editingProjectId) {
             $proj = Project::find($this->editingProjectId);
             if ($proj) {
-                DB::transaction(function () use ($proj, $category, $skills, $criteriaDefs, $normalizedWeights) {
+                DB::transaction(function () use ($proj, $category, $skills, $criteriaDefs, $normalizedWeights, $posterPath) {
                     $proj->update([
                         'nama_proyek' => $this->formTitle,
                         'deskripsi' => $this->formDescription,
                         'kategori_id' => $category->id,
+                        'poster_url' => $posterPath,
                     ]);
 
                     MemberCriteria::where('proyek_id', $proj->id)->delete();
@@ -635,13 +693,14 @@ class StudentPortal extends Component
                 $this->showToast("Proyek '{$this->formTitle}' berhasil diperbarui!");
             }
         } else {
-            $newProj = DB::transaction(function () use ($curr, $category, $skills, $criteriaDefs, $normalizedWeights) {
+            $newProj = DB::transaction(function () use ($curr, $category, $skills, $criteriaDefs, $normalizedWeights, $posterPath) {
                 $project = Project::create([
                     'pembuat_id' => $curr->id,
                     'kategori_id' => $category->id,
                     'nama_proyek' => $this->formTitle,
                     'deskripsi' => $this->formDescription,
                     'status' => 'aktif',
+                    'poster_url' => $posterPath,
                 ]);
 
                 foreach ($skills as $skill) {
@@ -853,6 +912,7 @@ class StudentPortal extends Component
         $this->selectedCandidateId = null;
         $this->selectedCompetitionId = null;
         $this->isProjectFormOpen = false;
+        $this->formPosterFile = null;
         $this->isEditProfileModalOpen = false;
         $this->selectedCertificateItem = null;
         $this->declineInvModalId = null;
@@ -974,25 +1034,47 @@ class StudentPortal extends Component
         $bookmarkedProjects = collect();
 
         // Query chat messages only when chat tab is active to eliminate 50+ N+1 queries
+        $chatPartners = collect();
+        $activeChatPartner = null;
+        $currentChatMessages = collect();
+
         if ($this->activeTab === 'chat') {
+            $lastMessageByPartner = [];
+            $unreadCountByPartner = [];
+            if ($studentId) {
+                $sid = (int) $studentId;
+                $allMyMessages = Message::where('pengirim_id', $sid)
+                    ->orWhere('penerima_id', $sid)
+                    ->orderByDesc('waktu')
+                    ->get();
+
+                foreach ($allMyMessages as $msg) {
+                    $partnerId = ((int) $msg->pengirim_id === $sid)
+                        ? (int) $msg->penerima_id
+                        : (int) $msg->pengirim_id;
+
+                    if (!isset($lastMessageByPartner[$partnerId])) {
+                        $lastMessageByPartner[$partnerId] = $msg;
+                    }
+
+                    if ((int) $msg->penerima_id === $sid && !(bool)$msg->dibaca) {
+                        $unreadCountByPartner[$partnerId] = ($unreadCountByPartner[$partnerId] ?? 0) + 1;
+                    }
+                }
+            }
+
             $chatPartners = $allStudents
                 ->reject(fn (Student $student) => $studentId !== null && $student->id === (int) $studentId)
-                ->map(function (Student $student) use ($studentId) {
-                    $lastMessage = $studentId
-                        ? Message::where(function ($query) use ($student, $studentId) {
-                            $query->where('pengirim_id', $studentId)->where('penerima_id', $student->id);
-                        })->orWhere(function ($query) use ($student, $studentId) {
-                            $query->where('pengirim_id', $student->id)->where('penerima_id', $studentId);
-                        })->orderByDesc('waktu')->first()
-                        : null;
-
+                ->map(function (Student $student) use ($lastMessageByPartner, $unreadCountByPartner) {
+                    $pid = (int) $student->id;
                     return [
                         'student' => $student,
-                        'lastMessage' => $lastMessage,
-                        'unreadCount' => 0,
+                        'lastMessage' => $lastMessageByPartner[$pid] ?? null,
+                        'unreadCount' => $unreadCountByPartner[$pid] ?? 0,
                         'isPinned' => in_array((string) $student->id, array_map('strval', $this->pinnedChatUserIds), true),
                     ];
                 });
+
             if ($this->chatSearchQuery !== '') {
                 $query = mb_strtolower($this->chatSearchQuery);
                 $chatPartners = $chatPartners->filter(fn (array $partner) =>
@@ -1000,36 +1082,42 @@ class StudentPortal extends Component
                     || str_contains(mb_strtolower((string) $partner['student']->prodi), $query)
                 );
             }
+
             if ($this->chatFilter === 'pinned') {
                 $chatPartners = $chatPartners->where('isPinned', true);
             } elseif ($this->chatFilter === 'unread') {
                 $chatPartners = $chatPartners->where('unreadCount', '>', 0);
             }
+
             $chatPartners = $chatPartners->sortByDesc(fn (array $partner) =>
                 ($partner['isPinned'] ? 10000000000 : 0)
-                + ($partner['lastMessage']?->waktu?->timestamp ?? 0)
+                + ($partner['lastMessage']?->waktu ? \Carbon\Carbon::parse($partner['lastMessage']->waktu)->timestamp : 0)
             )->values();
 
             $activeChatPartner = $this->activeChatPartnerId
                 ? $allStudents->firstWhere('id', (int) $this->activeChatPartnerId)
                 : null;
-            $currentChatMessages = $activeChatPartner && $studentId
-                ? Message::where(function ($query) use ($activeChatPartner, $studentId) {
+
+            if ($activeChatPartner && $studentId) {
+                Message::where('pengirim_id', (int) $activeChatPartner->id)
+                    ->where('penerima_id', (int) $studentId)
+                    ->where('dibaca', false)
+                    ->update(['dibaca' => true]);
+
+                $currentChatMessages = Message::where(function ($query) use ($activeChatPartner, $studentId) {
                     $query->where('pengirim_id', $studentId)->where('penerima_id', $activeChatPartner->id);
                 })->orWhere(function ($query) use ($activeChatPartner, $studentId) {
                     $query->where('pengirim_id', $activeChatPartner->id)->where('penerima_id', $studentId);
-                })->orderBy('waktu')->get()
-                : collect();
-        } else {
-            $chatPartners = collect();
-            $currentChatMessages = collect();
-            $activeChatPartner = null;
+                })->orderBy('waktu')->get();
+            }
         }
 
         $pendingInvitationCount = $incomingInvitations->where('status', 'pending')->count();
         $incomingJoinRequestCount = $incomingJoinRequests->where('status', 'pending')->count();
         $urgentCompCount = 0;
-        $unreadMessageCount = 0;
+        $unreadMessageCount = $studentId
+            ? Message::where('penerima_id', (int) $studentId)->where('dibaca', false)->count()
+            : 0;
         $notifications = $studentId
             ? Notification::where('user_id', $studentId)->orderByDesc('waktu')->take(10)->get()
             : collect();
