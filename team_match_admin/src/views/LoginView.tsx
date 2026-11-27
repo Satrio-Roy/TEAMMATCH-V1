@@ -7,8 +7,6 @@ import {
   ArrowRight,
   ExternalLink,
   GraduationCap,
-  ShieldCheck,
-  CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
 import { useAdmin } from '../context/AdminContext';
@@ -45,18 +43,6 @@ export const LoginView: React.FC = () => {
     }
     return 'unknown';
   })();
-
-  const handleSelectDemo = (role: 'student' | 'admin') => {
-    setErrorMsg(null);
-    setPortalNotice(null);
-    if (role === 'student') {
-      setEmail('ahmad.fauzan@student.ac.id');
-      setPassword('mahasiswa123');
-    } else {
-      setEmail('admin.pjbl@kampus.ac.id');
-      setPassword('admin123');
-    }
-  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,11 +86,11 @@ export const LoginView: React.FC = () => {
         minHeight: '100vh',
         width: '100%',
         backgroundColor: '#0A0F1D',
-        backgroundImage: `
-          radial-gradient(circle at 15% 25%, rgba(37, 99, 235, 0.22) 0%, transparent 45%),
-          radial-gradient(circle at 85% 75%, rgba(59, 130, 246, 0.16) 0%, transparent 50%),
-          radial-gradient(circle at 50% 50%, rgba(30, 64, 175, 0.12) 0%, transparent 60%)
-        `,
+        backgroundImage: 'linear-gradient(rgba(10, 15, 29, 0.55), rgba(10, 15, 29, 0.55)), url("/bgblurlogin.webp")',
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+        backgroundAttachment: 'fixed',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -120,7 +106,7 @@ export const LoginView: React.FC = () => {
           maxWidth: '1000px',
           backgroundColor: '#FFFFFF',
           borderRadius: '28px',
-          boxShadow: '0 25px 60px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.1)',
+          boxShadow: '0 25px 60px -12px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.15)',
           display: 'flex',
           flexDirection: 'row',
           overflow: 'hidden',
@@ -129,351 +115,180 @@ export const LoginView: React.FC = () => {
         }}
         className="login-split-card"
       >
-        {/* ================= LEFT ATMOSPHERIC VISUAL PANEL ================= */}
+        {/* ================= LEFT VISUAL PANEL (MATCHING REFERENCE DESIGN) ================= */}
         <div
           style={{
             flex: '0 0 46%',
             margin: '12px',
-            borderRadius: '22px',
-            background: 'linear-gradient(145deg, #1E40AF 0%, #2563EB 38%, #3B82F6 72%, #60A5FA 100%)',
+            borderRadius: '26px',
+            background:
+              'radial-gradient(120% 45% at 70% 100%, rgba(37,99,235,.55) 0%, rgba(37,99,235,0) 70%), ' +
+              'radial-gradient(50% 30% at 50% 75%, rgba(59,130,246,.25) 0%, rgba(59,130,246,0) 100%), ' +
+              'linear-gradient(180deg, #061a4d 0%, #08236b 45%, #0a2f8f 80%, #0d3fb5 100%)',
             position: 'relative',
             overflow: 'hidden',
-            padding: '34px 30px',
+            padding: '42px 34px 28px',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
             color: '#FFFFFF',
-            boxShadow: 'inset 0 1px 1px rgba(255, 255, 255, 0.4), 0 8px 24px rgba(30, 64, 175, 0.25)',
+            boxShadow: 'inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 16px 36px rgba(7, 30, 86, 0.35)',
           }}
           className="login-left-panel"
         >
-          {/* Subtle Glowing Radial Effects */}
-          <div
+                    {/* Decorative SVG Layer */}
+          <svg
+            className="panel-decor"
             style={{
               position: 'absolute',
-              top: '-40px',
-              right: '-40px',
-              width: '220px',
-              height: '220px',
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, transparent 70%)',
+              inset: 0,
+              width: '100%',
+              height: '100%',
               pointerEvents: 'none',
+              overflow: 'hidden',
+              zIndex: 1,
             }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              bottom: '40px',
-              left: '-30px',
-              width: '180px',
-              height: '180px',
-              borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(147, 197, 253, 0.25) 0%, transparent 70%)',
-              pointerEvents: 'none',
-            }}
-          />
+            viewBox="0 0 688 883"
+            preserveAspectRatio="xMidYMid slice"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="rib" x1="0" y1="1" x2="1" y2="0">
+                <stop offset="0" stopColor="#fff" stopOpacity="0" />
+                <stop offset=".5" stopColor="#fff" stopOpacity=".22" />
+                <stop offset="1" stopColor="#fff" stopOpacity=".05" />
+              </linearGradient>
+              <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#fff" stopOpacity=".30" />
+                <stop offset="1" stopColor="#fff" stopOpacity=".08" />
+              </linearGradient>
+              <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+                <feGaussianBlur stdDeviation="4" result="b" />
+                <feMerge>
+                  <feMergeNode in="b" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
 
-          {/* Top Brand & Logo */}
+            {/* pita gelombang tengah (kiri-bawah naik ke kanan-atas) */}
+            <path
+              d="M0 500 C150 520 300 470 430 400 S620 260 688 240 L688 300 C600 320 480 420 340 480 S100 560 0 560Z"
+              fill="url(#rib)"
+            />
+            {/* pita gelombang kanan-bawah */}
+            <path
+              d="M300 883 C420 840 560 800 688 700 L688 760 C580 840 450 870 380 883Z"
+              fill="url(#rib)"
+            />
+            <path
+              d="M400 883 C500 860 600 820 688 770 L688 883Z"
+              fill="url(#rib)"
+              opacity=".7"
+            />
+
+            {/* jaringan kanan atas */}
+            <g stroke="#fff" strokeOpacity=".4" strokeWidth="1.2" fill="none">
+              <line x1="502" y1="121" x2="594" y2="63" />
+              <line x1="594" y1="63" x2="688" y2="76" />
+              <line x1="594" y1="63" x2="587" y2="139" />
+              <line x1="502" y1="121" x2="541" y2="170" />
+            </g>
+            <g fill="#bfe3ff" filter="url(#glow)">
+              <circle cx="594" cy="63" r="11" />
+              <circle cx="502" cy="121" r="7" />
+            </g>
+
+            {/* jaringan kiri bawah */}
+            <g stroke="#fff" strokeOpacity=".4" strokeWidth="1.2" fill="none">
+              <line x1="0" y1="735" x2="58" y2="722" />
+              <line x1="58" y1="722" x2="134" y2="786" />
+              <line x1="134" y1="786" x2="224" y2="823" />
+              <line x1="134" y1="786" x2="0" y2="800" />
+              <line x1="134" y1="786" x2="95" y2="883" />
+            </g>
+            <g fill="#bfe3ff" filter="url(#glow)">
+              <circle cx="58" cy="722" r="9" />
+              <circle cx="134" cy="786" r="12" />
+              <circle cx="224" cy="823" r="8" />
+            </g>
+
+            {/* 3 ikon kaca */}
+            <g fill="url(#tile)" stroke="#fff" strokeOpacity=".45" strokeWidth="1.5">
+              <rect x="541" y="139" width="92" height="92" rx="22" />
+              <rect x="476" y="336" width="92" height="92" rx="22" />
+              <rect x="76" y="384" width="92" height="92" rx="22" />
+            </g>
+            <g stroke="#fff" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none">
+              {/* users */}
+              <circle cx="587" cy="174" r="8" />
+              <path d="M570 206 q0-16 17-16 t17 16" />
+              <circle cx="566" cy="180" r="5" />
+              <circle cx="608" cy="180" r="5" />
+              {/* code */}
+              <path d="M504 370 l-14 12 14 12 M548 370 l14 12 -14 12 M532 364 l-12 36" />
+              {/* clipboard */}
+              <rect x="104" y="402" width="36" height="44" rx="6" />
+              <rect x="114" y="396" width="16" height="9" rx="3" />
+              <path d="M112 418 l4 4 7-8 M112 436 l4 4 7-8 M128 420 h6 M128 438 h6" />
+            </g>
+          </svg>
+
+          {/* Top Content: Headline & Subheadline (1:1 Reference Text) */}
           <div style={{ position: 'relative', zIndex: 2 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <div
-                style={{
-                  width: '38px',
-                  height: '38px',
-                  borderRadius: '11px',
-                  backgroundColor: '#FFFFFF',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  boxShadow: '0 4px 12px rgba(0, 0, 0, 0.12)',
-                  overflow: 'hidden',
-                  padding: '3px',
-                }}
-              >
-                <img
-                  src="/logo.png"
-                  alt="TeamMatch"
-                  style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                  onError={(e) => {
-                    (e.target as HTMLElement).style.display = 'none';
-                  }}
-                />
-              </div>
-              <div>
-                <span
-                  style={{
-                    fontSize: '18px',
-                    fontWeight: 800,
-                    letterSpacing: '-0.3px',
-                    color: '#FFFFFF',
-                  }}
-                >
-                  TeamMatch
-                </span>
-                <span
-                  style={{
-                    marginLeft: '6px',
-                    fontSize: '10px',
-                    fontWeight: 700,
-                    backgroundColor: 'rgba(255, 255, 255, 0.25)',
-                    padding: '2px 7px',
-                    borderRadius: '20px',
-                    letterSpacing: '0.4px',
-                  }}
-                >
-                  PJBL
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Center Content: Pill Badge + Big Headline */}
-          <div style={{ position: 'relative', zIndex: 2, margin: '36px 0 28px' }}>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '5px 12px',
-                borderRadius: '999px',
-                backgroundColor: 'rgba(255, 255, 255, 0.18)',
-                backdropFilter: 'blur(8px)',
-                WebkitBackdropFilter: 'blur(8px)',
-                border: '1px solid rgba(255, 255, 255, 0.28)',
-                fontSize: '11.5px',
-                fontWeight: 600,
-                color: '#FFFFFF',
-                marginBottom: '16px',
-              }}
-            >
-              <span>Portal Kolaborasi PJBL</span>
-              <span>✨</span>
-            </div>
-
             <h1
               style={{
-                fontSize: '32px',
+                fontSize: '31px',
                 fontWeight: 800,
-                lineHeight: 1.18,
-                letterSpacing: '-0.6px',
-                margin: '0 0 12px 0',
+                lineHeight: 1.22,
+                letterSpacing: '-0.5px',
+                margin: '0 0 16px 0',
                 color: '#FFFFFF',
+                textShadow: '0 2px 10px rgba(0, 0, 0, 0.18)',
               }}
             >
-              Mulai Perjalanan Kolaborasi Tim
+              Mulai Perjalanan<br />Kolaborasi Tim
             </h1>
 
             <p
               style={{
-                fontSize: '13px',
-                lineHeight: 1.55,
-                color: 'rgba(255, 255, 255, 0.85)',
+                fontSize: '13.5px',
+                lineHeight: 1.6,
+                color: 'rgba(255, 255, 255, 0.92)',
                 margin: 0,
-                maxWidth: '360px',
+                maxWidth: '320px',
+                textShadow: '0 1px 6px rgba(0, 0, 0, 0.15)',
               }}
             >
-              Satu pintu masuk cerdas untuk mahasiswa & dosen pembimbing. Temukan tim proyek dan pantau capaian PJBL secara terpadu.
+              Satu pintu masuk cerdas untuk mahasiswa. Temukan tim proyek terbaik Anda, kembangkan ide, dan capai kesuksesan bersama.
             </p>
           </div>
 
-          {/* Bottom 3 Frosted Feature / Step Cards (1:1 Reference Layout) */}
+          {/* Illustration / Logo Image (Centered at Bottom like reference) */}
           <div
             style={{
               position: 'relative',
               zIndex: 2,
-              display: 'grid',
-              gridTemplateColumns: 'repeat(3, 1fr)',
-              gap: '8px',
+              marginTop: '36px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '100%',
+              paddingBottom: '8px',
             }}
           >
-            {/* Card 1: Mahasiswa */}
-            <div
-              onClick={() => handleSelectDemo('student')}
+            <img
+              src="/logorv.png"
+              alt="TeamMatch"
               style={{
-                borderRadius: '14px',
-                padding: '12px 10px',
-                backgroundColor:
-                  detectedRole === 'student'
-                    ? '#FFFFFF'
-                    : 'rgba(255, 255, 255, 0.15)',
-                color:
-                  detectedRole === 'student' ? '#0F172A' : '#FFFFFF',
-                border:
-                  detectedRole === 'student'
-                    ? '1.5px solid #FFFFFF'
-                    : '1px solid rgba(255, 255, 255, 0.22)',
-                boxShadow:
-                  detectedRole === 'student'
-                    ? '0 8px 20px rgba(0, 0, 0, 0.14)'
-                    : 'none',
-                backdropFilter: 'blur(10px)',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
+                width: '100%',
+                maxWidth: '220px',
+                maxHeight: '220px',
+                objectFit: 'contain',
+                filter: 'drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 3px rgba(255,255,255,.7)) drop-shadow(0 0 14px rgba(255,255,255,.35))',
+                display: 'block',
               }}
-            >
-              <div
-                style={{
-                  width: '22px',
-                  height: '22px',
-                  borderRadius: '50%',
-                  backgroundColor:
-                    detectedRole === 'student'
-                      ? '#2563EB'
-                      : 'rgba(255, 255, 255, 0.25)',
-                  color: '#FFFFFF',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  marginBottom: '10px',
-                }}
-              >
-                1
-              </div>
-              <div
-                style={{
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  lineHeight: 1.25,
-                  marginBottom: '3px',
-                }}
-              >
-                Mahasiswa
-              </div>
-              <div
-                style={{
-                  fontSize: '9.5px',
-                  lineHeight: 1.35,
-                  color:
-                    detectedRole === 'student'
-                      ? '#64748B'
-                      : 'rgba(255, 255, 255, 0.72)',
-                }}
-              >
-                Eksplorasi proyek, tim & SPK SAW
-              </div>
-            </div>
-
-            {/* Card 2: Dosen / Admin (Active default in admin portal) */}
-            <div
-              onClick={() => handleSelectDemo('admin')}
-              style={{
-                borderRadius: '14px',
-                padding: '12px 10px',
-                backgroundColor:
-                  detectedRole === 'admin' || detectedRole === 'unknown'
-                    ? '#FFFFFF'
-                    : 'rgba(255, 255, 255, 0.15)',
-                color:
-                  detectedRole === 'admin' || detectedRole === 'unknown'
-                    ? '#0F172A'
-                    : '#FFFFFF',
-                border:
-                  detectedRole === 'admin' || detectedRole === 'unknown'
-                    ? '1.5px solid #FFFFFF'
-                    : '1px solid rgba(255, 255, 255, 0.22)',
-                boxShadow:
-                  detectedRole === 'admin' || detectedRole === 'unknown'
-                    ? '0 8px 20px rgba(0, 0, 0, 0.14)'
-                    : 'none',
-                backdropFilter: 'blur(10px)',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-              }}
-            >
-              <div
-                style={{
-                  width: '22px',
-                  height: '22px',
-                  borderRadius: '50%',
-                  backgroundColor:
-                    detectedRole === 'admin' || detectedRole === 'unknown'
-                      ? '#2563EB'
-                      : 'rgba(255, 255, 255, 0.25)',
-                  color: '#FFFFFF',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  marginBottom: '10px',
-                }}
-              >
-                2
-              </div>
-              <div
-                style={{
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  lineHeight: 1.25,
-                  marginBottom: '3px',
-                }}
-              >
-                Dosen / Admin
-              </div>
-              <div
-                style={{
-                  fontSize: '9.5px',
-                  lineHeight: 1.35,
-                  color:
-                    detectedRole === 'admin' || detectedRole === 'unknown'
-                      ? '#64748B'
-                      : 'rgba(255, 255, 255, 0.72)',
-                }}
-              >
-                Moderasi proposal & tata kelola IKU
-              </div>
-            </div>
-
-            {/* Card 3: Deteksi Otomatis */}
-            <div
-              style={{
-                borderRadius: '14px',
-                padding: '12px 10px',
-                backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                color: '#FFFFFF',
-                border: '1px solid rgba(255, 255, 255, 0.22)',
-                backdropFilter: 'blur(10px)',
-              }}
-            >
-              <div
-                style={{
-                  width: '22px',
-                  height: '22px',
-                  borderRadius: '50%',
-                  backgroundColor: 'rgba(255, 255, 255, 0.25)',
-                  color: '#FFFFFF',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  marginBottom: '10px',
-                }}
-              >
-                3
-              </div>
-              <div
-                style={{
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  lineHeight: 1.25,
-                  marginBottom: '3px',
-                }}
-              >
-                Satu Pintu
-              </div>
-              <div
-                style={{
-                  fontSize: '9.5px',
-                  lineHeight: 1.35,
-                  color: 'rgba(255, 255, 255, 0.72)',
-                }}
-              >
-                Deteksi otomatis via email kampus
-              </div>
-            </div>
+            />
           </div>
         </div>
 
@@ -486,21 +301,91 @@ export const LoginView: React.FC = () => {
             flexDirection: 'column',
             justifyContent: 'center',
             boxSizing: 'border-box',
+            position: 'relative',
+            overflow: 'hidden',
           }}
           className="login-right-panel"
         >
+          {/* Subtle Ambient Blue Radial Glow in Top-Right (Reference Image Style) */}
+          <div
+            style={{
+              position: 'absolute',
+              top: '-50px',
+              right: '-50px',
+              width: '260px',
+              height: '260px',
+              borderRadius: '50%',
+              background: 'radial-gradient(circle, rgba(96, 165, 250, 0.35) 0%, rgba(147, 197, 253, 0.18) 45%, transparent 75%)',
+              filter: 'blur(32px)',
+              pointerEvents: 'none',
+              zIndex: 0,
+            }}
+          />
+
+          {/* 3 Tasteful Decorative Elements / Ornaments to make it vibrant */}
+          {/* 1. Soft Glass Bubble near top-right corner */}
+          <div
+            style={{
+              position: 'absolute',
+              top: '28px',
+              right: '34px',
+              width: '48px',
+              height: '48px',
+              borderRadius: '50%',
+              background: 'radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.85) 0%, rgba(191, 219, 254, 0.45) 50%, rgba(147, 197, 253, 0.15) 100%)',
+              border: '1.5px solid rgba(255, 255, 255, 0.85)',
+              boxShadow: '0 8px 20px rgba(37, 99, 235, 0.12), inset 0 2px 4px rgba(255, 255, 255, 0.6)',
+              backdropFilter: 'blur(4px)',
+              pointerEvents: 'none',
+              zIndex: 0,
+            }}
+          />
+
+          {/* 2. Tiny Floating Accent Orb */}
+          <div
+            style={{
+              position: 'absolute',
+              top: '84px',
+              right: '88px',
+              width: '18px',
+              height: '18px',
+              borderRadius: '50%',
+              background: 'linear-gradient(135deg, rgba(147, 197, 253, 0.7) 0%, rgba(37, 99, 235, 0.3) 100%)',
+              border: '1px solid rgba(255, 255, 255, 0.7)',
+              boxShadow: '0 4px 10px rgba(37, 99, 235, 0.1)',
+              pointerEvents: 'none',
+              zIndex: 0,
+            }}
+          />
+
+          {/* 3. Subtle Soft Blue Accent on Bottom-Left */}
+          <div
+            style={{
+              position: 'absolute',
+              bottom: '-25px',
+              left: '-25px',
+              width: '120px',
+              height: '120px',
+              borderRadius: '50%',
+              background: 'radial-gradient(circle, rgba(191, 219, 254, 0.25) 0%, transparent 70%)',
+              filter: 'blur(20px)',
+              pointerEvents: 'none',
+              zIndex: 0,
+            }}
+          />
+
           {/* Header Title */}
-          <div style={{ marginBottom: '22px' }}>
+          <div style={{ marginBottom: '24px', textAlign: 'center', position: 'relative', zIndex: 1 }}>
             <h2
               style={{
-                fontSize: '28px',
+                fontSize: '26px',
                 fontWeight: 800,
                 color: '#0F172A',
                 letterSpacing: '-0.5px',
                 margin: '0 0 6px 0',
               }}
             >
-              Masuk ke Akun
+              Selamat datang kembali di TeamMatch.
             </h2>
             <p
               style={{
@@ -513,85 +398,12 @@ export const LoginView: React.FC = () => {
             </p>
           </div>
 
-          {/* Quick Demo Switcher Chips */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              marginBottom: '20px',
-              padding: '6px',
-              backgroundColor: '#F8FAFC',
-              borderRadius: '12px',
-              border: '1px solid #E2E8F0',
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => handleSelectDemo('student')}
-              style={{
-                flex: 1,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '6px',
-                padding: '8px 10px',
-                borderRadius: '8px',
-                border:
-                  detectedRole === 'student'
-                    ? '1.5px solid #2563EB'
-                    : '1px solid transparent',
-                backgroundColor:
-                  detectedRole === 'student' ? '#EFF6FF' : 'transparent',
-                color: detectedRole === 'student' ? '#1D4ED8' : '#64748B',
-                fontSize: '12px',
-                fontWeight: detectedRole === 'student' ? 700 : 500,
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              <GraduationCap size={15} />
-              <span>Demo Mahasiswa</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleSelectDemo('admin')}
-              style={{
-                flex: 1,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '6px',
-                padding: '8px 10px',
-                borderRadius: '8px',
-                border:
-                  detectedRole === 'admin'
-                    ? '1.5px solid #4F46E5'
-                    : '1px solid transparent',
-                backgroundColor:
-                  detectedRole === 'admin' ? '#EEF2FF' : 'transparent',
-                color: detectedRole === 'admin' ? '#4338CA' : '#64748B',
-                fontSize: '12px',
-                fontWeight: detectedRole === 'admin' ? 700 : 500,
-                cursor: 'pointer',
-                transition: 'all 0.15s ease',
-              }}
-            >
-              <ShieldCheck size={15} />
-              <span>Demo Admin / Dosen</span>
-            </button>
-          </div>
-
           {/* Form */}
           <form onSubmit={handleSubmit}>
             {/* Email Field */}
             <div style={{ marginBottom: '16px' }}>
               <div
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
                   marginBottom: '6px',
                 }}
               >
@@ -605,47 +417,6 @@ export const LoginView: React.FC = () => {
                 >
                   Email Kampus / NIDN
                 </label>
-
-                {/* Real-time Role Detection Tag */}
-                {detectedRole === 'admin' && (
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      color: '#4338CA',
-                      backgroundColor: '#EEF2FF',
-                      padding: '2px 8px',
-                      borderRadius: '999px',
-                      border: '1px solid #C7D2FE',
-                    }}
-                  >
-                    <ShieldCheck size={12} color="#4F46E5" />
-                    <span>Akun Dosen / Admin</span>
-                  </span>
-                )}
-
-                {detectedRole === 'student' && (
-                  <span
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      color: '#1D4ED8',
-                      backgroundColor: '#EFF6FF',
-                      padding: '2px 8px',
-                      borderRadius: '999px',
-                      border: '1px solid #BFDBFE',
-                    }}
-                  >
-                    <CheckCircle2 size={12} color="#2563EB" />
-                    <span>Akun Mahasiswa</span>
-                  </span>
-                )}
               </div>
 
               <div style={{ position: 'relative' }}>
@@ -955,73 +726,6 @@ export const LoginView: React.FC = () => {
               <ArrowRight size={16} />
             </button>
           </form>
-
-          {/* Divider "Or" */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              margin: '20px 0 16px',
-              gap: '12px',
-            }}
-          >
-            <div style={{ flex: 1, height: '1px', backgroundColor: '#E2E8F0' }} />
-            <span style={{ fontSize: '11.5px', color: '#94A3B8', fontWeight: 500 }}>
-              atau
-            </span>
-            <div style={{ flex: 1, height: '1px', backgroundColor: '#E2E8F0' }} />
-          </div>
-
-          {/* Google Workspace Kampus Sign-in Button */}
-          <button
-            type="button"
-            onClick={() => handleSelectDemo('admin')}
-            style={{
-              width: '100%',
-              padding: '10px 16px',
-              borderRadius: '12px',
-              backgroundColor: '#FFFFFF',
-              border: '1.5px solid #E2E8F0',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '10px',
-              cursor: 'pointer',
-              color: '#334155',
-              fontSize: '13px',
-              fontWeight: 600,
-              transition: 'background-color 0.15s ease, border-color 0.15s ease',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#F8FAFC';
-              e.currentTarget.style.borderColor = '#CBD5E1';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = '#FFFFFF';
-              e.currentTarget.style.borderColor = '#E2E8F0';
-            }}
-          >
-            {/* Authentic Google 'G' Icon SVG */}
-            <svg width="17" height="17" viewBox="0 0 24 24">
-              <path
-                fill="#4285F4"
-                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.66v3.05h3.87c2.26-2.09 3.67-5.17 3.67-9.15z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.87-3.05c-1.08.72-2.45 1.16-4.06 1.16-3.13 0-5.78-2.11-6.73-4.96H1.25v3.15C3.25 21.36 7.35 24 12 24z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.27 14.24c-.25-.72-.38-1.49-.38-2.24s.13-1.52.38-2.24V6.61H1.25C.45 8.22 0 10.05 0 12s.45 3.78 1.25 5.39l4.02-3.15z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.35 0 3.25 2.64 1.25 6.61l4.02 3.15c.95-2.85 3.6-4.96 6.73-4.96z"
-              />
-            </svg>
-            <span>Masuk dengan Google Workspace Kampus</span>
-          </button>
 
           {/* Footer Terms */}
           <div
