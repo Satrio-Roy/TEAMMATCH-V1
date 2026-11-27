@@ -21,79 +21,91 @@ class CriterionConfig {
 }
 
 class SawEngine {
-  // 6 Kriteria Konfigurasi Baku (Total Bobot = 1.00) mendukung fleksibilitas PJBL & Lomba
+  // 5 Kriteria Konfigurasi Baku (Total Bobot = 1.00) selaras dengan Laravel
   static const List<CriterionConfig> defaultCriteria = [
     CriterionConfig(
       key: 'skill_match',
-      label: 'Kecocokan Keahlian (Skill Match)',
+      label: 'Skill',
       weight: 0.30,
       type: CriterionType.benefit,
     ),
     CriterionConfig(
-      key: 'interest_match',
-      label: 'Kecocokan Minat / Topik',
-      weight: 0.20,
+      key: 'gpa',
+      label: 'IPK',
+      weight: 0.05,
       type: CriterionType.benefit,
     ),
     CriterionConfig(
       key: 'study_program_match',
-      label: 'Kesesuaian Program Studi',
-      weight: 0.15,
+      label: 'Program Studi',
+      weight: 0.25,
       type: CriterionType.benefit,
     ),
     CriterionConfig(
       key: 'availability',
-      label: 'Ketersediaan Waktu / Komitmen',
+      label: 'Ketersediaan Waktu',
       weight: 0.15,
       type: CriterionType.benefit,
     ),
     CriterionConfig(
       key: 'experience',
-      label: 'Pengalaman & Portofolio',
-      weight: 0.10,
-      type: CriterionType.benefit,
-    ),
-    CriterionConfig(
-      key: 'gpa',
-      label: 'Indeks Prestasi Kumulatif (IPK)',
-      weight: 0.10,
+      label: 'Portofolio',
+      weight: 0.25,
       type: CriterionType.benefit,
     ),
   ];
 
-  /// Pilihan Preset Bobot Baku untuk pengupload proyek / lomba
+  /// Pilihan Preset Bobot Baku Resmi (Total 100% / 1.00 per preset)
   static const Map<String, Map<String, double>> defaultWeightPresets = {
     'Standar Berimbang': {
       'skill_match': 0.30,
-      'interest_match': 0.20,
-      'study_program_match': 0.15,
+      'study_program_match': 0.25,
       'availability': 0.15,
-      'experience': 0.10,
+      'experience': 0.25,
+      'gpa': 0.05,
+    },
+    'Fokus Akademik': {
+      'skill_match': 0.20,
+      'study_program_match': 0.35,
+      'availability': 0.10,
+      'experience': 0.15,
+      'gpa': 0.20,
+    },
+    'Fokus Portofolio': {
+      'skill_match': 0.20,
+      'study_program_match': 0.10,
+      'availability': 0.10,
+      'experience': 0.50,
       'gpa': 0.10,
     },
+    'Fokus Keahlian': {
+      'skill_match': 0.50,
+      'study_program_match': 0.15,
+      'availability': 0.15,
+      'experience': 0.15,
+      'gpa': 0.05,
+    },
+    // Alias untuk kompatibilitas ke belakang
     'Fokus Akademik / Lomba Ilmiah': {
-      'gpa': 0.35,
-      'skill_match': 0.25,
-      'interest_match': 0.15,
-      'study_program_match': 0.10,
-      'experience': 0.10,
-      'availability': 0.05,
+      'skill_match': 0.20,
+      'study_program_match': 0.35,
+      'availability': 0.10,
+      'experience': 0.15,
+      'gpa': 0.20,
     },
     'Fokus Pengalaman / Portofolio': {
-      'experience': 0.30,
-      'skill_match': 0.30,
-      'interest_match': 0.15,
-      'availability': 0.15,
-      'gpa': 0.05,
-      'study_program_match': 0.05,
+      'skill_match': 0.20,
+      'study_program_match': 0.10,
+      'availability': 0.10,
+      'experience': 0.50,
+      'gpa': 0.10,
     },
     'Fokus Keahlian Teknis': {
-      'skill_match': 0.45,
-      'experience': 0.20,
-      'interest_match': 0.15,
-      'availability': 0.10,
+      'skill_match': 0.50,
+      'study_program_match': 0.15,
+      'availability': 0.15,
+      'experience': 0.15,
       'gpa': 0.05,
-      'study_program_match': 0.05,
     },
   };
 
@@ -121,6 +133,122 @@ class SawEngine {
     return (sum - 1.0).abs() < 0.0001;
   }
 
+  /// Menyeimbangkan ulang 5 bobot SAW dalam unit 5% (total tepat 1.00) dengan menghormati kriteria yang dikunci.
+  static Map<String, double> rebalanceWeights(
+    Map<String, double> currentWeights,
+    String changedKey,
+    double newVal, {
+    Set<String> lockedKeys = const {},
+  }) {
+    final allKeys = defaultCriteria.map((c) => c.key).toList();
+    if (!allKeys.contains(changedKey) || lockedKeys.contains(changedKey)) {
+      return Map<String, double>.from(currentWeights);
+    }
+
+    final lockedOtherKeys = allKeys
+        .where((k) => k != changedKey && lockedKeys.contains(k))
+        .toList();
+    final unlockedOtherKeys = allKeys
+        .where((k) => k != changedKey && !lockedKeys.contains(k))
+        .toList();
+
+    final allocatedUnits = <String, int>{};
+    int lockedOtherUnitsSum = 0;
+    for (final k in lockedOtherKeys) {
+      final u = (((currentWeights[k] ?? 0.0) * 100) / 5).round().clamp(0, 20);
+      allocatedUnits[k] = u;
+      lockedOtherUnitsSum += u;
+    }
+
+    final maxAvailableForChanged = (20 - lockedOtherUnitsSum).clamp(0, 20);
+    final int newUnits;
+    if (unlockedOtherKeys.isEmpty) {
+      newUnits = maxAvailableForChanged;
+    } else {
+      newUnits = ((newVal * 100) / 5).round().clamp(0, maxAvailableForChanged);
+    }
+
+    allocatedUnits[changedKey] = newUnits;
+    final remainingUnits = (maxAvailableForChanged - newUnits).clamp(0, 20);
+
+    int currentOtherUnitsSum = 0;
+    final currentOtherUnits = <String, int>{};
+    for (final k in unlockedOtherKeys) {
+      final u = (((currentWeights[k] ?? 0.0) * 100) / 5).round().clamp(0, 20);
+      currentOtherUnits[k] = u;
+      currentOtherUnitsSum += u;
+    }
+
+    if (unlockedOtherKeys.isNotEmpty) {
+      if (remainingUnits <= 0) {
+        for (final k in unlockedOtherKeys) {
+          allocatedUnits[k] = 0;
+        }
+      } else if (currentOtherUnitsSum == 0) {
+        final base = remainingUnits ~/ unlockedOtherKeys.length;
+        final rem = remainingUnits % unlockedOtherKeys.length;
+        for (int i = 0; i < unlockedOtherKeys.length; i++) {
+          allocatedUnits[unlockedOtherKeys[i]] = base + (i < rem ? 1 : 0);
+        }
+      } else {
+        int sumAllocated = 0;
+        String? largestKey;
+        int maxVal = -1;
+
+        for (final k in unlockedOtherKeys) {
+          final oldU = currentOtherUnits[k]!;
+          final scaled = ((oldU * remainingUnits) / currentOtherUnitsSum)
+              .round();
+          allocatedUnits[k] = scaled;
+          sumAllocated += scaled;
+          if (scaled > maxVal) {
+            maxVal = scaled;
+            largestKey = k;
+          }
+        }
+
+        final diff = remainingUnits - sumAllocated;
+        if (diff > 0 && largestKey != null) {
+          allocatedUnits[largestKey] =
+              (allocatedUnits[largestKey]! + diff).clamp(0, 20);
+        } else if (diff < 0) {
+          int toDeduct = -diff;
+          final sortedKeys = List<String>.from(unlockedOtherKeys)
+            ..sort((a, b) => allocatedUnits[b]!.compareTo(allocatedUnits[a]!));
+          for (final k in sortedKeys) {
+            if (toDeduct <= 0) break;
+            final currentVal = allocatedUnits[k]!;
+            final deduct = currentVal.clamp(0, toDeduct);
+            allocatedUnits[k] = currentVal - deduct;
+            toDeduct -= deduct;
+          }
+        }
+      }
+    }
+
+    final result = <String, double>{};
+    for (final k in allKeys) {
+      result[k] = ((allocatedUnits[k] ?? 0) * 5) / 100.0;
+    }
+    return result;
+  }
+
+  /// Menghitung nilai mentah (x_ij) kriteria Portofolio berdasarkan jumlah portofolio (aturan tangga).
+  /// Skala diseragamkan 0.00 - 1.00 sesuai kriteria SAW lainnya.
+  /// Asumsi: 5 atau lebih portofolio bernilai 1.00. Jumlah negatif atau null dianggap 0.00.
+  static double portfolioScore(int? count) {
+    if (count == null || count <= 0) {
+      return 0.0;
+    }
+    if (count <= 2) {
+      return 0.60;
+    }
+    if (count <= 4) {
+      return 0.80;
+    }
+    return 1.00;
+  }
+
   /// Menghitung nilai mentah (x_ij) untuk setiap kandidat terhadap kriteria proyek
   static Map<String, double> computeRawScores(
     StudentProfile candidate,
@@ -143,23 +271,7 @@ class SawEngine {
       skillScore = matchedCount / projectSkillsLower.length;
     }
 
-    // 2. C2: Interest Match (Relevansi minat dengan kategori/judul proyek)
-    double interestScore = 0.2; // baseline
-    final projectKeywords = [
-      project.category.toLowerCase(),
-      ...project.title.toLowerCase().split(' '),
-    ];
-    for (final interest in candidate.interests) {
-      final intLower = interest.toLowerCase();
-      if (projectKeywords.any(
-        (kw) => kw.contains(intLower) || intLower.contains(kw),
-      )) {
-        interestScore += 0.4;
-      }
-    }
-    interestScore = math.min(1.0, interestScore);
-
-    // 3. C3: Study Program Match
+    // 2. C2: Study Program Match
     double programScore = 0.3; // baseline jika bukan target utama
     final candidateProgramLower = candidate.studyProgram.toLowerCase().trim();
     if (project.targetPrograms.any(
@@ -184,25 +296,17 @@ class SawEngine {
         availabilityScore = 0.5;
     }
 
-    // 5. C5: Experience & Portfolio (Dengan Integrasi Validasi Dosen)
-    double verificationBonus = 0.0;
-    if (candidate.portfolioVerificationStatus == 'verified') {
-      verificationBonus = 0.35;
-    } else if (candidate.portfolioVerificationStatus == 'pending') {
-      verificationBonus = 0.15;
-    }
-    final projectExp = candidate.projectCount * 0.2;
-    final portfolioExp =
-        (candidate.portfolioLinks.length + candidate.portfolioItems.length) * 0.1;
-    final experienceScore =
-        math.min(1.0, 0.2 + projectExp + portfolioExp + verificationBonus);
+    // 5. C5: Portofolio (aturan tangga berdasarkan jumlah seluruh portofolio)
+    final portfolioCount = candidate.portfolioItems.isNotEmpty
+        ? candidate.portfolioItems.length
+        : candidate.portfolioLinks.length;
+    final experienceScore = portfolioScore(portfolioCount);
 
     // 6. C6: Indeks Prestasi Kumulatif (IPK) skala 4.00
     final gpaScore = math.min(1.0, math.max(0.0, candidate.gpa / 4.0));
 
     return {
       'skill_match': skillScore,
-      'interest_match': interestScore,
       'study_program_match': programScore,
       'availability': availabilityScore,
       'experience': experienceScore,
@@ -235,6 +339,13 @@ class SawEngine {
     final minPerCriterion = <String, double>{};
 
     for (final crit in activeCriteria) {
+      if (crit.key == 'experience') {
+        // Skala maksimum tetap 1.00 (5+ portofolio) agar 1-2 portofolio = 60% dan 3-4 = 80%, bukan 100%
+        maxPerCriterion[crit.key] = 1.0;
+        minPerCriterion[crit.key] = 0.0;
+        continue;
+      }
+
       double maxVal = 0.0;
       double minVal = double.infinity;
 
@@ -322,6 +433,8 @@ class SawEngine {
           totalScore: double.parse(totalScore.toStringAsFixed(4)),
           explanation: explanation,
           generatedAt: now,
+          candidateProfile: c,
+          candidateAvailability: c.availability,
         ),
       );
     }

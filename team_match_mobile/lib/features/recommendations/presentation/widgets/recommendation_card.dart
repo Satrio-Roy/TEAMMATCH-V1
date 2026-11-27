@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../../app/router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
+import '../../../../core/widgets/app_smart_image.dart';
+import '../../../../core/widgets/availability_badge.dart';
 import '../../../../core/widgets/skill_chip.dart';
 import '../../../profile/domain/models/student_profile.dart';
 import '../../domain/models/recommendation.dart';
 import '../../domain/services/saw_engine.dart';
 
 import '../../../projects/domain/models/project.dart';
+import '../../../projects/domain/models/project_invitation.dart';
+import '../../../projects/presentation/providers/invitation_provider.dart';
 import '../../../projects/presentation/widgets/invite_candidate_modal.dart';
 
 class RecommendationCard extends StatelessWidget {
@@ -41,6 +46,7 @@ class RecommendationCard extends StatelessWidget {
         final activeCriteria = project != null
             ? SawEngine.getCriteriaForProject(project!)
             : SawEngine.defaultCriteria;
+        final isBusy = candidate.availability.trim().toLowerCase() == 'sibuk';
 
         return SafeArea(
           child: SingleChildScrollView(
@@ -65,7 +71,7 @@ class RecommendationCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Transparansi Skor SPK SAW',
+                        'Transparansi Skor Rekomendasi',
                         style: AppTypography.headingMedium,
                       ),
                     ),
@@ -253,16 +259,19 @@ class RecommendationCard extends StatelessWidget {
                     Expanded(
                       child: AppButton(
                         key: const Key('saw_breakdown_invite_button'),
-                        label: 'Ajukan Undangan',
-                        icon: Icons.person_add_alt_1_rounded,
-                        onPressed: () {
-                          Navigator.of(ctx).pop();
-                          showInviteCandidateModal(
-                            context,
-                            candidate: candidate,
-                            project: project,
-                          );
-                        },
+                        label: isBusy ? 'Tidak Menerima Ajakan' : 'Ajukan Undangan',
+                        icon: isBusy ? Icons.do_not_disturb_on_rounded : Icons.person_add_alt_1_rounded,
+                        variant: isBusy ? AppButtonVariant.outline : AppButtonVariant.primary,
+                        onPressed: isBusy
+                            ? null
+                            : () {
+                                Navigator.of(ctx).pop();
+                                showInviteCandidateModal(
+                                  context,
+                                  candidate: candidate,
+                                  project: project,
+                                );
+                              },
                       ),
                     ),
                   ],
@@ -337,18 +346,25 @@ class RecommendationCard extends StatelessWidget {
                 CircleAvatar(
                   radius: 20,
                   backgroundColor: AppColors.primaryPale,
-                  child: Text(
-                    candidate.fullName.isNotEmpty ? candidate.fullName[0] : 'M',
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.primary,
-                    ),
-                  ),
+                  backgroundImage: (candidate.avatarUrl != null && candidate.avatarUrl!.isNotEmpty)
+                      ? AppImageHelper.getImageProvider(candidate.avatarUrl)
+                      : null,
+                  child: (candidate.avatarUrl == null ||
+                          candidate.avatarUrl!.isEmpty ||
+                          AppImageHelper.getImageProvider(candidate.avatarUrl) == null)
+                      ? Text(
+                          candidate.fullName.isNotEmpty ? candidate.fullName[0] : 'M',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primary,
+                          ),
+                        )
+                      : null,
                 ),
                 const SizedBox(width: 10),
 
-                // Name & Study Program
+                // Name & Study Program & Status Ketersediaan
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -365,6 +381,8 @@ class RecommendationCard extends StatelessWidget {
                           color: AppColors.textMuted,
                         ),
                       ),
+                      const SizedBox(height: 5),
+                      AvailabilityBadge(availability: candidate.availability),
                     ],
                   ),
                 ),
@@ -512,6 +530,76 @@ class RecommendationCard extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 8),
+
+            // Tombol Ajukan Undangan Tim
+            Builder(
+              builder: (ctx) {
+                final invProv = ctx.watch<InvitationProvider>();
+                final isAlreadyInvited = project != null &&
+                    invProv.sentInvitations.any(
+                      (inv) =>
+                          inv.projectId == project!.id &&
+                          inv.invitedStudentId == candidate.id &&
+                          inv.isPending,
+                    );
+                final isAlreadyAccepted = project != null &&
+                    invProv.sentInvitations.any(
+                      (inv) =>
+                          inv.projectId == project!.id &&
+                          inv.invitedStudentId == candidate.id &&
+                          inv.status == InvitationStatus.accepted,
+                    );
+
+                if (isAlreadyAccepted) {
+                  return AppButton(
+                    key: Key('btn_accepted_member_${candidate.id}'),
+                    label: 'Sudah Bergabung di Tim',
+                    icon: Icons.check_circle_rounded,
+                    variant: AppButtonVariant.outline,
+                    height: 40,
+                    onPressed: null,
+                  );
+                }
+
+                if (isAlreadyInvited) {
+                  return AppButton(
+                    key: Key('btn_already_invited_${candidate.id}'),
+                    label: 'Undangan Terkirim (Menunggu)',
+                    icon: Icons.hourglass_top_rounded,
+                    variant: AppButtonVariant.outline,
+                    height: 40,
+                    onPressed: null,
+                  );
+                }
+
+                final isBusy = candidate.availability.trim().toLowerCase() == 'sibuk';
+                if (isBusy) {
+                  return AppButton(
+                    key: Key('btn_busy_candidate_${candidate.id}'),
+                    label: 'Tidak Menerima Ajakan',
+                    icon: Icons.do_not_disturb_on_rounded,
+                    variant: AppButtonVariant.outline,
+                    height: 40,
+                    onPressed: null,
+                  );
+                }
+
+                return AppButton(
+                  key: Key('btn_invite_candidate_${candidate.id}'),
+                  label: 'Ajukan Undangan Tim',
+                  icon: Icons.send_rounded,
+                  height: 40,
+                  onPressed: () {
+                    showInviteCandidateModal(
+                      context,
+                      candidate: candidate,
+                      project: project,
+                    );
+                  },
+                );
+              },
             ),
           ],
         ),

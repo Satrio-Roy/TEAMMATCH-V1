@@ -14,7 +14,7 @@
     </div>
 
     <!-- Chat Container (2 Columns) -->
-    <div class="tm-card tm-card-blue-stroke" style="background-color: #FFFFFF; overflow: hidden; display: grid; grid-template-columns: 320px 1fr; min-height: 620px; height: calc(100vh - 220px);">
+    <div class="tm-card tm-card-blue-stroke" wire:poll.3s style="background-color: #FFFFFF; overflow: hidden; display: grid; grid-template-columns: 320px 1fr; min-height: 620px; height: calc(100vh - 220px);">
         <!-- Column 1: Conversations List -->
         <div style="border-right: 1px solid var(--color-border); display: flex; flex-direction: column; background-color: #FAFAFA;">
             <!-- Search & Filters -->

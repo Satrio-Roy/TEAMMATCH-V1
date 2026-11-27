@@ -1,4 +1,17 @@
 <div style="padding: 24px 0 60px;">
+    <!-- Back to Proyek Saya Navigation -->
+    <div style="margin-bottom: 16px;">
+        <button
+            type="button"
+            wire:click="setTab('my-projects')"
+            class="btn btn-sm btn-outline"
+            style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 6px 14px; border-radius: 10px; background: #FFFFFF;"
+        >
+            <i data-lucide="arrow-left" style="width: 14px; height: 14px;"></i>
+            <span>Kembali ke Proyek Saya</span>
+        </button>
+    </div>
+
     <!-- Top Section -->
     <div style="margin-bottom: 20px;">
         <div style="display: flex; align-items: center; gap: 8px; color: var(--color-primary); font-weight: 700; font-size: 13px; margin-bottom: 4px;">
@@ -24,8 +37,8 @@
                     PILIH PROYEK YANG SEDANG DIHITUNG:
                 </div>
                 <select wire:model.live="sawProjectId" style="width: 100%; border: none; background: transparent; font-weight: 800; font-size: 15px; color: var(--color-text-primary); cursor: pointer; outline: none; padding: 2px 0;">
-                    @foreach(\App\Models\Project::all() as $p)
-                        <option value="{{ $p->id }}">{{ $p->title }} ({{ $p->owner_id === $currentStudentId ? 'Inisiasi Saya' : 'Proyek Publik' }})</option>
+                    @foreach($projects as $p)
+                        <option value="{{ $p->id }}">{{ $p->title }} ({{ $p->pembuat_id === (int)$currentStudentId ? 'Inisiasi Saya' : 'Proyek Publik' }})</option>
                     @endforeach
                 </select>
             </div>

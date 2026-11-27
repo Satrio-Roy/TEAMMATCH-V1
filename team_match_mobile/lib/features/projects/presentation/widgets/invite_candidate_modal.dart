@@ -22,6 +22,18 @@ Future<void> showInviteCandidateModal(
 
   if (currentStudent == null) return;
 
+  if (candidate.availability.trim().toLowerCase() == 'sibuk') {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Mahasiswa sedang berstatus Sibuk dan tidak menerima ajakan bergabung saat ini.',
+        ),
+        backgroundColor: AppColors.error,
+      ),
+    );
+    return;
+  }
+
   // Find candidate eligible projects (owned by current student)
   final ownedProjects = projectProv.projects
       .where((p) => p.ownerId == currentStudent.id && p.isOpen)
@@ -142,7 +154,7 @@ Future<void> showInviteCandidateModal(
                           return DropdownMenuItem<Project>(
                             value: p,
                             child: Text(
-                              p.title,
+                              p.isFull ? '${p.title} (Penuh)' : p.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -203,6 +215,38 @@ Future<void> showInviteCandidateModal(
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                    ],
+
+                    if (selectedProject?.isFull == true) ...[
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFEF3C7),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: const Color(0xFFFDE68A)),
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.info_outline,
+                              color: Color(0xFF92400E),
+                              size: 18,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Kuota tim untuk proyek ini sudah penuh (${selectedProject!.filledSlots}/${selectedProject!.memberSlots}). Anda tidak dapat mengirim undangan baru.',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: Color(0xFF92400E),
+                                ),
                               ),
                             ),
                           ],
@@ -279,7 +323,7 @@ Future<void> showInviteCandidateModal(
                       label: 'Kirim Undangan Sekarang',
                       icon: Icons.send_rounded,
                       isLoading: isSubmitting,
-                      onPressed: availableRoles.isEmpty
+                      onPressed: (availableRoles.isEmpty || selectedProject?.isFull == true)
                           ? null
                           : () async {
                               setModalState(() => isSubmitting = true);

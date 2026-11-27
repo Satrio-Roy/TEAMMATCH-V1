@@ -22,10 +22,19 @@
 
     @livewireScripts
     <script>
+        let iconTimeout = null;
+        let retryCount = 0;
         function refreshIcons() {
-            if (window.lucide) {
-                window.lucide.createIcons();
-            }
+            if (iconTimeout) clearTimeout(iconTimeout);
+            iconTimeout = setTimeout(() => {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    retryCount = 0;
+                    window.lucide.createIcons();
+                } else if (retryCount < 10) {
+                    retryCount++;
+                    setTimeout(refreshIcons, 100);
+                }
+            }, 30);
         }
         document.addEventListener('DOMContentLoaded', refreshIcons);
         document.addEventListener('livewire:navigated', refreshIcons);
@@ -34,8 +43,17 @@
             Livewire.hook('morph.updated', () => {
                 refreshIcons();
             });
-            Livewire.hook('commit', () => {
-                setTimeout(refreshIcons, 50);
+            Livewire.hook('morph.added', () => {
+                refreshIcons();
+            });
+            Livewire.hook('commit', ({ succeed }) => {
+                if (typeof succeed === 'function') {
+                    succeed(() => {
+                        refreshIcons();
+                    });
+                } else {
+                    refreshIcons();
+                }
             });
         });
     </script>

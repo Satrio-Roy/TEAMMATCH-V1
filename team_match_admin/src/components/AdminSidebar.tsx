@@ -8,7 +8,6 @@ import {
   Trophy,
   Sliders,
   FileText,
-  RotateCcw,
   X,
   ExternalLink,
   LogOut,
@@ -21,7 +20,7 @@ interface SidebarProps {
 }
 
 export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
-  const { activeTab, setActiveTab, resetData, logout, projects, students } = useAdmin();
+  const { activeTab, setActiveTab, logout, projects, students } = useAdmin();
 
   const pendingCount = projects.filter((p) => p.status === 'pending').length;
   const unassignedCount = students.filter((s) => s.statusTeam === 'Belum Ada Tim').length;
@@ -324,115 +323,87 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           </button>
         </nav>
 
-        {/* User Profile & Reset Data Footer */}
+        {/* User Profile Footer (Unified with Logout) */}
         <div
           style={{
-            padding: '14px',
+            padding: '12px 14px',
             borderTop: '1px solid var(--color-border)',
-            backgroundColor: '#F8FAFC',
+            backgroundColor: '#FFFFFF',
+            flexShrink: 0,
           }}
         >
           <div
             style={{
               display: 'flex',
               alignItems: 'center',
-              gap: '10px',
+              justifyContent: 'space-between',
+              gap: '8px',
               padding: '8px 10px',
-              borderRadius: '12px',
-              backgroundColor: '#FFFFFF',
+              borderRadius: '14px',
+              backgroundColor: 'var(--color-surface-variant)',
               border: '1px solid var(--color-border)',
-              marginBottom: '10px',
             }}
           >
-            <div
-              style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '50%',
-                backgroundColor: 'var(--color-primary)',
-                color: '#FFFFFF',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontWeight: 700,
-                fontSize: '11px',
-                flexShrink: 0,
-              }}
-            >
-              DH
-            </div>
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                Dr. Hendra, M.T.
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0, flex: 1 }}>
+              <div
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '50%',
+                  background: 'linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%)',
+                  color: '#FFFFFF',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontWeight: 800,
+                  fontSize: '13px',
+                  border: '1.5px solid var(--color-primary)',
+                  flexShrink: 0,
+                }}
+              >
+                DH
               </div>
-              <div style={{ fontSize: '10px', color: 'var(--color-text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                Koordinator PJBL Kampus
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ fontSize: '12.5px', fontWeight: 800, color: 'var(--color-text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  Dr. Hendra, M.T.
+                </div>
+                <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  Koordinator PJBL Kampus
+                </div>
               </div>
             </div>
 
             <button
               onClick={logout}
               style={{
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                color: 'var(--color-text-muted)',
-                padding: '4px',
-                borderRadius: '6px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-              title="Keluar dari sesi Admin"
-              onMouseEnter={(e) => ((e.currentTarget.style.color = '#DC2626'))}
-              onMouseLeave={(e) => ((e.currentTarget.style.color = 'var(--color-text-muted)'))}
-            >
-              <LogOut size={15} />
-            </button>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11px', color: 'var(--color-text-muted)', padding: '0 4px' }}>
-            <button
-              onClick={resetData}
-              style={{
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                color: 'var(--color-text-muted)',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '4px',
-                fontSize: '11px',
-                transition: 'color 0.15s ease',
-              }}
-              onMouseEnter={(e) => ((e.target as HTMLElement).style.color = 'var(--color-error)')}
-              onMouseLeave={(e) => ((e.target as HTMLElement).style.color = 'var(--color-text-muted)')}
-            >
-              <RotateCcw size={12} />
-              <span>Reset Data</span>
-            </button>
-
-            <button
-              onClick={logout}
-              style={{
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
+                width: '34px',
+                height: '34px',
+                borderRadius: '10px',
+                border: '1px solid var(--color-border)',
+                backgroundColor: '#FFFFFF',
                 color: '#DC2626',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '4px',
-                fontSize: '11px',
-                fontWeight: 600,
-                transition: 'opacity 0.15s ease',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                transition: 'all 0.15s ease',
+                boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
+                flexShrink: 0,
               }}
               title="Keluar dari sesi Admin"
+              onMouseEnter={(e) => {
+                e.currentTarget.style.backgroundColor = '#FEE2E2';
+                e.currentTarget.style.borderColor = '#FCA5A5';
+                e.currentTarget.style.color = '#B91C1C';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.backgroundColor = '#FFFFFF';
+                e.currentTarget.style.borderColor = 'var(--color-border)';
+                e.currentTarget.style.color = '#DC2626';
+              }}
             >
-              <LogOut size={12} />
-              <span>Keluar</span>
+              <LogOut size={16} />
             </button>
-
-            <span>v1.0.4 Web</span>
           </div>
         </div>
       </aside>

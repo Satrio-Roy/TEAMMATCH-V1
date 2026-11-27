@@ -1,4 +1,15 @@
-<div>
+@php
+    $hasOpenModal = ($isProjectFormOpen ?? false)
+        || !empty($selectedProjectId)
+        || !empty($selectedCandidateId)
+        || !empty($selectedCompetitionId)
+        || !empty($inviteCandidateTargetId)
+        || !empty($breakdownCandidateId)
+        || ($isAvatarModalOpen ?? false)
+        || ($isPortfolioModalOpen ?? false)
+        || in_array($activeTab, ['recommendations', 'profile', 'settings'], true);
+@endphp
+<div @if(!$hasOpenModal) wire:poll.15s.visible @endif>
 @if($currentStudent)
 <div class="app-layout">
     <!-- Student Sidebar Navigation -->

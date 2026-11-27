@@ -116,39 +116,39 @@
         </div>
     </div>
 
-    <!-- Bottom User Profile Card -->
-    <div style="padding: 14px; border-top: 1px solid var(--color-border); background-color: rgba(248, 250, 252, 0.6);">
-        <div style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background-color: #FFFFFF; border: 1px solid var(--color-border);">
-            <div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; flex-shrink: 0;">
-                KP
-            </div>
-            <div style="min-width: 0; flex: 1;">
-                <div style="font-size: 12.5px; font-weight: 800; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                    {{ auth()->user()->name }}
-                </div>
-                <div style="font-size: 11px; color: var(--color-text-muted);">
-                    {{ auth()->user()->email }}
-                </div>
-            </div>
-        </div>
-
-        <form method="POST" action="{{ route('logout') }}" style="margin-top: 10px;">
-            @csrf
-            <button type="submit" class="btn btn-sm btn-outline" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; padding: 8px;">
-                <i data-lucide="log-out" style="width: 13px; height: 13px;"></i>
-                <span>Keluar</span>
-            </button>
-        </form>
-
-        <button
-            type="button"
-            wire:click="resetDemoData"
-            onclick="confirm('Kembalikan seluruh basis data ke kondisi awal seeder demo?') || event.stopImmediatePropagation()"
-            class="btn btn-sm btn-outline"
-            style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 11px; color: var(--color-text-secondary); margin-top: 10px; border-radius: 10px; padding: 8px;"
+    <!-- Bottom User Profile Card (Unified with Logout) -->
+    <div style="flex-shrink: 0; border-top: 1px solid var(--color-border); padding: 12px 14px; background-color: #FFFFFF;">
+        <div
+            style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 14px; background-color: var(--color-surface-variant); border: 1px solid var(--color-border);"
         >
-            <i data-lucide="rotate-ccw" style="width: 13px; height: 13px;"></i>
-            <span>Reset Data Awal Demo</span>
-        </button>
+            <div style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1;">
+                <img
+                    src="{{ auth()->user()->avatar ?? 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150' }}"
+                    alt="{{ auth()->user()->name }}"
+                    style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--color-primary); flex-shrink: 0;"
+                />
+                <div style="min-width: 0; flex: 1;">
+                    <div style="font-size: 12.5px; font-weight: 800; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        {{ auth()->user()->name }}
+                    </div>
+                    <div style="font-size: 11px; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        Koordinator PJBL Kampus
+                    </div>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ route('logout') }}" style="margin: 0; flex-shrink: 0;">
+                @csrf
+                <button
+                    type="submit"
+                    title="Keluar dari sesi Admin"
+                    style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--color-border); background: #FFFFFF; color: #DC2626; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(0,0,0,0.05);"
+                    onmouseenter="this.style.backgroundColor='#FEE2E2'; this.style.borderColor='#FCA5A5'; this.style.color='#B91C1C';"
+                    onmouseleave="this.style.backgroundColor='#FFFFFF'; this.style.borderColor='var(--color-border)'; this.style.color='#DC2626';"
+                >
+                    <i data-lucide="log-out" style="width: 15px; height: 15px;"></i>
+                </button>
+            </form>
+        </div>
     </div>
 </aside>

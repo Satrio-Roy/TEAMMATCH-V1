@@ -20,10 +20,19 @@ class Project extends Model
         'nama_proyek',
         'deskripsi',
         'status',
+        'member_slots',
+        'jurusan',
+        'preset_rekomendasi',
+        'poster_url',
     ];
 
     protected $casts = [
         'tanggal_buat' => 'datetime',
+    ];
+
+    protected $appends = [
+        'target_programs',
+        'poster_url',
     ];
 
     public function owner(): BelongsTo
@@ -88,11 +97,34 @@ class Project extends Model
 
     public function getProdiAttribute(): ?string
     {
-        return $this->owner?->student?->jurusan;
+        $programs = $this->target_programs;
+        if (!empty($programs)) {
+            return implode(', ', $programs);
+        }
+
+        return $this->attributes['jurusan'] ?? $this->owner?->student?->jurusan;
+    }
+
+    public function setProdiAttribute($value): void
+    {
+        if (is_array($value)) {
+            $cleaned = array_values(array_unique(array_filter(array_map(fn($v) => strtoupper(trim((string) $v)), $value))));
+            $this->attributes['jurusan'] = !empty($cleaned) ? implode(', ', $cleaned) : null;
+        } else {
+            $this->attributes['jurusan'] = $value;
+        }
     }
 
     public function getCategoryNameAttribute(): ?string
     {
+        if (empty($this->kategori_id)) {
+            return null;
+        }
+
+        if ($this->relationLoaded('category')) {
+            return $this->getRelation('category')?->nama_kategori;
+        }
+
         return $this->category()->value('nama_kategori');
     }
 
@@ -113,22 +145,44 @@ class Project extends Model
     public function getSkillSlotsAttribute(): array
     {
         return $this->memberCriteria
-            ->filter(fn (MemberCriteria $criteria) => $criteria->keahlian !== null)
-            ->mapWithKeys(fn (MemberCriteria $criteria) => [
-                $criteria->keahlian => (int) ($criteria->jumlah_anggota ?? 1),
+            ->filter(fn ($criteria) => (is_object($criteria) ? ($criteria->keahlian ?? null) : ($criteria['keahlian'] ?? null)) !== null)
+            ->mapWithKeys(fn ($criteria) => [
+                (is_object($criteria) ? $criteria->keahlian : $criteria['keahlian']) => (int) (is_object($criteria) ? ($criteria->jumlah_anggota ?? 1) : ($criteria['jumlah_anggota'] ?? 1)),
             ])
             ->all();
     }
 
     public function getMemberSlotsAttribute(): int
     {
-        $slots = (int) $this->memberCriteria->sum(fn (MemberCriteria $criteria) => $criteria->jumlah_anggota ?? 1);
-        return max(1, $slots);
+        if (array_key_exists('member_slots', $this->attributes) && $this->attributes['member_slots'] !== null) {
+            return (int) $this->attributes['member_slots'];
+        }
+
+        $slots = (int) $this->memberCriteria->sum(fn ($criteria) => is_object($criteria) ? ($criteria->jumlah_anggota ?? 0) : ($criteria['jumlah_anggota'] ?? 0));
+        return $slots > 0 ? $slots : 0;
     }
 
     public function getFilledSlotsAttribute(): int
     {
-        return (int) ($this->team?->jumlah_anggota ?? 0);
+        if (array_key_exists('filled_slots_count', $this->attributes)) {
+            return (int) $this->attributes['filled_slots_count'];
+        }
+
+        if ($this->relationLoaded('joinRequests')) {
+            return (int) $this->joinRequests->filter(fn ($r) => in_array($r->status, ['diterima', 'accepted']) || in_array($r->getRawOriginal('status'), ['diterima', 'accepted']))->count();
+        }
+
+        return (int) $this->joinRequests()->whereIn('status', ['diterima', 'accepted'])->count();
+    }
+
+    public function getRemainingSlotsAttribute(): int
+    {
+        return max(0, $this->member_slots - $this->filled_slots);
+    }
+
+    public function getIsFullAttribute(): bool
+    {
+        return $this->remaining_slots <= 0;
     }
 
     public function getDeadlineAttribute(): ?string
@@ -138,12 +192,43 @@ class Project extends Model
 
     public function getPosterUrlAttribute(): ?string
     {
-        return null;
+        $val = $this->attributes['poster_url'] ?? null;
+        if (empty($val)) {
+            return null;
+        }
+
+        if (str_starts_with($val, 'http://') || str_starts_with($val, 'https://')) {
+            return $val;
+        }
+
+        $host = request()?->getSchemeAndHttpHost() ?: url('/');
+        if (($host === 'http://localhost' || $host === 'http://127.0.0.1') && config('app.env') === 'local') {
+            $host = 'http://127.0.0.1:8000';
+        }
+
+        return rtrim($host, '/') . '/' . ltrim($val, '/');
     }
 
     public function getTargetProgramsAttribute(): array
     {
-        return [];
+        $raw = $this->attributes['jurusan'] ?? null;
+        if (empty($raw)) {
+            return [];
+        }
+
+        if (is_array($raw)) {
+            $items = $raw;
+        } else {
+            $trimmed = trim((string) $raw);
+            if (str_starts_with($trimmed, '[') && str_ends_with($trimmed, ']')) {
+                $decoded = json_decode($trimmed, true);
+                $items = is_array($decoded) ? $decoded : explode(',', $trimmed);
+            } else {
+                $items = explode(',', $trimmed);
+            }
+        }
+
+        return array_values(array_unique(array_filter(array_map(fn($item) => strtoupper(trim((string) $item)), $items))));
     }
 
     public function getTargetCohortsAttribute(): array

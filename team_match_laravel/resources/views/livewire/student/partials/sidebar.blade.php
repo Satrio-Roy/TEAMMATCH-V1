@@ -128,16 +128,6 @@
                             </span>
                         @endif
                     </button>
-
-                    <button
-                        wire:click="setTab('recommendations')"
-                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'recommendations' ? 'var(--color-primary-pale)' : 'transparent' }}; color: {{ $activeTab === 'recommendations' ? 'var(--color-primary)' : 'var(--color-text-secondary)' }};"
-                    >
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <i data-lucide="sparkles" style="width: 17px; height: 17px; color: {{ $activeTab === 'recommendations' ? 'var(--color-primary)' : 'inherit' }};"></i>
-                            <span>Rekomendasi Tim (SAW)</span>
-                        </div>
-                    </button>
                 </div>
             </div>
 
@@ -186,29 +176,39 @@
         </nav>
     </div>
 
-    <!-- Bottom User Profile Card -->
+    <!-- Bottom User Profile Card (Unified with Logout) -->
     <div style="flex-shrink: 0; border-top: 1px solid var(--color-border); padding: 12px 14px; background-color: #FFFFFF;">
         <div
-            wire:click="setTab('settings')"
-            style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background-color: var(--color-surface-variant); border: 1px solid var(--color-border); cursor: pointer;"
-            title="Pengaturan akun"
+            style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 12px; background-color: var(--color-surface-variant); border: 1px solid var(--color-border);"
         >
-            <img src="{{ $currentStudent->avatar }}" alt="{{ $currentStudent->name }}" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--color-primary); flex-shrink: 0;" />
-            <div style="min-width: 0; flex: 1;">
-                <div style="font-size: 12.5px; font-weight: 800; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                    {{ $currentStudent->name }}
-                </div>
-                <div style="font-size: 11px; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                    {{ $currentStudent->prodi }} (IPK {{ number_format($currentStudent->gpa, 2) }})
+            <div
+                wire:click="setTab('settings')"
+                style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; cursor: pointer;"
+                title="Pengaturan akun & profil"
+            >
+                <img src="{{ $currentStudent->avatar ?? 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150' }}" alt="{{ $currentStudent->name }}" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--color-primary); flex-shrink: 0;" />
+                <div style="min-width: 0; flex: 1;">
+                    <div style="font-size: 12.5px; font-weight: 800; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        {{ $currentStudent->name }}
+                    </div>
+                    <div style="font-size: 11px; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        {{ $currentStudent->prodi }} (IPK {{ number_format($currentStudent->gpa, 2) }})
+                    </div>
                 </div>
             </div>
+
+            <form method="POST" action="{{ route('logout') }}" style="margin: 0; flex-shrink: 0;">
+                @csrf
+                <button
+                    type="submit"
+                    title="Keluar dari Akun"
+                    style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--color-border); background: #FFFFFF; color: #DC2626; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;"
+                    onmouseenter="this.style.backgroundColor='#FEE2E2'; this.style.borderColor='#FCA5A5'; this.style.color='#B91C1C';"
+                    onmouseleave="this.style.backgroundColor='#FFFFFF'; this.style.borderColor='var(--color-border)'; this.style.color='#DC2626';"
+                >
+                    <i data-lucide="log-out" style="width: 15px; height: 15px;"></i>
+                </button>
+            </form>
         </div>
-        <form method="POST" action="{{ route('logout') }}" style="margin-top: 8px;">
-            @csrf
-            <button type="submit" class="btn btn-sm btn-outline" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 7px;">
-                <i data-lucide="log-out" style="width: 14px; height: 14px;"></i>
-                <span>Keluar</span>
-            </button>
-        </form>
     </div>
 </aside>

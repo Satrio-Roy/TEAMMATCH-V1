@@ -207,7 +207,125 @@
                 </button>
             </div>
 
-            <form wire:submit.prevent="submitProjectForm" style="display: flex; flex-direction: column; gap: 14px;">
+            <form
+                x-data="{
+                    presets: {
+                        'Standar Berimbang': { skill_match: 30, interest_match: 20, study_program_match: 15, availability: 15, experience: 10, gpa: 10 },
+                        'Fokus Akademik / Lomba Ilmiah': { skill_match: 25, interest_match: 15, study_program_match: 10, availability: 5, experience: 10, gpa: 35 },
+                        'Fokus Pengalaman / Portofolio': { skill_match: 30, interest_match: 15, study_program_match: 5, availability: 15, experience: 30, gpa: 5 },
+                        'Fokus Keahlian Teknis': { skill_match: 45, interest_match: 15, study_program_match: 5, availability: 10, experience: 20, gpa: 5 }
+                    },
+                    selectedPreset: '{{ $formSawPreset }}',
+                    weights: {
+                        skill_match: {{ $formSawPercentages['skill_match'] ?? 30 }},
+                        interest_match: {{ $formSawPercentages['interest_match'] ?? 20 }},
+                        study_program_match: {{ $formSawPercentages['study_program_match'] ?? 15 }},
+                        availability: {{ $formSawPercentages['availability'] ?? 15 }},
+                        experience: {{ $formSawPercentages['experience'] ?? 10 }},
+                        gpa: {{ $formSawPercentages['gpa'] ?? 10 }}
+                    },
+                    criteria: [
+                        { key: 'skill_match', label: 'C1: Kecocokan Keahlian (Skill Match)' },
+                        { key: 'interest_match', label: 'C2: Kecocokan Minat / Topik' },
+                        { key: 'study_program_match', label: 'C3: Kesesuaian Program Studi' },
+                        { key: 'availability', label: 'C4: Ketersediaan Waktu / Komitmen' },
+                        { key: 'experience', label: 'C5: Pengalaman & Portofolio' },
+                        { key: 'gpa', label: 'C6: Indeks Prestasi Kumulatif (IPK)' }
+                    ],
+                    get totalPercentage() {
+                        let sum = 0;
+                        for (let c of this.criteria) {
+                            sum += Number(this.weights[c.key] || 0);
+                        }
+                        return sum;
+                    },
+                    selectPreset(name) {
+                        this.selectedPreset = name;
+                        if (this.presets[name]) {
+                            let p = this.presets[name];
+                            for (let k in p) {
+                                this.weights[k] = p[k];
+                            }
+                        }
+                    },
+                    updateWeight(key, val) {
+                        this.selectedPreset = 'Kustom';
+                        val = Math.round(Number(val) / 5) * 5;
+                        val = Math.max(0, Math.min(100, val));
+
+                        const otherKeys = this.criteria.map(c => c.key).filter(k => k !== key);
+                        const newUnits = val / 5;
+                        const remainingUnits = 20 - newUnits;
+
+                        let currentOtherSum = 0;
+                        const currentOther = {};
+                        for (const k of otherKeys) {
+                            const u = Math.max(0, Math.round(Number(this.weights[k] || 0) / 5));
+                            currentOther[k] = u;
+                            currentOtherSum += u;
+                        }
+
+                        const allocated = { [key]: newUnits };
+
+                        if (remainingUnits <= 0) {
+                            for (const k of otherKeys) allocated[k] = 0;
+                        } else if (currentOtherSum === 0) {
+                            const base = Math.floor(remainingUnits / otherKeys.length);
+                            const rem = remainingUnits % otherKeys.length;
+                            for (let i = 0; i < otherKeys.length; i++) {
+                                allocated[otherKeys[i]] = base + (i < rem ? 1 : 0);
+                            }
+                        } else {
+                            let sumAlloc = 0;
+                            let largestKey = otherKeys[0];
+                            let maxVal = -1;
+
+                            for (const k of otherKeys) {
+                                const scaled = Math.round((currentOther[k] * remainingUnits) / currentOtherSum);
+                                allocated[k] = scaled;
+                                sumAlloc += scaled;
+                                if (scaled > maxVal) {
+                                    maxVal = scaled;
+                                    largestKey = k;
+                                }
+                            }
+
+                            const diff = remainingUnits - sumAlloc;
+                            if (diff !== 0) {
+                                if (diff > 0) {
+                                    allocated[largestKey] = Math.min(20, allocated[largestKey] + diff);
+                                } else {
+                                    let toDeduct = -diff;
+                                    const sorted = [...otherKeys].sort((a, b) => allocated[b] - allocated[a]);
+                                    for (const k of sorted) {
+                                        if (toDeduct <= 0) break;
+                                        const deduct = Math.min(allocated[k], toDeduct);
+                                        allocated[k] -= deduct;
+                                        toDeduct -= deduct;
+                                    }
+                                }
+                            }
+                        }
+
+                        const totalU = Object.values(allocated).reduce((a, b) => a + b, 0);
+                        if (totalU !== 20) {
+                            const fix = 20 - totalU;
+                            for (const k of otherKeys) {
+                                if (allocated[k] + fix >= 0 && allocated[k] + fix <= 20) {
+                                    allocated[k] += fix;
+                                    break;
+                                }
+                            }
+                        }
+
+                        for (const k of Object.keys(allocated)) {
+                            this.weights[k] = allocated[k] * 5;
+                        }
+                    }
+                }"
+                @submit.prevent="$wire.submitProjectForm(weights, selectedPreset)"
+                style="display: flex; flex-direction: column; gap: 14px;"
+            >
                 <div>
                     <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 5px;">Judul Proyek:</label>
                     <input type="text" wire:model="formTitle" required placeholder="Contoh: Sistem Cerdas Pemilah Sampah Berbasis IoT & Mobile" class="input-field" style="height: 40px;" />
@@ -273,6 +391,85 @@
                 <div>
                     <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 5px;">Deskripsi Proyek & Luaran yang Diharapkan:</label>
                     <textarea wire:model="formDescription" required rows="3" class="textarea-field" placeholder="Ceritakan tujuan proyek, teknologi yang dipakai, dan pembagian tugas dalam tim..."></textarea>
+                </div>
+
+                <!-- Prioritas Rekomendasi (SPK SAW) -->
+                <div style="background-color: #EFF6FF; border: 1.5px solid #BFDBFE; border-radius: 16px; padding: 20px; box-sizing: border-box;">
+                    <!-- Header -->
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div style="width: 32px; height: 32px; background-color: rgba(37, 99, 235, 0.12); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #2563EB;">
+                                <i data-lucide="sliders" style="width: 18px; height: 18px;"></i>
+                            </div>
+                            <span style="font-size: 15px; font-weight: 800; color: #0F172A;">
+                                Prioritas Rekomendasi (SPK SAW)
+                            </span>
+                        </div>
+
+                        <div
+                            :style="totalPercentage === 100
+                                ? 'border: 1.5px solid #10B981; background-color: rgba(16, 185, 129, 0.12); color: #059669;'
+                                : 'border: 1.5px solid #EF4444; background-color: rgba(239, 68, 68, 0.12); color: #DC2626;'"
+                            style="padding: 4px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 4px;"
+                        >
+                            <span>Total:</span>
+                            <span x-text="totalPercentage + '%'">100%</span>
+                        </div>
+                    </div>
+
+                    <!-- Subtitle -->
+                    <p style="font-size: 12px; color: #64748B; line-height: 1.5; margin: 0 0 14px 0;">
+                        Sesuaikan kriteria prioritas calon anggota dengan kelipatan 5% (Total 100%). Misalnya untuk proyek lomba, prioritaskan IPK di atas pengalaman.
+                    </p>
+
+                    <!-- Template Cepat -->
+                    <div style="margin-bottom: 14px;">
+                        <span style="font-size: 12px; font-weight: 700; color: #475569; display: block; margin-bottom: 8px;">
+                            Pilih Template Cepat:
+                        </span>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                            <template x-for="pName in ['Standar Berimbang', 'Fokus Akademik / Lomba Ilmiah', 'Fokus Pengalaman / Portofolio', 'Fokus Keahlian Teknis', 'Kustom']" :key="pName">
+                                <button
+                                    type="button"
+                                    @click="selectPreset(pName)"
+                                    :style="selectedPreset === pName
+                                        ? 'background-color: #2563EB; color: #FFFFFF; border: 1.5px solid #2563EB; font-weight: 700;'
+                                        : 'background-color: #FFFFFF; color: #0F172A; border: 1px solid #CBD5E1; font-weight: 600;'"
+                                    style="padding: 6px 14px; border-radius: 999px; font-size: 12px; cursor: pointer; transition: all 0.15s ease;"
+                                    x-text="pName"
+                                ></button>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- Criteria Sliders Container -->
+                    <div style="background-color: #FFFFFF; border-radius: 14px; border: 1px solid #E2E8F0; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px;">
+                        <template x-for="c in criteria" :key="c.key">
+                            <div>
+                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                                    <span style="font-size: 13px; font-weight: 700; color: #1E293B;" x-text="c.label"></span>
+                                    <span
+                                        style="padding: 2px 10px; background-color: #EFF6FF; color: #2563EB; border-radius: 6px; font-size: 12px; font-weight: 800;"
+                                        x-text="(weights[c.key] || 0) + '%'"
+                                    ></span>
+                                </div>
+                                <input
+                                    type="range"
+                                    min="0"
+                                    max="100"
+                                    step="5"
+                                    :value="weights[c.key] || 0"
+                                    @input="updateWeight(c.key, $event.target.value)"
+                                    style="width: 100%; accent-color: #2563EB; cursor: pointer; height: 5px; display: block;"
+                                />
+                            </div>
+                        </template>
+                    </div>
+
+                    <!-- Hidden sync inputs for form submission -->
+                    <template x-for="c in criteria" :key="'hid-' + c.key">
+                        <input type="hidden" :name="'formSawPercentages[' + c.key + ']'" :value="weights[c.key]">
+                    </template>
                 </div>
 
                 <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; border-top: 1px solid var(--color-border); padding-top: 16px;">
@@ -557,6 +754,24 @@
             </div>
 
             <form wire:submit.prevent="submitEditProfile" style="display: flex; flex-direction: column; gap: 14px;">
+                <!-- Foto Profil Upload -->
+                <div>
+                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">Foto Profil:</label>
+                    <input type="file" wire:model="editAvatarFile" accept="image/*" class="input-field" style="padding: 5px; height: 38px;" />
+                    <span style="font-size: 11px; color: var(--color-text-muted);">Format: JPG, PNG, WEBP (Maks 5MB)</span>
+                    <div wire:loading wire:target="editAvatarFile" style="font-size: 11px; color: var(--color-primary); font-weight: 600; margin-top: 4px;">
+                        Mengunggah foto sementara...
+                    </div>
+                    @error('editAvatarFile')
+                        <div style="font-size: 11px; color: #DC2626; margin-top: 4px; font-weight: 600;">{{ $message }}</div>
+                    @enderror
+                    @if ($editAvatarFile)
+                        <div style="margin-top: 6px; font-size: 11.5px; color: var(--color-success); font-weight: 700;">
+                            ✓ Foto baru siap disimpan: {{ $editAvatarFile->getClientOriginalName() }}
+                        </div>
+                    @endif
+                </div>
+
                 <div>
                     <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">Bio Perkenalan:</label>
                     <textarea wire:model="editBio" rows="3" class="textarea-field" placeholder="Tuliskan minat dan keahlian utama Anda..."></textarea>

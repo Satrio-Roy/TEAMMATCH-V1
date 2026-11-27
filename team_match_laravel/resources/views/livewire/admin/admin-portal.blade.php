@@ -1,4 +1,15 @@
-<div class="app-layout">
+@php
+    $hasOpenModal = !empty($selectedProjectId)
+        || !empty($takedownProjectId)
+        || !empty($interventionProjectId)
+        || !empty($selectedStudentId)
+        || !empty($selectedCompetitionId)
+        || ($isAddCompetitionModalOpen ?? false)
+        || !empty($editCompId)
+        || !empty($deleteCompId)
+        || !empty($posterModalUrl);
+@endphp
+<div class="app-layout" @if(!$hasOpenModal) wire:poll.15s.visible @endif>
     <!-- Sidebar Navigation -->
     @include('livewire.admin.partials.sidebar')
 

@@ -55,6 +55,8 @@ interface ApiStudent {
   angkatan: number;
   nama: string;
   email: string;
+  avatar_url?: string;
+  foto_profil?: string;
 }
 
 const mapApiStudent = (student: ApiStudent): StudentProfile => ({
@@ -72,7 +74,7 @@ const mapApiStudent = (student: ApiStudent): StudentProfile => ({
   projectCount: 0,
   statusTeam: 'Belum Ada Tim',
   activeProjectId: null,
-  avatar: '',
+  avatar: student.avatar_url || student.foto_profil || '',
   email: student.email,
 });
 
@@ -633,7 +635,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const [students, setStudents] = useState<StudentProfile[]>([]);
 
-  // Mengambil data mahasiswa dari Laravel API
+  // Mengambil data mahasiswa dari Laravel API secara otomatis berkala
   useEffect(() => {
     const fetchStudents = async () => {
       try {
@@ -654,9 +656,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
 
     fetchStudents();
+    const interval = setInterval(fetchStudents, 4000);
+    return () => clearInterval(interval);
   }, []);
 
-  // Mengambil data proyek dari Laravel API
+  // Mengambil data proyek dari Laravel API secara otomatis berkala
   useEffect(() => {
     const fetchProjects = async () => {
       try {
@@ -677,6 +681,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
 
     fetchProjects();
+    const interval = setInterval(fetchProjects, 4000);
+    return () => clearInterval(interval);
   }, []);
 
 

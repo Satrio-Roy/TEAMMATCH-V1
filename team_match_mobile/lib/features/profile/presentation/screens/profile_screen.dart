@@ -4,7 +4,6 @@ import '../widgets/portfolio_card.dart';
 import '../../../../app/router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_typography.dart';
-import '../../../../core/data/mock_seed_data.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_smart_image.dart';
 import '../../../../core/widgets/confirm_dialog.dart';
@@ -44,126 +43,11 @@ class _ProfileScreenState extends State<ProfileScreen>
     super.dispose();
   }
 
-  void _showSwitchAccountSheet(BuildContext context) {
-    final authProvider = context.read<AuthProvider>();
-    final allProfiles = MockSeedData.seedProfiles;
-    final currentStudentId = authProvider.currentProfile?.id;
-
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: 44,
-                    height: 5,
-                    margin: const EdgeInsets.only(bottom: 14),
-                    decoration: BoxDecoration(
-                      color: AppColors.border,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8.0),
-                  child: Text(
-                    'Pilih Akun Mahasiswa Demo',
-                    style: AppTypography.headingMedium,
-                  ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 8.0, vertical: 4),
-                  child: Text(
-                    'Beralih profil mahasiswa untuk menguji sudut pandang berbeda.',
-                    style: AppTypography.caption,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Flexible(
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: allProfiles.length,
-                    separatorBuilder: (_, _) => const Divider(height: 1),
-                    itemBuilder: (_, index) {
-                      final p = allProfiles[index];
-                      final isCurrent = p.id == currentStudentId;
-                      final user = MockSeedData.seedUsers.firstWhere(
-                        (u) => u.studentProfileId == p.id,
-                        orElse: () => MockSeedData.seedUsers.first,
-                      );
-
-                      return ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: isCurrent
-                              ? AppColors.primary
-                              : AppColors.primaryLight,
-                          child: Text(
-                            p.fullName[0],
-                            style: TextStyle(
-                              color: isCurrent
-                                  ? Colors.white
-                                  : AppColors.primary,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        title: Text(
-                          p.fullName,
-                          style: TextStyle(
-                            fontWeight: isCurrent
-                                ? FontWeight.bold
-                                : FontWeight.w500,
-                            color: isCurrent
-                                ? AppColors.primary
-                                : AppColors.textPrimary,
-                          ),
-                        ),
-                        subtitle: Text(
-                          '${p.studyProgram} • ${p.skills.take(2).join(', ')}',
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                        trailing: isCurrent
-                            ? const Icon(
-                                Icons.check_circle_rounded,
-                                color: AppColors.primary,
-                              )
-                            : null,
-                        onTap: () async {
-                          Navigator.of(ctx).pop();
-                          await authProvider.switchDemoUser(user.id);
-                          if (context.mounted) {
-                            context
-                                .read<ProjectProvider>()
-                                .loadUserInteractions(p.id);
-                          }
-                        },
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
   void _handleLogout(BuildContext context) async {
     final confirmed = await ConfirmDialog.show(
       context,
       title: 'Konfirmasi Keluar',
-      message:
-          'Apakah Anda yakin ingin keluar dari akun demo ini? Sesi lokal akan direset.',
+      message: 'Apakah Anda yakin ingin keluar dari akun ini?',
       confirmLabel: 'Keluar',
       isDestructive: true,
     );
@@ -181,7 +65,7 @@ class _ProfileScreenState extends State<ProfileScreen>
   void _openSubmitPortfolio(BuildContext context, StudentProfile student) {
     SubmitPortfolioBottomSheet.show(
       context,
-      title: 'Upload Sertifikat / Portofolio',
+      title: 'Upload Sertifikat (PDF)',
       onSubmit: (newItem) async {
         final updatedItems =
             List<PortfolioItem>.from(student.portfolioItems)..add(newItem);
@@ -200,16 +84,27 @@ class _ProfileScreenState extends State<ProfileScreen>
         final profileProv = context.read<ProfileProvider>();
         final authProv = context.read<AuthProvider>();
 
-        final success = await profileProv.updateProfile(updated);
-        if (success) {
-          authProv.updateCurrentProfile(updated);
+        final saved = await profileProv.updateProfile(updated);
+        if (saved != null) {
+          authProv.updateCurrentProfile(saved);
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
                 content: Text(
-                  'Portofolio berhasil diajukan dan sedang menunggu verifikasi Dosen.',
+                  'Sertifikat PDF berhasil disimpan ke profil.',
                 ),
                 backgroundColor: AppColors.primary,
+              ),
+            );
+          }
+        } else {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  profileProv.errorMessage ?? 'Gagal menyimpan sertifikat ke profil.',
+                ),
+                backgroundColor: AppColors.error,
               ),
             );
           }
@@ -248,9 +143,9 @@ class _ProfileScreenState extends State<ProfileScreen>
               final profileProv = context.read<ProfileProvider>();
               final authProv = context.read<AuthProvider>();
 
-              final success = await profileProv.updateProfile(updated);
-              if (success) {
-                authProv.updateCurrentProfile(updated);
+              final saved = await profileProv.updateProfile(updated);
+              if (saved != null) {
+                authProv.updateCurrentProfile(saved);
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
@@ -285,11 +180,53 @@ class _ProfileScreenState extends State<ProfileScreen>
     }
 
     if (student == null) {
+      if (authProvider.isAuthenticated) {
+        return Scaffold(
+          backgroundColor: Colors.transparent,
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.person_off_outlined,
+                    size: 56,
+                    color: AppColors.error,
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Gagal Memuat Profil Mahasiswa',
+                    style: AppTypography.headingMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    authProvider.errorMessage ??
+                        'Tidak dapat mengambil data profil dari server. Silakan coba lagi.',
+                    textAlign: TextAlign.center,
+                    style: AppTypography.caption,
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton.icon(
+                    onPressed: () => authProvider.retryLoadProfile(),
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: const Text('Coba Lagi'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }
       return EmptyView(
         title: 'Profil Belum Tersedia',
-        message: 'Silakan masuk dengan salah satu akun demo mahasiswa.',
-        actionLabel: 'Pilih Akun Demo',
-        onAction: () => _showSwitchAccountSheet(context),
+        message: 'Silakan masuk dengan akun mahasiswa.',
+        actionLabel: 'Login',
+        onAction: () => Navigator.of(context).pushNamed(AppRoutes.login),
       );
     }
 
@@ -310,25 +247,6 @@ class _ProfileScreenState extends State<ProfileScreen>
           ),
         ),
         actions: [
-          _buildTopBarButton(
-            icon: Icons.swap_horiz_rounded,
-            tooltip: 'Ganti Akun Demo',
-            iconColor: AppColors.primary,
-            bgColor: AppColors.primaryPale,
-            borderColor: AppColors.primaryLight,
-            onPressed: () => _showSwitchAccountSheet(context),
-          ),
-          const SizedBox(width: 8),
-          _buildTopBarButton(
-            icon: Icons.settings_outlined,
-            tooltip: 'Pengaturan & Demo Hub',
-            iconColor: AppColors.textPrimary,
-            bgColor: const Color(0xFFF1F5F9),
-            borderColor: const Color(0xFFBFDBFE),
-            onPressed: () =>
-                Navigator.of(context).pushNamed(AppRoutes.settings),
-          ),
-          const SizedBox(width: 8),
           _buildTopBarButton(
             icon: Icons.logout_rounded,
             tooltip: 'Keluar Akun',
@@ -364,17 +282,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                 projectProv,
               ),
 
-            const SizedBox(height: 18),
-
-            // Quick App Settings & Demo Switcher
-            AppButton(
-              label: 'Buka Pengaturan & Demo Switcher',
-              icon: Icons.tune_rounded,
-              variant: AppButtonVariant.outline,
-              onPressed: () =>
-                  Navigator.of(context).pushNamed(AppRoutes.settings),
-            ),
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
           ],
         ),
       ),
@@ -519,7 +427,8 @@ class _ProfileScreenState extends State<ProfileScreen>
                             : null,
                         child:
                             (student.avatarUrl == null ||
-                                student.avatarUrl!.isEmpty)
+                                student.avatarUrl!.isEmpty ||
+                                AppImageHelper.getImageProvider(student.avatarUrl) == null)
                             ? Text(
                                 student.fullName.isNotEmpty
                                     ? student.fullName[0]
@@ -588,6 +497,20 @@ class _ProfileScreenState extends State<ProfileScreen>
                         fontWeight: FontWeight.w500,
                       ),
                     ),
+                    if (student.email != null && student.email!.isNotEmpty) ...[
+                      const Text(
+                        '•',
+                        style: TextStyle(color: AppColors.textMuted),
+                      ),
+                      Text(
+                        student.email!,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppColors.textMuted,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
@@ -975,83 +898,6 @@ class _ProfileScreenState extends State<ProfileScreen>
             ],
           ),
         ),
-        const SizedBox(height: 14),
-
-        // Interests Section Surface
-        _buildSurfaceSection(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: const BoxDecoration(
-                            color: AppColors.secondaryPale,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.lightbulb_outline_rounded,
-                            size: 16,
-                            color: AppColors.secondary,
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        const Flexible(
-                          child: Text(
-                            'Minat & Topik Proyek',
-                            style: AppTypography.headingMedium,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (student.interests.isNotEmpty) ...[
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.secondaryPale,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        '${student.interests.length} Topik',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.secondary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-              const SizedBox(height: 14),
-              if (student.interests.isEmpty)
-                const Text('Belum ada minat topik ditambahkan.')
-              else
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: student.interests.map((interest) {
-                    return SkillChip(
-                      label: interest,
-                      customColor: AppColors.secondary,
-                      isSelected: true,
-                    );
-                  }).toList(),
-                ),
-            ],
-          ),
-        ),
       ],
     );
   }
@@ -1142,9 +988,9 @@ class _ProfileScreenState extends State<ProfileScreen>
                   child: Column(
                     children: [
                       const Icon(
-                        Icons.card_membership_rounded,
-                        size: 36,
-                        color: AppColors.textMuted,
+                        Icons.picture_as_pdf_rounded,
+                        size: 38,
+                        color: Color(0xFFDC2626),
                       ),
                       const SizedBox(height: 8),
                       const Text(
@@ -1157,7 +1003,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                       ),
                       const SizedBox(height: 4),
                       const Text(
-                        'Unggah sertifikat dan bukti portofolio Anda untuk diverifikasi oleh Dosen.',
+                        'Unggah dokumen sertifikat resmi berformat PDF untuk melengkapi profil Anda.',
                         style: TextStyle(
                           fontSize: 12,
                           color: AppColors.textSecondary,
@@ -1169,7 +1015,7 @@ class _ProfileScreenState extends State<ProfileScreen>
                         onPressed: () => _openSubmitPortfolio(context, student),
                         icon: const Icon(Icons.add_rounded, size: 15),
                         label: const Text(
-                          'Ajukan Portofolio Pertama',
+                          'Unggah Sertifikat PDF',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -1554,7 +1400,7 @@ class _ProfileScreenState extends State<ProfileScreen>
         icon = Icons.verified_user_rounded;
         title = '✓ Portofolio Terverifikasi Dosen';
         subtitle =
-            'Sertifikat telah di-ACC. Skor rekomendasi tim SPK SAW C5 maksimal (1.00).';
+            'Sertifikat telah di-ACC. Skor rekomendasi tim C5 maksimal (1.00).';
         break;
       case 'pending':
         bg = const Color(0xFFFFFBEB);

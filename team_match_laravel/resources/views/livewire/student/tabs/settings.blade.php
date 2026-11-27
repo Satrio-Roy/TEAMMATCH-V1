@@ -13,7 +13,7 @@
     <section class="tm-card" style="padding: 24px; background-color: #FFFFFF;">
         <div style="display: flex; align-items: center; gap: 16px;">
             <img
-                src="{{ $currentStudent->avatar }}"
+                src="{{ $currentStudent->avatar ?? 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150' }}"
                 alt=""
                 style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2px solid var(--color-primary);"
             />

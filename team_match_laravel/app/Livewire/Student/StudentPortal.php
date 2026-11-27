@@ -8,6 +8,7 @@ use App\Models\Category;
 use App\Models\MemberCriteria;
 use App\Models\MatchingResult;
 use App\Models\ProjectCriteria;
+use App\Models\SawWeight;
 use App\Models\ProjectMember;
 use App\Models\ProjectRecommendation;
 use App\Models\JoinRequest;
@@ -16,6 +17,9 @@ use App\Models\Notification;
 use App\Models\Profile;
 use App\Services\SawCalculationService;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
+use Livewire\WithFileUploads;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Middleware;
 use Livewire\Component;
@@ -27,6 +31,7 @@ use Livewire\Attributes\Layout;
 #[Middleware('portal:student')]
 class StudentPortal extends Component
 {
+    use WithFileUploads;
     #[Url]
     public string $activeTab = 'home';
 
@@ -84,6 +89,15 @@ class StudentPortal extends Component
     public string $formRequiredSkillsInput = '';
     public array $formTargetPrograms = ['Teknik Informatika'];
     public array $formTargetCohorts = [2022];
+    public string $formSawPreset = 'Standar Berimbang';
+    public array $formSawPercentages = [
+        'skill_match' => 30,
+        'interest_match' => 20,
+        'study_program_match' => 15,
+        'availability' => 15,
+        'experience' => 10,
+        'gpa' => 10,
+    ];
     public array $formCriteriaWeights = [
         'skill_match' => 0.30,
         'interest_match' => 0.20,
@@ -109,6 +123,7 @@ class StudentPortal extends Component
 
     // Edit Profile Modal
     public bool $isEditProfileModalOpen = false;
+    public $editAvatarFile = null;
     public string $editBio = '';
     public int $editHoursAvailable = 15;
     public string $editSkillsInput = '';
@@ -482,6 +497,12 @@ class StudentPortal extends Component
         $this->breakdownProjectId = null;
     }
 
+    public function openSawForProject(string $projectId)
+    {
+        $this->sawProjectId = (string) $projectId;
+        $this->activeTab = 'recommendations';
+    }
+
     // Candidate Detail Modal
     public function openCandidateDetail(string $id)
     {
@@ -505,6 +526,18 @@ class StudentPortal extends Component
                 $this->formRequiredSkillsInput = implode(', ', $proj->required_skills ?: []);
                 $this->formTargetPrograms = $proj->target_programs ?: [$curr->prodi];
                 $this->formTargetCohorts = $proj->target_cohorts ?: [$curr->cohort];
+
+                // Load existing project criteria weights if any
+                $pCriteria = $proj->projectCriteria;
+                if ($pCriteria && $pCriteria->isNotEmpty()) {
+                    foreach ($pCriteria as $pc) {
+                        $key = SawCalculationService::criterionKey($pc->criterion?->nama_kriteria ?? '');
+                        if (isset($this->formSawPercentages[$key])) {
+                            $this->formSawPercentages[$key] = (int) round($pc->bobot * 100);
+                        }
+                    }
+                    $this->formSawPreset = 'Kustom';
+                }
             }
         } else {
             $this->editingProjectId = null;
@@ -517,12 +550,28 @@ class StudentPortal extends Component
             $this->formRequiredSkillsInput = 'Flutter, UI/UX, Backend API';
             $this->formTargetPrograms = [$curr->prodi];
             $this->formTargetCohorts = [$curr->cohort];
+            $this->formSawPreset = 'Standar Berimbang';
+            $this->formSawPercentages = [
+                'skill_match' => 30,
+                'interest_match' => 20,
+                'study_program_match' => 15,
+                'availability' => 15,
+                'experience' => 10,
+                'gpa' => 10,
+            ];
         }
         $this->isProjectFormOpen = true;
     }
 
-    public function submitProjectForm()
+    public function submitProjectForm(?array $sawWeights = null, ?string $sawPreset = null)
     {
+        if ($sawWeights) {
+            $this->formSawPercentages = $sawWeights;
+        }
+        if ($sawPreset) {
+            $this->formSawPreset = $sawPreset;
+        }
+
         $curr = Student::find($this->currentStudentId);
         if (!$curr) {
             $this->showToast('Data mahasiswa belum tersedia di database.', 'warning');
@@ -532,10 +581,30 @@ class StudentPortal extends Component
         $skills = array_filter(array_map('trim', explode(',', $this->formRequiredSkillsInput)));
         $category = Category::firstOrCreate(['nama_kategori' => $this->formCategory]);
 
+        $normalizedWeights = [
+            'skill_match' => ($this->formSawPercentages['skill_match'] ?? 30) / 100.0,
+            'interest_match' => ($this->formSawPercentages['interest_match'] ?? 20) / 100.0,
+            'study_program_match' => ($this->formSawPercentages['study_program_match'] ?? 15) / 100.0,
+            'availability' => ($this->formSawPercentages['availability'] ?? 15) / 100.0,
+            'experience' => ($this->formSawPercentages['experience'] ?? 10) / 100.0,
+            'gpa' => ($this->formSawPercentages['gpa'] ?? 10) / 100.0,
+        ];
+        $this->formCriteriaWeights = $normalizedWeights;
+        $this->customSawWeights = $normalizedWeights;
+
+        $criteriaDefs = [
+            'skill_match' => 'Kecocokan Keahlian (Skill Match)',
+            'interest_match' => 'Kecocokan Minat / Topik',
+            'study_program_match' => 'Kesesuaian Program Studi',
+            'availability' => 'Ketersediaan Waktu / Komitmen',
+            'experience' => 'Pengalaman & Portofolio',
+            'gpa' => 'Indeks Prestasi Kumulatif (IPK)',
+        ];
+
         if ($this->editingProjectId) {
             $proj = Project::find($this->editingProjectId);
             if ($proj) {
-                DB::transaction(function () use ($proj, $category, $skills) {
+                DB::transaction(function () use ($proj, $category, $skills, $criteriaDefs, $normalizedWeights) {
                     $proj->update([
                         'nama_proyek' => $this->formTitle,
                         'deskripsi' => $this->formDescription,
@@ -550,11 +619,23 @@ class StudentPortal extends Component
                             'jumlah_anggota' => 1,
                         ]);
                     }
+
+                    foreach ($criteriaDefs as $key => $label) {
+                        $wVal = $normalizedWeights[$key];
+                        $crit = SawWeight::firstOrCreate(
+                            ['nama_kriteria' => $label],
+                            ['bobot' => $wVal, 'jenis' => 'benefit']
+                        );
+                        ProjectCriteria::updateOrCreate(
+                            ['proyek_id' => $proj->id, 'kriteria_id' => $crit->id],
+                            ['bobot' => $wVal]
+                        );
+                    }
                 });
                 $this->showToast("Proyek '{$this->formTitle}' berhasil diperbarui!");
             }
         } else {
-            DB::transaction(function () use ($curr, $category, $skills) {
+            $newProj = DB::transaction(function () use ($curr, $category, $skills, $criteriaDefs, $normalizedWeights) {
                 $project = Project::create([
                     'pembuat_id' => $curr->id,
                     'kategori_id' => $category->id,
@@ -578,7 +659,25 @@ class StudentPortal extends Component
                     'jumlah_anggota' => 1,
                     'status' => 'aktif',
                 ]);
+
+                foreach ($criteriaDefs as $key => $label) {
+                    $wVal = $normalizedWeights[$key];
+                    $crit = SawWeight::firstOrCreate(
+                        ['nama_kriteria' => $label],
+                        ['bobot' => $wVal, 'jenis' => 'benefit']
+                    );
+                    ProjectCriteria::updateOrCreate(
+                        ['proyek_id' => $project->id, 'kriteria_id' => $crit->id],
+                        ['bobot' => $wVal]
+                    );
+                }
+
+                return $project;
             });
+
+            if ($newProj) {
+                $this->sawProjectId = (string) $newProj->id;
+            }
 
             $this->showToast("Proyek baru '{$this->formTitle}' berhasil diinisiasi!");
         }
@@ -624,13 +723,77 @@ class StudentPortal extends Component
         $this->editBio = $curr->bio ?? '';
         $this->editSkillsInput = implode(', ', $curr->skills ?? []);
         $this->editInterestsInput = implode(', ', $curr->interests ?? []);
+        $this->editAvatarFile = null;
         $this->isEditProfileModalOpen = true;
+    }
+
+    protected function saveUploadedFile($file, string $destinationDir, string $targetFilename): string
+    {
+        File::ensureDirectoryExists($destinationDir, 0755, true);
+        $targetFullPath = rtrim($destinationDir, '/\\') . DIRECTORY_SEPARATOR . $targetFilename;
+
+        $sourcePath = null;
+        if (method_exists($file, 'getRealPath') && !empty($file->getRealPath())) {
+            $sourcePath = $file->getRealPath();
+        } elseif (method_exists($file, 'getPathname') && !empty($file->getPathname())) {
+            $sourcePath = $file->getPathname();
+        }
+
+        if ($sourcePath && file_exists($sourcePath)) {
+            if (!@copy($sourcePath, $targetFullPath)) {
+                $streamIn = fopen($sourcePath, 'rb');
+                $streamOut = fopen($targetFullPath, 'wb');
+                if ($streamIn && $streamOut) {
+                    stream_copy_to_stream($streamIn, $streamOut);
+                    fclose($streamIn);
+                    fclose($streamOut);
+                } else {
+                    $file->move($destinationDir, $targetFilename);
+                }
+            }
+        } else {
+            $file->move($destinationDir, $targetFilename);
+        }
+
+        @chmod($targetFullPath, 0644);
+        return $targetFullPath;
     }
 
     public function submitEditProfile()
     {
+        $this->validate([
+            'editAvatarFile' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+        ], [
+            'editAvatarFile.image' => 'Berkas foto profil harus berupa file gambar valid.',
+            'editAvatarFile.mimes' => 'Format foto profil yang diizinkan adalah JPG, JPEG, PNG, atau WEBP.',
+            'editAvatarFile.max' => 'Ukuran foto profil tidak boleh melebihi 5 MB.',
+        ]);
+
         $curr = Student::find($this->currentStudentId);
         if ($curr) {
+            $userId = (int) $curr->id;
+            $user = DB::table('users')->where('id', $userId)->first();
+            $oldAvatar = $user ? $user->foto_profil : null;
+
+            if ($this->editAvatarFile) {
+                $ext = strtolower($this->editAvatarFile->getClientOriginalExtension() ?: 'jpg');
+                $filename = 'avatar_' . $userId . '_' . time() . '_' . Str::random(6) . '.' . $ext;
+                $destination = public_path('uploads/avatars');
+
+                $newAvatarFullPath = $this->saveUploadedFile($this->editAvatarFile, $destination, $filename);
+                $newAvatarRelativePath = 'uploads/avatars/' . $filename;
+
+                DB::table('users')->where('id', $userId)->update(['foto_profil' => $newAvatarRelativePath]);
+
+                // Hapus avatar lama jika file lokal di uploads/avatars/
+                if (!empty($oldAvatar) && !str_starts_with($oldAvatar, 'http') && str_contains($oldAvatar, 'uploads/avatars/')) {
+                    $oldFile = public_path($oldAvatar);
+                    if (file_exists($oldFile) && $oldFile !== $newAvatarFullPath) {
+                        @unlink($oldFile);
+                    }
+                }
+            }
+
             $skills = array_filter(array_map('trim', explode(',', $this->editSkillsInput)));
             Profile::updateOrCreate(
                 ['user_id' => $curr->id],
@@ -640,7 +803,8 @@ class StudentPortal extends Component
                 ],
             );
 
-            $this->showToast('Bio dan keahlian profil berhasil diperbarui.');
+            $this->editAvatarFile = null;
+            $this->showToast('Profil dan foto berhasil diperbarui!');
         }
         $this->isEditProfileModalOpen = false;
     }
@@ -747,15 +911,19 @@ class StudentPortal extends Component
         $candidates = $allStudents
             ->reject(fn (Student $student) => $student->id === (int) $studentId)
             ->values();
-        $recommendations = $sawProject
+
+        // Calculate SAW only when needed (recommendations tab or breakdown modal)
+        $allRanked = (($this->activeTab === 'recommendations' || $this->breakdownCandidateId) && $sawProject)
             ? SawCalculationService::rankCandidates($candidates, $sawProject, $this->customSawWeights)
             : [];
         $breakdownData = null;
         if ($this->breakdownCandidateId && $sawProject) {
-            $breakdownData = collect($recommendations)->first(
+            $breakdownData = collect($allRanked)->first(
                 fn (array $item) => (string) $item['student']->id === $this->breakdownCandidateId,
             );
         }
+        // Batasi kandidat yang dirender agar performa DOM browser tetap ringan
+        $recommendations = array_slice($allRanked, 0, 15);
 
         $myInitiated = $studentId
             ? $projects->where('pembuat_id', (int) $studentId)->values()
@@ -805,51 +973,58 @@ class StudentPortal extends Component
         $reminderCompIds = [];
         $bookmarkedProjects = collect();
 
-        $chatPartners = $allStudents
-            ->reject(fn (Student $student) => $studentId !== null && $student->id === (int) $studentId)
-            ->map(function (Student $student) use ($studentId) {
-                $lastMessage = $studentId
-                    ? Message::where(function ($query) use ($student, $studentId) {
-                        $query->where('pengirim_id', $studentId)->where('penerima_id', $student->id);
-                    })->orWhere(function ($query) use ($student, $studentId) {
-                        $query->where('pengirim_id', $student->id)->where('penerima_id', $studentId);
-                    })->orderByDesc('waktu')->first()
-                    : null;
+        // Query chat messages only when chat tab is active to eliminate 50+ N+1 queries
+        if ($this->activeTab === 'chat') {
+            $chatPartners = $allStudents
+                ->reject(fn (Student $student) => $studentId !== null && $student->id === (int) $studentId)
+                ->map(function (Student $student) use ($studentId) {
+                    $lastMessage = $studentId
+                        ? Message::where(function ($query) use ($student, $studentId) {
+                            $query->where('pengirim_id', $studentId)->where('penerima_id', $student->id);
+                        })->orWhere(function ($query) use ($student, $studentId) {
+                            $query->where('pengirim_id', $student->id)->where('penerima_id', $studentId);
+                        })->orderByDesc('waktu')->first()
+                        : null;
 
-                return [
-                    'student' => $student,
-                    'lastMessage' => $lastMessage,
-                    'unreadCount' => 0,
-                    'isPinned' => in_array((string) $student->id, array_map('strval', $this->pinnedChatUserIds), true),
-                ];
-            });
-        if ($this->chatSearchQuery !== '') {
-            $query = mb_strtolower($this->chatSearchQuery);
-            $chatPartners = $chatPartners->filter(fn (array $partner) =>
-                str_contains(mb_strtolower($partner['student']->name), $query)
-                || str_contains(mb_strtolower((string) $partner['student']->prodi), $query)
-            );
-        }
-        if ($this->chatFilter === 'pinned') {
-            $chatPartners = $chatPartners->where('isPinned', true);
-        } elseif ($this->chatFilter === 'unread') {
-            $chatPartners = $chatPartners->where('unreadCount', '>', 0);
-        }
-        $chatPartners = $chatPartners->sortByDesc(fn (array $partner) =>
-            ($partner['isPinned'] ? 10000000000 : 0)
-            + ($partner['lastMessage']?->waktu?->timestamp ?? 0)
-        )->values();
+                    return [
+                        'student' => $student,
+                        'lastMessage' => $lastMessage,
+                        'unreadCount' => 0,
+                        'isPinned' => in_array((string) $student->id, array_map('strval', $this->pinnedChatUserIds), true),
+                    ];
+                });
+            if ($this->chatSearchQuery !== '') {
+                $query = mb_strtolower($this->chatSearchQuery);
+                $chatPartners = $chatPartners->filter(fn (array $partner) =>
+                    str_contains(mb_strtolower($partner['student']->name), $query)
+                    || str_contains(mb_strtolower((string) $partner['student']->prodi), $query)
+                );
+            }
+            if ($this->chatFilter === 'pinned') {
+                $chatPartners = $chatPartners->where('isPinned', true);
+            } elseif ($this->chatFilter === 'unread') {
+                $chatPartners = $chatPartners->where('unreadCount', '>', 0);
+            }
+            $chatPartners = $chatPartners->sortByDesc(fn (array $partner) =>
+                ($partner['isPinned'] ? 10000000000 : 0)
+                + ($partner['lastMessage']?->waktu?->timestamp ?? 0)
+            )->values();
 
-        $activeChatPartner = $this->activeChatPartnerId
-            ? $allStudents->firstWhere('id', (int) $this->activeChatPartnerId)
-            : null;
-        $currentChatMessages = $activeChatPartner && $studentId
-            ? Message::where(function ($query) use ($activeChatPartner, $studentId) {
-                $query->where('pengirim_id', $studentId)->where('penerima_id', $activeChatPartner->id);
-            })->orWhere(function ($query) use ($activeChatPartner, $studentId) {
-                $query->where('pengirim_id', $activeChatPartner->id)->where('penerima_id', $studentId);
-            })->orderBy('waktu')->get()
-            : collect();
+            $activeChatPartner = $this->activeChatPartnerId
+                ? $allStudents->firstWhere('id', (int) $this->activeChatPartnerId)
+                : null;
+            $currentChatMessages = $activeChatPartner && $studentId
+                ? Message::where(function ($query) use ($activeChatPartner, $studentId) {
+                    $query->where('pengirim_id', $studentId)->where('penerima_id', $activeChatPartner->id);
+                })->orWhere(function ($query) use ($activeChatPartner, $studentId) {
+                    $query->where('pengirim_id', $activeChatPartner->id)->where('penerima_id', $studentId);
+                })->orderBy('waktu')->get()
+                : collect();
+        } else {
+            $chatPartners = collect();
+            $currentChatMessages = collect();
+            $activeChatPartner = null;
+        }
 
         $pendingInvitationCount = $incomingInvitations->where('status', 'pending')->count();
         $incomingJoinRequestCount = $incomingJoinRequests->where('status', 'pending')->count();

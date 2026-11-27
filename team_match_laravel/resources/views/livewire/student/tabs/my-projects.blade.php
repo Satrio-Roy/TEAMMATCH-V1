@@ -1,12 +1,16 @@
 <div style="padding: 24px 0 60px;">
-    <!-- Header -->
-    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 12px;">
+    <!-- Top Header & Breadcrumb -->
+    <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 22px; flex-wrap: wrap; gap: 14px;">
         <div>
-            <h1 style="font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">
-                Proyek & Tim Saya
+            <div style="font-size: 12.5px; font-weight: 700; color: #2563EB; display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                <i data-lucide="folder-kanban" style="width: 15px; height: 15px;"></i>
+                <span>Manajemen Portofolio & Proyek</span>
+            </div>
+            <h1 style="font-size: 26px; font-weight: 800; color: #0F172A; letter-spacing: -0.5px; line-height: 1.2;">
+                Proyek Saya
             </h1>
-            <p style="font-size: 13.5px; color: var(--color-text-secondary); margin-top: 2px;">
-                Kelola proyek PJBL yang Anda ketuai dan pantau kelompok yang Anda ikuti
+            <p style="font-size: 13.5px; color: var(--color-text-secondary); margin-top: 4px;">
+                Kelola lowongan proyek yang Anda inisiasi dan pantau proyek tim yang sedang Anda ikuti.
             </p>
         </div>
 
@@ -16,39 +20,37 @@
             class="btn btn-primary"
             style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; padding: 10px 18px; border-radius: 12px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28);"
         >
-            <i data-lucide="plus-circle" style="width: 17px; height: 17px;"></i>
-            <span>Inisiasi Proyek Baru</span>
+            <i data-lucide="plus" style="width: 16px; height: 16px;"></i>
+            <span>Buat Proyek Baru</span>
         </button>
     </div>
 
     <!-- Segmented TabBar -->
     <div
-        style="display: flex; gap: 8px; padding: 4px; background-color: #FFFFFF; border-radius: 16px; border: 1px solid var(--color-border); margin-bottom: 22px; max-width: 480px; box-shadow: var(--shadow-subtle);"
+        style="display: flex; gap: 8px; padding: 4px; background-color: #FFFFFF; border-radius: 16px; border: 1px solid var(--color-border); margin-bottom: 22px; max-width: 440px; box-shadow: var(--shadow-subtle);"
     >
         <button
             type="button"
             wire:click="setMyProjectsSubTab('initiated')"
-            style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 12px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; background-color: {{ $myProjectsSubTab === 'initiated' ? 'var(--color-primary)' : 'transparent' }}; color: {{ $myProjectsSubTab === 'initiated' ? '#FFFFFF' : 'var(--color-text-secondary)' }};"
+            style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 12px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; background-color: {{ $myProjectsSubTab === 'initiated' ? 'var(--color-primary-pale)' : 'transparent' }}; color: {{ $myProjectsSubTab === 'initiated' ? 'var(--color-primary)' : 'var(--color-text-secondary)' }};"
         >
-            <i data-lucide="folder-git-2" style="width: 15px; height: 15px;"></i>
-            <span>Inisiasi Saya</span>
-            <span style="font-size: 11px; opacity: 0.85;">({{ $myInitiated->count() }})</span>
+            <i data-lucide="folder-kanban" style="width: 15px; height: 15px;"></i>
+            <span>Inisiasi Saya ({{ $myInitiated->count() }})</span>
         </button>
 
         <button
             type="button"
             wire:click="setMyProjectsSubTab('joined')"
-            style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 12px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; background-color: {{ $myProjectsSubTab === 'joined' ? 'var(--color-primary)' : 'transparent' }}; color: {{ $myProjectsSubTab === 'joined' ? '#FFFFFF' : 'var(--color-text-secondary)' }};"
+            style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; border-radius: 12px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.2s ease; background-color: {{ $myProjectsSubTab === 'joined' ? 'var(--color-primary-pale)' : 'transparent' }}; color: {{ $myProjectsSubTab === 'joined' ? 'var(--color-primary)' : 'var(--color-text-secondary)' }};"
         >
             <i data-lucide="users" style="width: 15px; height: 15px;"></i>
-            <span>Proyek yang Diikuti</span>
-            <span style="font-size: 11px; opacity: 0.85;">({{ $myJoined->count() }})</span>
+            <span>Proyek yang Diikuti ({{ $myJoined->count() }})</span>
         </button>
     </div>
 
     <!-- Subtab 1: Proyek yang Saya Inisiasi -->
     @if($myProjectsSubTab === 'initiated')
-        <div class="projects-grid">
+        <div style="display: flex; flex-direction: column; gap: 18px;">
             @forelse($myInitiated as $p)
                 @php
                     $reqCount = \App\Models\JoinRequest::where('proyek_id', $p->id)
@@ -56,95 +58,136 @@
                         ->where('status', 'menunggu')
                         ->count();
                 @endphp
-                <div class="tm-card tm-card-blue-stroke" style="padding: 22px; background-color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between;">
-                    <div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                            <span class="badge badge-sky" style="font-size: 11px;">{{ $p->category }}</span>
-                            <div style="display: flex; align-items: center; gap: 6px;">
-                                @if($reqCount > 0)
-                                    <span class="badge badge-warning" style="font-size: 11px;">
-                                        {{ $reqCount }} Lamaran Masuk
-                                    </span>
-                                @endif
-                                <span class="badge {{ $p->status === 'open' ? 'badge-success' : ($p->status === 'completed' ? 'badge-primary' : 'badge-warning') }}" style="font-size: 11px;">
-                                    {{ $p->status === 'open' ? 'Lowongan Buka' : ($p->status === 'completed' ? 'Selesai/Tutup' : ucfirst($p->status)) }}
-                                </span>
-                            </div>
+                <div class="tm-card" style="padding: 24px; background-color: #FFFFFF; border: 1px solid var(--color-border); border-radius: 16px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);">
+                    <!-- Category & Status Badge Row -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <span style="background-color: #EEF2FF; color: #4F46E5; font-size: 11.5px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">
+                            {{ $p->category }}
+                        </span>
+                        <span style="background-color: {{ $p->status === 'open' ? '#DCFCE7' : '#F1F5F9' }}; color: {{ $p->status === 'open' ? '#16A34A' : '#64748B' }}; font-size: 11.5px; font-weight: 700; padding: 4px 14px; border-radius: 999px;">
+                            {{ $p->status === 'open' ? 'Buka' : 'Tutup' }}
+                        </span>
+                    </div>
+
+                    <!-- Project Title -->
+                    <h3 wire:click="openProjectDetail('{{ $p->id }}')" style="font-size: 18px; font-weight: 800; color: #0F172A; margin: 0 0 10px 0; cursor: pointer; line-height: 1.35;">
+                        {{ $p->title }}
+                    </h3>
+
+                    <!-- Meta Information (Quota & Deadline) -->
+                    <div style="display: flex; align-items: center; gap: 18px; font-size: 12.5px; color: #64748B; margin-bottom: 16px; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <i data-lucide="users" style="width: 15px; height: 15px; color: #64748B;"></i>
+                            <span>{{ $p->filled_slots }}/{{ $p->member_slots }} Anggota Terisi</span>
                         </div>
-
-                        <h3 wire:click="openProjectDetail('{{ $p->id }}')" style="font-size: 17px; font-weight: 800; color: var(--color-text-primary); margin-bottom: 8px; cursor: pointer; line-height: 1.35;">
-                            {{ $p->title }}
-                        </h3>
-
-                        <p style="font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; margin-bottom: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                            {{ $p->description }}
-                        </p>
-
-                        <!-- Member Slots Indicator -->
-                        <div style="background-color: var(--color-surface-variant); padding: 12px; border-radius: 12px; margin-bottom: 16px;">
-                            <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 6px;">
-                                <span style="color: var(--color-text-primary);">Keterisian Anggota Tim:</span>
-                                <span style="color: var(--color-primary);">{{ $p->filled_slots }}/{{ $p->member_slots }} Terisi</span>
-                            </div>
-                            <div style="height: 6px; background-color: #E2E8F0; border-radius: 999px; overflow: hidden;">
-                                <div style="height: 100%; width: {{ ($p->filled_slots / max(1, $p->member_slots)) * 100 }}%; background-color: var(--color-primary); border-radius: 999px;"></div>
-                            </div>
-                        </div>
-
-                        <!-- Members Avatars -->
-                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
-                            <span style="font-size: 11.5px; font-weight: 700; color: var(--color-text-muted);">Anggota:</span>
-                            @foreach($p->members as $m)
-                                <span style="font-size: 11px; background: #FFFFFF; border: 1px solid var(--color-border); padding: 3px 8px; border-radius: 6px; color: var(--color-text-primary);">
-                                    <strong>{{ $m->name }}</strong> ({{ $m->role }})
-                                </span>
-                            @endforeach
+                        <div style="display: flex; align-items: center; gap: 6px;">
+                            <i data-lucide="calendar" style="width: 15px; height: 15px; color: #64748B;"></i>
+                            <span>Deadline: {{ $p->deadline ?? '2026-11-30' }}</span>
                         </div>
                     </div>
 
+                    <!-- Anggota Tim Bergabung Box -->
+                    <div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 16px; margin-bottom: 14px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                            <span style="font-size: 12px; font-weight: 700; color: #475569;">Anggota Tim Bergabung:</span>
+                            <span style="font-size: 11.5px; color: #64748B;">{{ $p->members->count() }} Orang</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                            @forelse($p->members as $m)
+                                <div style="display: flex; align-items: center; gap: 8px; background: #FFFFFF; border: 1px solid #E2E8F0; padding: 4px 12px 4px 6px; border-radius: 999px;">
+                                    <div style="width: 24px; height: 24px; border-radius: 50%; background-color: #2563EB; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;">
+                                        {{ strtoupper(substr($m->name, 0, 1)) }}
+                                    </div>
+                                    <span style="font-size: 12px; font-weight: 700; color: #0F172A;">{{ $m->name }}</span>
+                                    <span style="font-size: 11px; color: #64748B;">({{ $m->role }})</span>
+                                </div>
+                            @empty
+                                <span style="font-size: 12px; color: #94A3B8; font-style: italic;">Belum ada anggota tambahan yang bergabung</span>
+                            @endforelse
+                        </div>
+                    </div>
+
+                    <!-- Pelamar Menunggu Respon Konfirmasi Bar -->
+                    <div
+                        wire:click="setTab('join-requests')"
+                        style="background-color: #FFFFFF; border: 1.5px solid #E2E8F0; border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; cursor: pointer; transition: all 0.15s ease;"
+                        onmouseenter="this.style.borderColor='#2563EB'; this.style.backgroundColor='#F8FAFC';"
+                        onmouseleave="this.style.borderColor='#E2E8F0'; this.style.backgroundColor='#FFFFFF';"
+                        title="Buka Permintaan Bergabung"
+                    >
+                        <div style="display: flex; align-items: center; gap: 8px; color: #0F172A; font-size: 13px; font-weight: 600;">
+                            <i data-lucide="users" style="width: 16px; height: 16px; color: #2563EB;"></i>
+                            <span>
+                                @if($reqCount > 0)
+                                    <strong>{{ $reqCount }} pelamar</strong> menunggu respon konfirmasi
+                                @else
+                                    Kelola pelamar & permohonan bergabung tim
+                                @endif
+                            </span>
+                        </div>
+                        <i data-lucide="arrow-right" style="width: 16px; height: 16px; color: #2563EB;"></i>
+                    </div>
+
                     <!-- Card Bottom Action Row -->
-                    <div style="border-top: 1px solid var(--color-border-subtle); padding-top: 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-                        <div style="display: flex; align-items: center; gap: 6px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; border-top: 1px solid #F1F5F9; padding-top: 14px; flex-wrap: wrap; gap: 10px;">
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <button
+                                type="button"
+                                wire:click="openProjectDetail('{{ $p->id }}')"
+                                class="btn btn-sm btn-outline"
+                                style="font-size: 12px; padding: 7px 14px; border-radius: 10px; display: flex; align-items: center; gap: 6px;"
+                            >
+                                <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
+                                <span>Detail Proyek</span>
+                            </button>
+
+                            <!-- Rekomendasi SAW Button (Dimasukkan ke Proyek Saya) -->
+                            <button
+                                type="button"
+                                wire:click="openSawForProject('{{ $p->id }}')"
+                                class="btn btn-sm btn-primary"
+                                style="font-size: 12px; padding: 7px 16px; border-radius: 10px; background-color: #2563EB; display: flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(37,99,235,0.25);"
+                                title="Lihat Rekomendasi Kandidat Mahasiswa Berdasarkan Algoritma SPK SAW"
+                            >
+                                <i data-lucide="sparkles" style="width: 15px; height: 15px;"></i>
+                                <span>Lihat Rekomendasi Anggota (SAW)</span>
+                            </button>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                             <button
                                 type="button"
                                 wire:click="openProjectForm('{{ $p->id }}')"
                                 class="btn btn-sm btn-outline"
-                                style="font-size: 11.5px; padding: 5px 10px;"
-                                title="Edit Detail Proyek"
+                                style="font-size: 12px; padding: 7px 12px; border-radius: 10px; display: flex; align-items: center; gap: 5px;"
+                                title="Edit Informasi Proyek"
                             >
                                 <i data-lucide="edit" style="width: 13px; height: 13px;"></i>
                                 <span>Edit</span>
                             </button>
+
                             <button
                                 type="button"
                                 wire:click="toggleCloseProject('{{ $p->id }}')"
                                 class="btn btn-sm btn-outline"
-                                style="font-size: 11.5px; padding: 5px 10px;"
-                                title="{{ $p->status === 'open' ? 'Tutup Lowongan' : 'Buka Lowongan' }}"
+                                style="font-size: 12px; padding: 7px 12px; border-radius: 10px; color: #D97706; border-color: #FDE68A; display: flex; align-items: center; gap: 5px;"
                             >
                                 <i data-lucide="{{ $p->status === 'open' ? 'lock' : 'unlock' }}" style="width: 13px; height: 13px;"></i>
-                                <span>{{ $p->status === 'open' ? 'Tutup' : 'Buka' }}</span>
+                                <span>{{ $p->status === 'open' ? 'Tutup Lowongan' : 'Buka Lowongan' }}</span>
                             </button>
+
                             <button
                                 type="button"
                                 wire:click="deleteProject('{{ $p->id }}')"
                                 onclick="confirm('Hapus proyek ini secara permanen?') || event.stopImmediatePropagation()"
                                 class="btn btn-sm btn-outline"
-                                style="font-size: 11.5px; padding: 5px 10px; color: var(--color-error); border-color: #FECACA;"
+                                style="font-size: 12px; padding: 7px 12px; border-radius: 10px; color: #DC2626; border-color: #FECACA; display: flex; align-items: center; gap: 5px;"
                                 title="Hapus Proyek"
                             >
                                 <i data-lucide="trash-2" style="width: 13px; height: 13px;"></i>
+                                <span>Hapus</span>
                             </button>
                         </div>
-
-                        <button
-                            type="button"
-                            wire:click="openProjectDetail('{{ $p->id }}')"
-                            class="btn btn-sm btn-primary"
-                            style="font-size: 12px; padding: 6px 14px;"
-                        >
-                            <span>Kelola Anggota</span>
-                        </button>
                     </div>
                 </div>
             @empty

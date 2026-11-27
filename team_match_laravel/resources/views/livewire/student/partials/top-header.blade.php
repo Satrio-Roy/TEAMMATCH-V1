@@ -32,15 +32,15 @@
 
     <!-- Right: Quick Action Shortcuts -->
     <div style="display: flex; align-items: center; gap: 10px;">
-        <!-- SPK SAW Fast Shortcut Pill -->
+        <!-- Create Project Fast Shortcut Button -->
         <button
             type="button"
-            wire:click="setTab('recommendations')"
-            class="btn btn-sm"
-            style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 6px 14px; background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); color: var(--color-primary-dark); border: 1.5px solid #BFDBFE;"
+            wire:click="openProjectForm"
+            class="btn btn-sm btn-outline"
+            style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 6px 14px; background: #FFFFFF; border: 1px solid var(--color-border); color: var(--color-text-primary);"
         >
-            <i data-lucide="sparkles" style="width: 14px; height: 14px; color: var(--color-primary);"></i>
-            <span>Rekomendasi SAW</span>
+            <i data-lucide="plus" style="width: 14px; height: 14px;"></i>
+            <span>Buat Proyek</span>
         </button>
 
         <!-- Chat Icon Button -->
