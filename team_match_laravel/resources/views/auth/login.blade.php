@@ -130,6 +130,22 @@
             background-color: #1D4ED8;
             transform: translateY(-1px);
         }
+        .legal-link {
+            color: #1d4ed8;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.15s ease, text-decoration 0.15s ease;
+        }
+        .legal-link:hover {
+            color: #1e40af;
+            text-decoration: underline;
+        }
+        .legal-link:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 2px;
+            border-radius: 2px;
+        }
         .error-box {
             background-color: #FEF2F2;
             border: 1px solid #FECACA;
@@ -378,7 +394,7 @@
 
             <!-- Footer Terms -->
             <div style="margin-top: 22px; text-align: center; font-size: 11px; font-weight: 400; color: #94A3B8; line-height: 1.5; position: relative; z-index: 1;">
-                Dengan masuk, Anda menyetujui Ketentuan Layanan dan Kebijakan Privasi Portal TeamMatch Kampus.
+                Dengan masuk, Anda menyetujui <a href="{{ route('terms') }}" target="_blank" rel="noopener noreferrer" class="legal-link">Ketentuan Layanan</a> dan <a href="{{ route('privacy') }}" target="_blank" rel="noopener noreferrer" class="legal-link">Kebijakan Privasi</a> Portal TeamMatch Kampus.
             </div>
         </div>
     </div>
