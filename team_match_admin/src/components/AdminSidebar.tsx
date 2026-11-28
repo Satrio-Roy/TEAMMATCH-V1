@@ -357,7 +357,7 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                 borderRadius: '10px',
                 border: '1px solid var(--color-border)',
                 backgroundColor: '#FFFFFF',
-                color: '#DC2626',
+                color: '#64748B',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -368,14 +368,14 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               }}
               title="Keluar dari sesi Admin"
               onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = '#FEE2E2';
-                e.currentTarget.style.borderColor = '#FCA5A5';
-                e.currentTarget.style.color = '#B91C1C';
+                e.currentTarget.style.backgroundColor = '#F1F5F9';
+                e.currentTarget.style.borderColor = '#CBD5E1';
+                e.currentTarget.style.color = '#334155';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.backgroundColor = '#FFFFFF';
                 e.currentTarget.style.borderColor = 'var(--color-border)';
-                e.currentTarget.style.color = '#DC2626';
+                e.currentTarget.style.color = '#64748B';
               }}
             >
               <LogOut size={16} />

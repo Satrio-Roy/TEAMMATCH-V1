@@ -303,8 +303,8 @@
                             id="email"
                             name="email"
                             type="text"
-                            value="{{ old('email', 'admin.pjbl@kampus.ac.id') }}"
-                            placeholder="admin.pjbl@kampus.ac.id atau nama@student.ac.id"
+                            value="{{ old('email', '') }}"
+                            placeholder="nama@student.ac.id"
                             autocomplete="username"
                             required
                             autofocus
@@ -328,8 +328,8 @@
                             id="password"
                             name="password"
                             type="password"
-                            value="admin123"
-                            placeholder="••••••••••••"
+                            value=""
+                            placeholder="Masukan Password"
                             autocomplete="current-password"
                             required
                             class="form-input form-input-password"
@@ -372,8 +372,7 @@
 
                 <!-- Submit Button -->
                 <button type="submit" class="btn-submit">
-                    <span>Masuk ke Akun</span>
-                    <i data-lucide="arrow-right" style="width: 16px; height: 16px;"></i>
+                    <span>Masuk ke Akun</span>  
                 </button>
             </form>
 

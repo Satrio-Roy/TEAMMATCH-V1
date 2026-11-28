@@ -283,7 +283,7 @@ export const ProjectsView: React.FC = () => {
                           <span>Detail</span>
                         </button>
 
-                        {p.status === 'pending' ? (
+                        {p.status === 'pending' && (
                           <>
                             <button
                               onClick={() => updateProjectStatus(p.id, 'approved')}
@@ -302,15 +302,6 @@ export const ProjectsView: React.FC = () => {
                               <X size={16} />
                             </button>
                           </>
-                        ) : (
-                          <button
-                            onClick={() => openInterventionModal(p.id)}
-                            title="Intervensi Pasangkan Anggota"
-                            className="btn btn-icon"
-                            style={{ width: '32px', height: '32px' }}
-                          >
-                            <UserPlus size={15} />
-                          </button>
                         )}
 
                         <button

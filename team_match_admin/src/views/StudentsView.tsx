@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useAdmin } from '../context/AdminContext';
-import { RefreshCw, Check, Award, Clock, AlertTriangle } from 'lucide-react';
+import { Check, Award, Clock, AlertTriangle } from 'lucide-react';
 
 export const StudentsView: React.FC = () => {
-  const { students, globalSearch, simulateSiakadSync, openStudentDetailModal, openPortfolioReviewModal } = useAdmin();
+  const { students, globalSearch, openStudentDetailModal, openPortfolioReviewModal } = useAdmin();
 
   const [prodiFilter, setProdiFilter] = useState('all');
   const [verificationFilter, setVerificationFilter] = useState<'all' | 'pending' | 'verified' | 'revision'>('all');
@@ -37,7 +37,7 @@ export const StudentsView: React.FC = () => {
             Basis Data Mahasiswa PJBL
           </h2>
           <p style={{ fontSize: '12.5px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
-            Daftar mahasiswa terdaftar, indeks prestasi, status tim, dan sinkronisasi SIAKAD.
+            Daftar mahasiswa terdaftar, indeks prestasi, dan status tim.
           </p>
         </div>
 
@@ -55,15 +55,6 @@ export const StudentsView: React.FC = () => {
             <option value="Desain Komunikasi Visual">Desain Komunikasi Visual</option>
             <option value="Teknik Elektronika">Teknik Elektronika</option>
           </select>
-
-          <button
-            onClick={simulateSiakadSync}
-            className="btn btn-primary btn-sm"
-            style={{ height: '38px' }}
-          >
-            <RefreshCw size={14} />
-            <span>Sinkronkan SIAKAD</span>
-          </button>
         </div>
       </div>
 

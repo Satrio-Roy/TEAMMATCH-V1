@@ -36,8 +36,8 @@
         <button
             type="button"
             wire:click="openProjectForm"
-            class="btn btn-sm btn-outline"
-            style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 6px 14px; background: #FFFFFF; border: 1px solid var(--color-border); color: var(--color-text-primary);"
+            class="tm-card tm-card-blue-stroke"
+            style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 6px 14px; background: #f5f9ff; border: 1px solid #bfdbfe; color: #1d4ed8;"
         >
             <i data-lucide="plus" style="width: 14px; height: 14px;"></i>
             <span>Buat Proyek</span>

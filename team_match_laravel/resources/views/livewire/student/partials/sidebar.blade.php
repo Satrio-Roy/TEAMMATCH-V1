@@ -162,15 +162,6 @@
                         </div>
                     </button>
 
-                    <button
-                        wire:click="setTab('settings')"
-                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'settings' ? 'var(--color-primary-pale)' : 'transparent' }}; color: {{ $activeTab === 'settings' ? 'var(--color-primary)' : 'var(--color-text-secondary)' }};"
-                    >
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <i data-lucide="settings" style="width: 17px; height: 17px; color: {{ $activeTab === 'settings' ? 'var(--color-primary)' : 'inherit' }};"></i>
-                            <span>Pengaturan & Demo</span>
-                        </div>
-                    </button>
                 </div>
             </div>
         </nav>
@@ -202,9 +193,9 @@
                 <button
                     type="submit"
                     title="Keluar dari Akun"
-                    style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--color-border); background: #FFFFFF; color: #DC2626; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;"
-                    onmouseenter="this.style.backgroundColor='#FEE2E2'; this.style.borderColor='#FCA5A5'; this.style.color='#B91C1C';"
-                    onmouseleave="this.style.backgroundColor='#FFFFFF'; this.style.borderColor='var(--color-border)'; this.style.color='#DC2626';"
+                    style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--color-border); background: #FFFFFF; color: #64748B; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;"
+                    onmouseenter="this.style.backgroundColor='#F1F5F9'; this.style.borderColor='#CBD5E1'; this.style.color='#334155';"
+                    onmouseleave="this.style.backgroundColor='#FFFFFF'; this.style.borderColor='var(--color-border)'; this.style.color='#64748B';"
                 >
                     <i data-lucide="log-out" style="width: 15px; height: 15px;"></i>
                 </button>

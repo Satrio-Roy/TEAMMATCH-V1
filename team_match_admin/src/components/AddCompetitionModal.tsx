@@ -195,19 +195,6 @@ export const AddCompetitionModal: React.FC = () => {
                 </div>
               </div>
             </div>
-            <div>
-              <label style={{ fontSize: '11px', color: 'var(--color-text-secondary)', display: 'block', marginBottom: '3px' }}>
-                Atau gunakan URL gambar:
-              </label>
-              <input
-                type="url"
-                className="input-field"
-                style={{ height: '36px', fontSize: '12px' }}
-                placeholder="https://images.unsplash.com/..."
-                value={posterUrl}
-                onChange={(e) => setPosterUrl(e.target.value)}
-              />
-            </div>
           </div>
 
           <div>

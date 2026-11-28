@@ -17,6 +17,45 @@ import {
   Sparkles,
 } from 'lucide-react';
 
+const isImageFile = (url?: string) => {
+  if (!url) return false;
+  const clean = url.split('?')[0].toLowerCase();
+  return (
+    clean.endsWith('.jpg') ||
+    clean.endsWith('.jpeg') ||
+    clean.endsWith('.png') ||
+    clean.endsWith('.webp') ||
+    clean.endsWith('.gif')
+  );
+};
+
+const getInitials = (name: string) => {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'M';
+  if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+};
+
+const formatTimestamp = (dateStr?: string) => {
+  if (!dateStr) return '25 Nov 2026, 16:04';
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return dateStr;
+    const datePart = d.toLocaleDateString('id-ID', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+    const timePart = d.toLocaleTimeString('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+    return `${datePart}, ${timePart}`;
+  } catch {
+    return dateStr;
+  }
+};
+
 export const PortfolioVerificationView: React.FC = () => {
   const {
     students,
@@ -441,19 +480,20 @@ export const PortfolioVerificationView: React.FC = () => {
           </button>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(360px, 1fr))', gap: '20px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '22px' }}>
           {filteredRecords.map(({ student, item }) => {
             const isPending = item.verificationStatus === 'pending';
             const isVerified = item.verificationStatus === 'verified';
             const isRevision = item.verificationStatus === 'revision';
+            const hasRealImage = isImageFile(item.imageUrl || item.link);
 
             return (
               <div
                 key={`${student.id}-${item.id}`}
-                className="tm-card tm-card-interactive"
+                className="tm-card"
                 style={{
                   backgroundColor: '#FFFFFF',
-                  borderRadius: '18px',
+                  borderRadius: '24px',
                   border: isPending
                     ? '1.5px solid #FCD34D'
                     : isVerified
@@ -465,198 +505,324 @@ export const PortfolioVerificationView: React.FC = () => {
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
-                  boxShadow: '0 4px 14px rgba(15, 23, 42, 0.04)',
+                  boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04)',
+                  transition: 'transform 0.2s ease, box-shadow 0.2s ease',
                 }}
               >
                 <div>
-                  {/* Student Header Bar */}
+                  {/* 1. Header Kartu Mahasiswa */}
                   <div
                     style={{
-                      padding: '14px 16px',
-                      backgroundColor: '#F8FAFC',
-                      borderBottom: '1px solid #E2E8F0',
+                      padding: '16px 20px',
+                      backgroundColor: '#FFFFFF',
+                      borderBottom: '1px solid #F1F5F9',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
+                      gap: '12px',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
                       <div
                         style={{
-                          width: '38px',
-                          height: '38px',
+                          width: '42px',
+                          height: '42px',
                           borderRadius: '50%',
-                          backgroundColor: 'var(--color-primary)',
+                          backgroundColor: '#3b2f9e',
                           color: '#FFFFFF',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                           fontWeight: 800,
-                          fontSize: '14px',
+                          fontSize: '14.5px',
                           flexShrink: 0,
+                          letterSpacing: '0.5px',
                         }}
                       >
-                        {student.name.charAt(0)}
+                        {getInitials(student.name)}
                       </div>
-                      <div>
-                        <div style={{ fontSize: '13px', fontWeight: 800, color: 'var(--color-text-primary)' }}>
+                      <div style={{ minWidth: 0 }}>
+                        <div
+                          style={{
+                            fontSize: '15px',
+                            fontWeight: 800,
+                            color: '#0F172A',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                          }}
+                        >
                           {student.name}
                         </div>
-                        <div style={{ fontSize: '11px', color: 'var(--color-text-secondary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                          <span>NIM: {student.nim}</span>
-                          <span>•</span>
-                          <span>{student.prodi}</span>
+                        <div
+                          style={{
+                            fontSize: '12px',
+                            color: '#64748B',
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            marginTop: '1px',
+                          }}
+                        >
+                          NIM: {student.nim} • {student.prodi}
                         </div>
                       </div>
                     </div>
 
-                    {/* Status Chip */}
-                    {isVerified && (
-                      <span
-                        style={{
-                          fontSize: '11px',
-                          fontWeight: 800,
-                          padding: '3px 9px',
-                          borderRadius: '999px',
-                          backgroundColor: '#DCFCE7',
-                          color: '#15803D',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                        }}
-                      >
-                        <CheckCircle2 size={12} />
-                        <span>ACC Dosen</span>
-                      </span>
-                    )}
-                    {isPending && (
-                      <span
-                        style={{
-                          fontSize: '11px',
-                          fontWeight: 800,
-                          padding: '3px 9px',
-                          borderRadius: '999px',
-                          backgroundColor: '#FEF3C7',
-                          color: '#B45309',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                        }}
-                      >
-                        <Clock size={12} />
-                        <span>Menunggu</span>
-                      </span>
-                    )}
-                    {isRevision && (
-                      <span
-                        style={{
-                          fontSize: '11px',
-                          fontWeight: 800,
-                          padding: '3px 9px',
-                          borderRadius: '999px',
-                          backgroundColor: '#FEE2E2',
-                          color: '#B91C1C',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                        }}
-                      >
-                        <AlertTriangle size={12} />
-                        <span>Revisi</span>
-                      </span>
-                    )}
+                    {/* Status Badge di Kanan Atas */}
+                    <div style={{ flexShrink: 0 }}>
+                      {isVerified && (
+                        <span
+                          style={{
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            padding: '4px 12px',
+                            borderRadius: '999px',
+                            backgroundColor: '#DCFCE7',
+                            border: '1px solid #86EFAC',
+                            color: '#15803D',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                          }}
+                        >
+                          <CheckCircle2 size={13} />
+                          <span>ACC Dosen</span>
+                        </span>
+                      )}
+                      {isPending && (
+                        <span
+                          style={{
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            padding: '4px 12px',
+                            borderRadius: '999px',
+                            backgroundColor: '#FEF3C7',
+                            border: '1px solid #FDE68A',
+                            color: '#B45309',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                          }}
+                        >
+                          <Clock size={13} />
+                          <span>Menunggu</span>
+                        </span>
+                      )}
+                      {isRevision && (
+                        <span
+                          style={{
+                            fontSize: '12px',
+                            fontWeight: 700,
+                            padding: '4px 12px',
+                            borderRadius: '999px',
+                            backgroundColor: '#FEE2E2',
+                            border: '1px solid #FECDD3',
+                            color: '#B91C1C',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '5px',
+                          }}
+                        >
+                          <AlertTriangle size={13} />
+                          <span>Revisi</span>
+                        </span>
+                      )}
+                    </div>
                   </div>
 
-                  {/* Certificate Thumbnail Banner */}
+                  {/* 2. Area Preview (Navy Placeholder / Gambar Nyata) */}
                   <div
+                    onClick={() => openPortfolioReviewModal(student.id, student.name, item)}
                     style={{
-                      height: '160px',
-                      backgroundColor: '#0F172A',
+                      height: '200px',
+                      backgroundColor: '#16202e',
                       position: 'relative',
                       overflow: 'hidden',
                       cursor: 'pointer',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
                     }}
-                    onClick={() => openPortfolioReviewModal(student.id, student.name, item)}
                     title="Klik untuk melihat pratinjau penuh"
                   >
-                    <img
-                      src={item.imageUrl}
-                      alt={item.title}
-                      style={{ width: '100%', height: '100%', objectFit: 'contain' }}
-                    />
+                    {hasRealImage ? (
+                      <img
+                        src={item.imageUrl || item.link}
+                        alt={item.title}
+                        onError={(e) => {
+                          e.currentTarget.style.display = 'none';
+                          const fallback = e.currentTarget.parentElement?.querySelector('.placeholder-pdf-box') as HTMLElement;
+                          if (fallback) fallback.style.display = 'flex';
+                        }}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                    ) : null}
+
                     <div
+                      className="placeholder-pdf-box"
                       style={{
-                        position: 'absolute',
-                        inset: 0,
-                        background: 'linear-gradient(to top, rgba(15, 23, 42, 0.75) 0%, transparent 60%)',
-                      }}
-                    />
-                    <div
-                      style={{
-                        position: 'absolute',
-                        bottom: '8px',
-                        left: '12px',
-                        right: '12px',
-                        display: 'flex',
+                        display: hasRealImage ? 'none' : 'flex',
+                        flexDirection: 'column',
                         alignItems: 'center',
-                        justifyContent: 'space-between',
-                        color: '#FFFFFF',
-                        fontSize: '11px',
+                        justifyContent: 'center',
+                        gap: '12px',
+                        padding: '16px',
+                        width: '100%',
+                        height: '100%',
                       }}
                     >
-                      <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <Calendar size={12} color="#93C5FD" />
-                        <span>{item.date || 'Tahun 2026'}</span>
-                      </span>
-                      <span
+                      <div
                         style={{
-                          backgroundColor: 'rgba(255, 255, 255, 0.25)',
-                          backdropFilter: 'blur(4px)',
-                          padding: '2px 8px',
-                          borderRadius: '6px',
-                          fontSize: '10.5px',
-                          fontWeight: 600,
+                          width: '64px',
+                          height: '64px',
+                          borderRadius: '16px',
+                          backgroundColor: '#222f42',
+                          border: '1px solid rgba(255, 255, 255, 0.12)',
                           display: 'flex',
                           alignItems: 'center',
-                          gap: '4px',
+                          justifyContent: 'center',
+                          boxShadow: '0 4px 12px rgba(0, 0, 0, 0.25)',
                         }}
                       >
-                        <Eye size={11} />
-                        <span>Pratinjau Foto</span>
-                      </span>
+                        <Award size={32} color="#7cc4ff" />
+                      </div>
+                      <div
+                        style={{
+                          color: '#F1F5F9',
+                          fontSize: '13.5px',
+                          fontWeight: 600,
+                          textAlign: 'center',
+                          letterSpacing: '0.2px',
+                        }}
+                      >
+                        Dokumen / Berkas Portofolio (PDF)
+                      </div>
                     </div>
                   </div>
 
-                  {/* Content Body */}
-                  <div style={{ padding: '16px' }}>
-                    <h4 style={{ fontSize: '14.5px', fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: '6px', lineHeight: 1.35 }}>
+                  {/* 3. Bar Info di Bawah Preview */}
+                  <div
+                    style={{
+                      backgroundColor: '#2a3342',
+                      padding: '10px 16px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: '12px',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0, flex: 1 }}>
+                      <Calendar size={13} color="#CBD5E1" style={{ flexShrink: 0 }} />
+                      <span
+                        style={{
+                          fontFamily: 'monospace, Courier, monospace',
+                          fontSize: '11px',
+                          color: '#CBD5E1',
+                          lineHeight: 1.35,
+                          wordBreak: 'break-word',
+                        }}
+                      >
+                        {formatTimestamp(item.date)}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openPortfolioReviewModal(student.id, student.name, item);
+                      }}
+                      style={{
+                        backgroundColor: '#3a4456',
+                        color: '#FFFFFF',
+                        border: 'none',
+                        borderRadius: '8px',
+                        padding: '7px 12px',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '6px',
+                        cursor: 'pointer',
+                        transition: 'all 0.15s ease',
+                        flexShrink: 0,
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = '#475569';
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = '#3a4456';
+                      }}
+                    >
+                      <Eye size={13} color="#FFFFFF" />
+                      <span>Pratinjau Berkas</span>
+                    </button>
+                  </div>
+
+                  {/* 4. Body Kartu */}
+                  <div style={{ padding: '18px 20px' }}>
+                    <h4
+                      style={{
+                        fontSize: '16px',
+                        fontWeight: 800,
+                        color: '#0F172A',
+                        marginBottom: '6px',
+                        lineHeight: 1.35,
+                        display: '-webkit-box',
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                      }}
+                    >
                       {item.title}
                     </h4>
 
-                    <p style={{ fontSize: '12.5px', color: 'var(--color-text-secondary)', lineHeight: 1.5, margin: 0, marginBottom: '12px' }}>
+                    <p
+                      style={{
+                        fontSize: '13px',
+                        color: '#64748B',
+                        lineHeight: 1.5,
+                        margin: 0,
+                        marginBottom: '12px',
+                        display: '-webkit-box',
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: 'vertical',
+                        overflow: 'hidden',
+                      }}
+                    >
                       {item.description}
                     </p>
 
                     {/* External Link */}
                     {item.link && (
-                      <div style={{ marginBottom: '12px' }}>
+                      <div style={{ marginBottom: '14px' }}>
                         <a
                           href={item.link}
                           target="_blank"
                           rel="noreferrer"
                           style={{
                             fontSize: '12px',
-                            color: 'var(--color-primary)',
-                            fontWeight: 600,
+                            color: '#2563EB',
+                            fontFamily: 'monospace, Courier, monospace',
                             textDecoration: 'none',
                             display: 'inline-flex',
                             alignItems: 'center',
-                            gap: '4px',
-                            wordBreak: 'break-all',
+                            gap: '6px',
+                            maxWidth: '100%',
                           }}
                         >
-                          <ExternalLink size={12} />
-                          <span>{item.link}</span>
+                          <ExternalLink size={13} style={{ flexShrink: 0 }} />
+                          <span
+                            style={{
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {item.link}
+                          </span>
                         </a>
                       </div>
                     )}
@@ -690,69 +856,19 @@ export const PortfolioVerificationView: React.FC = () => {
                           backgroundColor: '#F0FDF4',
                           borderRadius: '10px',
                           border: '1px solid #BBF7D0',
-                          marginBottom: '10px',
+                          marginBottom: '6px',
                           display: 'flex',
                           alignItems: 'center',
                           gap: '6px',
                         }}
                       >
-                        <CheckCircle2 size={14} color="#059669" />
+                        <CheckCircle2 size={14} color="#059669" style={{ flexShrink: 0 }} />
                         <span style={{ fontSize: '11.5px', color: '#047857', fontWeight: 600 }}>
                           Disetujui Dosen Pembina PJBL • SAW C5 Max (1.00)
                         </span>
                       </div>
                     )}
                   </div>
-                </div>
-
-                {/* Footer Action Buttons */}
-                <div
-                  style={{
-                    padding: '12px 16px',
-                    backgroundColor: '#F8FAFC',
-                    borderTop: '1px solid #E2E8F0',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '10px',
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => openPortfolioReviewModal(student.id, student.name, item)}
-                    className="btn btn-outline btn-sm"
-                    style={{
-                      flex: 1,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '5px',
-                      fontSize: '12px',
-                      fontWeight: 700,
-                    }}
-                  >
-                    <Eye size={13} />
-                    <span>Review Lengkap</span>
-                  </button>
-
-                  {isPending && (
-                    <button
-                      type="button"
-                      onClick={() => handleQuickApprove(student.id, item)}
-                      className="btn btn-success btn-sm"
-                      style={{
-                        padding: '6px 14px',
-                        fontSize: '12px',
-                        fontWeight: 700,
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: '5px',
-                      }}
-                    >
-                      <CheckCircle2 size={13} />
-                      <span>ACC / Setujui</span>
-                    </button>
-                  )}
                 </div>
               </div>
             );

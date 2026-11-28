@@ -142,9 +142,9 @@
                 <button
                     type="submit"
                     title="Keluar dari sesi Admin"
-                    style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--color-border); background: #FFFFFF; color: #DC2626; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(0,0,0,0.05);"
-                    onmouseenter="this.style.backgroundColor='#FEE2E2'; this.style.borderColor='#FCA5A5'; this.style.color='#B91C1C';"
-                    onmouseleave="this.style.backgroundColor='#FFFFFF'; this.style.borderColor='var(--color-border)'; this.style.color='#DC2626';"
+                    style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--color-border); background: #FFFFFF; color: #64748B; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(0,0,0,0.05);"
+                    onmouseenter="this.style.backgroundColor='#F1F5F9'; this.style.borderColor='#CBD5E1'; this.style.color='#334155';"
+                    onmouseleave="this.style.backgroundColor='#FFFFFF'; this.style.borderColor='var(--color-border)'; this.style.color='#64748B';"
                 >
                     <i data-lucide="log-out" style="width: 15px; height: 15px;"></i>
                 </button>
