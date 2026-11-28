@@ -204,7 +204,7 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <FolderKanban size={18} />
-              <span>Proyek PJBL & Moderasi</span>
+              <span>Proyek dan Moderasi</span>
             </div>
             {pendingCount > 0 && (
               <span className="badge badge-warning" style={{ fontSize: '10.5px', padding: '2px 7px' }}>
@@ -291,31 +291,7 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               transition: 'all 0.15s ease',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <Sliders size={18} />
-              <span>Konfigurasi SPK SAW</span>
-            </div>
-          </button>
-
-          <button
-            onClick={() => handleNav('reports')}
-            className={`btn-nav ${activeTab === 'reports' ? 'active' : ''}`}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              padding: '10px 14px',
-              borderRadius: '12px',
-              border: activeTab === 'reports' ? '1px solid var(--color-primary-light)' : '1px solid transparent',
-              backgroundColor: activeTab === 'reports' ? 'var(--color-primary-pale)' : 'transparent',
-              color: activeTab === 'reports' ? 'var(--color-primary)' : 'var(--color-text-secondary)',
-              fontWeight: activeTab === 'reports' ? 700 : 500,
-              fontSize: '13px',
-              cursor: 'pointer',
-              textAlign: 'left',
-              transition: 'all 0.15s ease',
-            }}
-          >
+          
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <FileText size={18} />
               <span>Laporan & Ekspor IKU</span>

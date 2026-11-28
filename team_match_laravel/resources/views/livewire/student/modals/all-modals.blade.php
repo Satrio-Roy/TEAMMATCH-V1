@@ -767,58 +767,164 @@
      ========================================== -->
 @if($isEditProfileModalOpen)
     <div class="modal-overlay" wire:click.self="closeAllModals">
-        <div class="modal-content" style="max-width: 540px; padding: 26px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); padding-bottom: 12px; margin-bottom: 16px;">
-                <h3 style="font-size: 17px; font-weight: 800; color: var(--color-text-primary);">
+        <div class="modal-content" style="max-width: 620px; width: 95%; max-height: 90vh; overflow-y: auto; border-radius: 20px; padding: 26px; background: #FFFFFF; box-shadow: 0 20px 40px rgba(0,0,0,0.15);">
+            <!-- Modal Header -->
+            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #F1F5F9; padding-bottom: 14px; margin-bottom: 18px;">
+                <h3 style="font-size: 18px; font-weight: 800; color: #0F172A; margin: 0;">
                     Edit Profil Mahasiswa
                 </h3>
-                <button type="button" wire:click="closeAllModals" class="btn-icon" style="width: 32px; height: 32px;">
+                <button type="button" wire:click="closeAllModals" style="width: 34px; height: 34px; border-radius: 50%; border: 1px solid #E2E8F0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #64748B; transition: all 0.2s ease;">
                     <i data-lucide="x" style="width: 16px; height: 16px;"></i>
                 </button>
             </div>
 
-            <form wire:submit.prevent="submitEditProfile" style="display: flex; flex-direction: column; gap: 14px;">
-                <!-- Foto Profil Upload -->
+            <form wire:submit.prevent="submitEditProfile" style="display: flex; flex-direction: column; gap: 16px;">
+                <!-- 1. Foto Profil -->
                 <div>
-                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">Foto Profil:</label>
-                    <input type="file" wire:model="editAvatarFile" accept="image/*" class="input-field" style="padding: 5px; height: 38px;" />
-                    <span style="font-size: 11px; color: var(--color-text-muted);">Format: JPG, PNG, WEBP (Maks 5MB)</span>
-                    <div wire:loading wire:target="editAvatarFile" style="font-size: 11px; color: var(--color-primary); font-weight: 600; margin-top: 4px;">
+                    <label style="font-size: 13px; font-weight: 700; color: #0F172A; display: block; margin-bottom: 6px;">Foto Profil:</label>
+                    <input type="file" wire:model="editAvatarFile" accept="image/*" class="input-field" style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 7px 12px; height: 42px; background: #FFFFFF; width: 100%; box-sizing: border-box;" />
+                    <div style="font-size: 11.5px; color: #94A3B8; margin-top: 4px;">Format: JPG, PNG, WEBP (Maks 5MB)</div>
+                    <div wire:loading wire:target="editAvatarFile" style="font-size: 11.5px; color: #2563EB; font-weight: 600; margin-top: 4px;">
                         Mengunggah foto sementara...
                     </div>
                     @error('editAvatarFile')
-                        <div style="font-size: 11px; color: #DC2626; margin-top: 4px; font-weight: 600;">{{ $message }}</div>
+                        <div style="font-size: 11.5px; color: #DC2626; margin-top: 4px; font-weight: 600;">{{ $message }}</div>
                     @enderror
                     @if ($editAvatarFile)
-                        <div style="margin-top: 6px; font-size: 11.5px; color: var(--color-success); font-weight: 700;">
+                        <div style="margin-top: 6px; font-size: 11.5px; color: #16A34A; font-weight: 700;">
                             ✓ Foto baru siap disimpan: {{ $editAvatarFile->getClientOriginalName() }}
                         </div>
                     @endif
                 </div>
 
+                <!-- 2. Bio Perkenalan & Deskripsi Diri -->
                 <div>
-                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">Bio Perkenalan:</label>
-                    <textarea wire:model="editBio" rows="3" class="textarea-field" placeholder="Tuliskan minat dan keahlian utama Anda..."></textarea>
+                    <label style="font-size: 13px; font-weight: 700; color: #0F172A; display: block; margin-bottom: 6px;">Bio Perkenalan & Deskripsi Diri:</label>
+                    <textarea wire:model="editBio" rows="3" class="textarea-field" style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 14px; width: 100%; box-sizing: border-box; font-size: 13px; line-height: 1.5; color: #1E293B; background: #FFFFFF; resize: vertical;" placeholder="Mahasiswa berdedikasi tinggi dalam rekayasa perangkat lunak dan arsitektur sistem cloud."></textarea>
                 </div>
 
-                <div>
-                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">Ketersediaan Waktu (Jam per Minggu):</label>
-                    <input type="number" wire:model="editHoursAvailable" min="5" max="40" class="input-field" style="height: 38px;" />
+                <!-- 3. Program Studi & Status Ketersediaan Waktu (2 Kolom) -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+                    <div>
+                        <label style="font-size: 13px; font-weight: 700; color: #0F172A; display: block; margin-bottom: 6px;">Program Studi:</label>
+                        <select wire:model="editProdi" class="input-field" style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 9px 12px; width: 100%; height: 42px; background: #FFFFFF; font-size: 13px; color: #1E293B; box-sizing: border-box;">
+                            <option value="TRI">TRI</option>
+                            <option value="TRPL">TRPL</option>
+                            <option value="Teknik Informatika">Teknik Informatika</option>
+                            <option value="Sistem Informasi">Sistem Informasi</option>
+                            <option value="Teknik Komputer">Teknik Komputer</option>
+                            <option value="Manajemen Informatika">Manajemen Informatika</option>
+                            <option value="Agribisnis">Agribisnis</option>
+                            <option value="Teknologi Pangan">Teknologi Pangan</option>
+                            <option value="Budidaya Tanaman Perkebunan">Budidaya Tanaman Perkebunan</option>
+                            <option value="Pengelolaan Perkebunan">Pengelolaan Perkebunan</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label style="font-size: 13px; font-weight: 700; color: #0F172A; display: block; margin-bottom: 6px;">Status Ketersediaan Waktu:</label>
+                        <select wire:model="editAvailability" class="input-field" style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 9px 12px; width: 100%; height: 42px; background: #FFFFFF; font-size: 13px; color: #1E293B; box-sizing: border-box;">
+                            <option value="Tersedia (Siap Bergabung)">Tersedia (Siap Bergabung)</option>
+                            <option value="Sibuk (Fokus Proyek Lain)">Sibuk (Fokus Proyek Lain)</option>
+                            <option value="Terbuka untuk Diskusi">Terbuka untuk Diskusi</option>
+                        </select>
+                    </div>
                 </div>
 
+                <!-- 4. IPK Terakhir -->
                 <div>
-                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">Keahlian (Pisahkan koma):</label>
-                    <input type="text" wire:model="editSkillsInput" class="input-field" style="height: 38px;" placeholder="Flutter, Dart, Figma, SQL..." />
+                    <label style="font-size: 13px; font-weight: 700; color: #0F172A; display: block; margin-bottom: 6px;">IPK Terakhir (Skala 0.00 - 4.00, Interval 0.01):</label>
+                    <input type="number" step="0.01" min="0.00" max="4.00" wire:model="editGpa" class="input-field" style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 9px 14px; width: 100%; height: 42px; background: #FFFFFF; font-size: 13px; color: #1E293B; box-sizing: border-box;" placeholder="3.88" />
+                    @error('editGpa')
+                        <div style="font-size: 11.5px; color: #DC2626; margin-top: 4px; font-weight: 600;">{{ $message }}</div>
+                    @enderror
                 </div>
 
+                <!-- 5. Keahlian Utama (Pilih dari Keahlian Resmi) -->
                 <div>
-                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">Minat Topik (Pisahkan koma):</label>
-                    <input type="text" wire:model="editInterestsInput" class="input-field" style="height: 38px;" placeholder="Mobile App, AI, Healthcare, IoT..." />
+                    <label style="font-size: 13px; font-weight: 700; color: #0F172A; display: block; margin-bottom: 8px;">Keahlian Utama (Pilih dari Keahlian Resmi):</label>
+                    
+                    <!-- Selected skills badges -->
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; min-height: 28px;">
+                        @forelse($editSelectedSkills as $sk)
+                            <span style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; background-color: #EFF6FF; border: 1px solid #BFDBFE; color: #2563EB; border-radius: 999px; font-size: 12px; font-weight: 700;">
+                                <span>{{ $sk }}</span>
+                                <button type="button" wire:click="removeEditSkill('{{ $sk }}')" style="background: none; border: none; cursor: pointer; color: #2563EB; font-weight: 900; line-height: 1; padding: 0 2px; font-size: 14px;">×</button>
+                            </span>
+                        @empty
+                            <span style="font-size: 12px; color: #94A3B8; font-style: italic;">Belum ada keahlian yang dipilih</span>
+                        @endforelse
+                    </div>
+
+                    <!-- Predefined skills container -->
+                    <div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 14px; display: flex; flex-wrap: wrap; gap: 8px;">
+                        @foreach($officialSkillsList as $skill)
+                            @php
+                                $isSelected = in_array($skill, $editSelectedSkills, true);
+                            @endphp
+                            <button
+                                type="button"
+                                wire:click="toggleEditSkill('{{ $skill }}')"
+                                style="display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; transition: all 0.15s ease; {{ $isSelected ? 'background-color: #2563EB; border: 1px solid #2563EB; color: #FFFFFF; font-weight: 700;' : 'background-color: #FFFFFF; border: 1px solid #E2E8F0; color: #1E293B; font-weight: 600;' }}"
+                            >
+                                @if($isSelected)
+                                    <span style="font-size: 12px; font-weight: 900;">✓</span>
+                                @else
+                                    <span style="font-size: 13px; font-weight: 700; color: #64748B;">+</span>
+                                @endif
+                                <span>{{ $skill }}</span>
+                            </button>
+                        @endforeach
+                    </div>
                 </div>
 
-                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px;">
-                    <button type="button" wire:click="closeAllModals" class="btn btn-sm btn-outline">Batal</button>
-                    <button type="submit" class="btn btn-sm btn-primary">Simpan Profil</button>
+                <!-- 6. Tautan Eksternal -->
+                <div>
+                    <label style="font-size: 13px; font-weight: 700; color: #0F172A; display: block; margin-bottom: 6px;">Tautan Eksternal (GitHub / LinkedIn / Website, pisahkan koma):</label>
+                    <input type="text" wire:model="editExternalLinks" class="input-field" style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 9px 14px; width: 100%; height: 42px; background: #FFFFFF; font-size: 13px; color: #1E293B; box-sizing: border-box;" placeholder="http://localhost/uploads/portfolios/... atau https://github.com/..." />
+                </div>
+
+                <!-- 7. Tambah Berkas Portofolio Baru (Opsional) -->
+                <div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px;">
+                    <div style="font-size: 13px; font-weight: 700; color: #0F172A;">Tambah Berkas Portofolio Baru (Opsional):</div>
+                    
+                    <div>
+                        <input type="file" wire:model="newPortfolioFile" class="input-field" style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 6px 12px; height: 40px; background: #FFFFFF; width: 100%; box-sizing: border-box;" />
+                        <div style="font-size: 11.5px; color: #94A3B8; margin-top: 4px;">Format: PDF, DOCX, ZIP, JPG, PNG (Maks 10MB)</div>
+                        <div wire:loading wire:target="newPortfolioFile" style="font-size: 11.5px; color: #2563EB; font-weight: 600; margin-top: 4px;">
+                            Mengunggah berkas portofolio...
+                        </div>
+                        @error('newPortfolioFile')
+                            <div style="font-size: 11.5px; color: #DC2626; margin-top: 4px; font-weight: 600;">{{ $message }}</div>
+                        @enderror
+                        @if ($newPortfolioFile)
+                            <div style="margin-top: 4px; font-size: 11.5px; color: #16A34A; font-weight: 700;">
+                                ✓ Berkas baru dipilih: {{ $newPortfolioFile->getClientOriginalName() }}
+                            </div>
+                        @endif
+                    </div>
+
+                    <div>
+                        <input type="text" wire:model="newPortfolioTitle" placeholder="Judul Portofolio / Proyek" style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 9px 14px; width: 100%; height: 40px; background: #FFFFFF; font-size: 13px; color: #1E293B; box-sizing: border-box;" />
+                    </div>
+
+                    <div>
+                        <input type="text" wire:model="newPortfolioUrl" placeholder="Atau cantumkan URL Tautan (opsional jika upload berkas)" style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 9px 14px; width: 100%; height: 40px; background: #FFFFFF; font-size: 13px; color: #1E293B; box-sizing: border-box;" />
+                    </div>
+
+                    <div>
+                        <input type="text" wire:model="newPortfolioDesc" placeholder="Keterangan singkat luaran portofolio..." style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 9px 14px; width: 100%; height: 40px; background: #FFFFFF; font-size: 13px; color: #1E293B; box-sizing: border-box;" />
+                    </div>
+                </div>
+
+                <!-- Footer Buttons -->
+                <div style="display: flex; justify-content: flex-end; align-items: center; gap: 12px; margin-top: 10px; padding-top: 14px; border-top: 1px solid #F1F5F9;">
+                    <button type="button" wire:click="closeAllModals" style="padding: 9px 22px; border-radius: 999px; background-color: #FFFFFF; border: 1px solid #E2E8F0; color: #1E293B; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s ease;">
+                        Batal
+                    </button>
+                    <button type="submit" style="padding: 9px 24px; border-radius: 999px; background-color: #2563EB; border: none; color: #FFFFFF; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25); transition: all 0.2s ease;">
+                        Simpan Perubahan Profil
+                    </button>
                 </div>
             </form>
         </div>

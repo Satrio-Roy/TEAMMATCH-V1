@@ -49,14 +49,6 @@ export const SawConfigView: React.FC = () => {
     <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
       {/* Top Header */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
-        <div>
-          <h2 style={{ fontSize: '20px', fontWeight: 900, color: 'var(--color-text-primary)', letterSpacing: '-0.3px' }}>
-            Konfigurasi Algoritma SPK SAW (Simple Additive Weighting)
-          </h2>
-          <p style={{ fontSize: '12.5px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
-            Atur pembobotan 6 kriteria matching rekomendasi tim dan uji kalkulasi matriks secara real-time.
-          </p>
-        </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <span style={{ fontSize: '12.5px', color: 'var(--color-text-secondary)', fontWeight: 600 }}>

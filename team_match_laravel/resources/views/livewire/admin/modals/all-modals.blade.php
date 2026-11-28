@@ -254,6 +254,49 @@
                     </div>
                 </div>
 
+                @if(!empty($stu->portfolio_items))
+                    <div style="margin-bottom: 16px;">
+                        <h5 style="font-size: 12.5px; font-weight: 800; color: var(--color-text-primary); margin-bottom: 6px;">Portofolio & Sertifikat:</h5>
+                        <div style="display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto;">
+                            @foreach($stu->portfolio_items as $porto)
+                                @php
+                                    $portoUrl = $porto['file_url'] ?? $porto['link'] ?? '';
+                                    $portoTitle = $porto['title'] ?? 'Dokumen Portofolio';
+                                    $isPdf = str_contains(strtolower($portoUrl), '.pdf') || str_contains(strtolower($porto['file_name'] ?? ''), '.pdf');
+                                @endphp
+                                <div style="display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--color-bg-secondary, #f8fafc); border-radius: 6px; border: 1px solid var(--color-border, #e2e8f0);">
+                                    <div style="display: flex; align-items: center; gap: 8px; overflow: hidden;">
+                                        <span style="font-size: 11px; padding: 2px 6px; border-radius: 4px; font-weight: 700; background: {{ $isPdf ? '#fee2e2' : '#e0e7ff' }}; color: {{ $isPdf ? '#b91c1c' : '#4338ca' }};">
+                                            {{ $isPdf ? 'PDF' : 'LINK' }}
+                                        </span>
+                                        <span style="font-size: 12px; font-weight: 600; color: var(--color-text-primary); text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">
+                                            {{ $portoTitle }}
+                                        </span>
+                                    </div>
+                                    @if($portoUrl)
+                                        <a href="{{ $portoUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-xs btn-outline" style="font-size: 11px; padding: 2px 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+                                            Lihat <i data-lucide="external-link" style="width: 12px; height: 12px;"></i>
+                                        </a>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                @if(!empty($stu->portfolio_links))
+                    <div style="margin-bottom: 20px;">
+                        <h5 style="font-size: 12.5px; font-weight: 800; color: var(--color-text-primary); margin-bottom: 6px;">Tautan Eksternal / Portofolio:</h5>
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                            @foreach($stu->portfolio_links as $tLink)
+                                <a href="{{ $tLink }}" target="_blank" rel="noopener noreferrer" style="font-size: 11px; color: var(--color-primary); text-decoration: underline; word-break: break-all;">
+                                    {{ $tLink }}
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
                 <div style="display: flex; justify-content: flex-end;">
                     <button wire:click="closeAllModals" class="btn btn-sm btn-outline">
                         Tutup

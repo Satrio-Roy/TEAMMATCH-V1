@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import type {
   AdminTab,
   ProjectItem,
+  ProjectMember,
   StudentProfile,
   PortfolioItem,
   CompetitionItem,
@@ -23,60 +24,245 @@ interface ApiProject {
   tanggal_buat: string | null;
   nama_pembuat: string | null;
   email_pembuat: string | null;
+  nama_kategori?: string | null;
+  poster_url?: string | null;
+  prodi?: string | null;
+  jurusan?: string | null;
+  jurusan_pembuat?: string | null;
+  program_studi?: string | null;
+  target_programs?: string[] | null;
+  target_cohorts?: number[] | null;
+  member_slots?: number | null;
+  filled_slots?: number | null;
+  deadline?: string | null;
+  required_skills?: string[] | null;
+  members?: Array<{
+    student_id?: string | number;
+    id?: string | number;
+    student_name?: string;
+    name?: string;
+    role?: string;
+    avatar_url?: string | null;
+  }> | null;
 }
 
-const mapApiProject = (project: ApiProject): ProjectItem => ({
-  id: String(project.id),
-  title: project.nama_proyek,
-  description: project.deskripsi || '',
-  category: project.kategori_id
-    ? String(project.kategori_id)
-    : 'Belum ditentukan',
-  ownerId: String(project.pembuat_id),
-  ownerName: project.nama_pembuat || 'Tidak diketahui',
-  prodi: '-',
-  posterUrl: null,
-  memberSlots: 0,
-  filledSlots: 0,
-  deadline: '-',
-  status: project.status === 'aktif' ? 'open' : 'pending',
-  urgency: 'none',
-  targetPrograms: [],
-  targetCohorts: [],
-  criteriaWeights: DEFAULT_SAW_WEIGHTS,
-  requiredSkills: [],
-  members: [],
-});
+const mapApiProject = (project: ApiProject): ProjectItem => {
+  let posterUrl = project.poster_url || null;
+  if (posterUrl && !posterUrl.startsWith('http')) {
+    posterUrl = `http://127.0.0.1:8000/${posterUrl.replace(/^\/+/, '')}`;
+  }
+
+  const prodiStr = project.prodi || project.jurusan || project.program_studi || project.jurusan_pembuat || '-';
+  const membersList: ProjectMember[] = Array.isArray(project.members)
+    ? project.members.map((m) => ({
+        id: String(m.student_id || m.id || ''),
+        name: m.student_name || m.name || 'Anggota Tim',
+        role: m.role || 'Anggota Tim',
+      }))
+    : [];
+
+  let deadlineStr = '-';
+  if (project.deadline) {
+    deadlineStr = project.deadline;
+  } else if (project.tanggal_buat) {
+    try {
+      deadlineStr = new Date(project.tanggal_buat).toLocaleDateString('id-ID', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+      });
+    } catch {
+      deadlineStr = project.tanggal_buat;
+    }
+  }
+
+  return {
+    id: String(project.id),
+    title: project.nama_proyek,
+    description: project.deskripsi || '',
+    category: project.nama_kategori || (project.kategori_id ? `Kategori #${project.kategori_id}` : 'Umum'),
+    ownerId: String(project.pembuat_id),
+    ownerName: project.nama_pembuat || 'Tidak diketahui',
+    prodi: prodiStr,
+    posterUrl: posterUrl,
+    memberSlots: Number(project.member_slots || 4),
+    filledSlots: Number(project.filled_slots || membersList.length || 0),
+    deadline: deadlineStr,
+    status: (project.status === 'aktif' || project.status === 'open' || project.status === 'approved') ? 'open' : 'pending',
+    urgency: 'none',
+    targetPrograms: Array.isArray(project.target_programs) && project.target_programs.length > 0 ? project.target_programs : [prodiStr],
+    targetCohorts: Array.isArray(project.target_cohorts) ? project.target_cohorts : [2024],
+    criteriaWeights: DEFAULT_SAW_WEIGHTS,
+    requiredSkills: Array.isArray(project.required_skills) ? project.required_skills : [],
+    members: membersList,
+  };
+};
+
+interface ApiPortfolioRaw {
+  id?: string;
+  title?: string;
+  link?: string;
+  file_url?: string;
+  imageUrl?: string;
+  file_name?: string;
+  type?: string;
+  description?: string;
+  uploaded_at?: string;
+  date?: string;
+  verification_status?: string;
+  status?: string;
+  reviewer_notes?: string;
+  verified_at?: string;
+  verified_by?: string;
+}
 
 interface ApiStudent {
-  id: number;
-  nim: string;
-  jurusan: string;
-  angkatan: number;
-  nama: string;
-  email: string;
-  avatar_url?: string;
+  id: number | string;
+  user_id?: number;
+  nim?: string;
+  nama?: string;
+  full_name?: string;
+  email?: string;
+  jurusan?: string;
+  study_program?: string;
+  angkatan?: number;
+  cohort_year?: number;
   foto_profil?: string;
+  avatar_url?: string;
+  avatar?: string;
+  bio?: string;
+  ipk?: number | string;
+  gpa?: number | string;
+  skills?: string[] | string;
+  keahlian?: string[] | string;
+  interests?: string[] | string;
+  minat?: string[] | string;
+  ketersediaan?: string;
+  availability?: string;
+  status_team?: string;
+  active_project_id?: string | null;
+  active_project_name?: string | null;
+  portfolio_items?: ApiPortfolioRaw[];
+  portofolio?: string | ApiPortfolioRaw[];
 }
 
-const mapApiStudent = (student: ApiStudent): StudentProfile => ({
-  id: String(student.id),
-  nim: student.nim,
-  name: student.nama,
-  prodi: student.jurusan,
-  cohort: student.angkatan,
+const normalizeVerificationStatus = (status?: string): 'unsubmitted' | 'pending' | 'verified' | 'revision' => {
+  const s = (status || '').toLowerCase().trim();
+  if (s === 'terverifikasi' || s === 'verified') return 'verified';
+  if (s === 'revisi' || s === 'revision') return 'revision';
+  if (s === 'menunggu' || s === 'pending') return 'pending';
+  return 'pending';
+};
 
-  // Data berikut belum tersedia dari API.
-  gpa: 0,
-  skills: [],
-  interests: [],
-  availability: 'Tersedia',
-  projectCount: 0,
-  statusTeam: 'Belum Ada Tim',
-  activeProjectId: null,
-  avatar: student.avatar_url || student.foto_profil || '',
-  email: student.email,
-});
+const mapApiStudent = (student: ApiStudent): StudentProfile => {
+  // Parsing skills
+  let skillsArr: string[] = [];
+  if (Array.isArray(student.skills)) {
+    skillsArr = student.skills;
+  } else if (typeof student.skills === 'string') {
+    skillsArr = student.skills.split(',').map((s) => s.trim()).filter(Boolean);
+  } else if (typeof student.keahlian === 'string') {
+    skillsArr = student.keahlian.split(',').map((s) => s.trim()).filter(Boolean);
+  }
+
+  // Parsing interests
+  let interestsArr: string[] = [];
+  if (Array.isArray(student.interests)) {
+    interestsArr = student.interests;
+  } else if (typeof student.interests === 'string') {
+    interestsArr = student.interests.split(',').map((s) => s.trim()).filter(Boolean);
+  } else if (typeof student.minat === 'string') {
+    interestsArr = student.minat.split(',').map((s) => s.trim()).filter(Boolean);
+  }
+
+  // Parsing availability
+  let avail: 'Tersedia' | 'Sibuk' | 'Terbatas' = 'Tersedia';
+  const availStr = (student.availability || student.ketersediaan || '').toLowerCase();
+  if (availStr === 'sibuk') avail = 'Sibuk';
+  else if (availStr === 'terbatas') avail = 'Terbatas';
+
+  // Parsing GPA
+  const gpaVal = Number(student.gpa ?? student.ipk ?? 3.5);
+
+  // Parsing Avatar URL
+  let avatarUrl = student.avatar_url || student.foto_profil || student.avatar || '';
+  if (avatarUrl && !avatarUrl.startsWith('http')) {
+    avatarUrl = `http://127.0.0.1:8000/${avatarUrl.replace(/^\/+/, '')}`;
+  }
+
+  // Parsing Portfolios
+  let rawPortos: ApiPortfolioRaw[] = [];
+  if (Array.isArray(student.portfolio_items)) {
+    rawPortos = student.portfolio_items;
+  } else if (typeof student.portofolio === 'string' && student.portofolio.startsWith('[')) {
+    try {
+      rawPortos = JSON.parse(student.portofolio);
+    } catch {
+      rawPortos = [];
+    }
+  }
+
+  const portfolioItems: PortfolioItem[] = rawPortos.map((p, idx) => {
+    let pLink = p.file_url || p.link || '';
+    if (pLink && !pLink.startsWith('http')) {
+      pLink = `http://127.0.0.1:8000/${pLink.replace(/^\/+/, '')}`;
+    }
+    const isImage = /\.(jpeg|jpg|png|webp|gif)$/i.test(pLink);
+    return {
+      id: p.id || `porto-${student.id}-${idx}`,
+      title: p.title || p.file_name || 'Portofolio Mahasiswa',
+      imageUrl: isImage ? pLink : p.imageUrl,
+      link: pLink,
+      description: p.description || '',
+      date: p.uploaded_at || p.date || new Date().toISOString(),
+      verificationStatus: normalizeVerificationStatus(p.verification_status || p.status),
+      reviewerNotes: p.reviewer_notes || '',
+      verifiedAt: p.verified_at,
+    };
+  });
+
+  // Calculate overall portfolio verification status
+  let overallVerification: 'unsubmitted' | 'pending' | 'verified' | 'revision' = 'unsubmitted';
+  if (portfolioItems.length > 0) {
+    if (portfolioItems.some((i) => i.verificationStatus === 'pending')) {
+      overallVerification = 'pending';
+    } else if (portfolioItems.some((i) => i.verificationStatus === 'revision')) {
+      overallVerification = 'revision';
+    } else if (portfolioItems.every((i) => i.verificationStatus === 'verified')) {
+      overallVerification = 'verified';
+    } else {
+      overallVerification = 'pending';
+    }
+  }
+
+  // Status Team
+  let statusTeam: 'Ketua Tim' | 'Anggota Tim' | 'Belum Ada Tim' = 'Belum Ada Tim';
+  const stStr = (student.status_team || '').trim();
+  if (stStr === 'Ketua Tim' || stStr === 'Pembuat Proyek') {
+    statusTeam = 'Ketua Tim';
+  } else if (stStr === 'Anggota Tim') {
+    statusTeam = 'Anggota Tim';
+  }
+
+  return {
+    id: String(student.id || student.user_id),
+    nim: student.nim || '-',
+    name: student.nama || student.full_name || 'Mahasiswa',
+    prodi: student.jurusan || student.study_program || 'Teknik Informatika',
+    cohort: Number(student.angkatan || student.cohort_year || 2024),
+    gpa: isNaN(gpaVal) ? 3.5 : gpaVal,
+    skills: skillsArr,
+    interests: interestsArr,
+    availability: avail,
+    projectCount: statusTeam === 'Belum Ada Tim' ? 0 : 1,
+    statusTeam,
+    activeProjectId: student.active_project_id || null,
+    avatar: avatarUrl,
+    email: student.email || '',
+    portfolioItems,
+    portfolioVerificationStatus: overallVerification,
+  };
+};
 
 interface AdminContextType {
   // Auth
@@ -1026,58 +1212,117 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setPortfolioReviewModalData(null);
   };
 
-  const verifyStudentPortfolio = (studentId: string, portfolioId: string) => {
-    setStudents((prev) =>
-      prev.map((student) => {
-        if (student.id !== studentId) return student;
-        const currentItems = student.portfolioItems || [];
-        const updatedItems = currentItems.map((p) =>
-          p.id === portfolioId
-            ? {
-              ...p,
-              verificationStatus: 'verified' as const,
-              reviewerNotes: 'Portofolio telah disetujui (ACC) dan divalidasi resmi oleh Dosen Pembimbing.',
-              verifiedAt: new Date().toISOString(),
-            }
-            : p
-        );
-        const hasOtherPending = updatedItems.some((i) => i.verificationStatus === 'pending');
-        return {
-          ...student,
-          portfolioItems: updatedItems,
-          portfolioVerificationStatus: hasOtherPending ? ('pending' as const) : ('verified' as const),
-        };
-      })
-    );
-    addLog('Verifikasi Portofolio', `Menyetujui portofolio karya mahasiswa (${studentId})`, 'success');
-    showToast('Portofolio mahasiswa berhasil diverifikasi (ACC)!', 'success');
-    closePortfolioReviewModal();
+  const verifyStudentPortfolio = async (studentId: string, portfolioId: string) => {
+    try {
+      const response = await fetch(`${API_URL}/admin/portofolio/verify`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify({
+          student_id: studentId,
+          portfolio_id: portfolioId,
+          status: 'terverifikasi',
+          reviewer_notes: 'Portofolio telah disetujui (ACC) dan divalidasi resmi oleh Administrator PJBL.',
+        }),
+      });
+
+      if (!response.ok) {
+        const errJson = await response.json().catch(() => ({}));
+        throw new Error(errJson.message || 'Gagal memverifikasi portofolio ke backend');
+      }
+
+      setStudents((prev) =>
+        prev.map((student) => {
+          if (student.id !== studentId) return student;
+          const currentItems = student.portfolioItems || [];
+          const updatedItems = currentItems.map((p) =>
+            p.id === portfolioId
+              ? {
+                ...p,
+                verificationStatus: 'verified' as const,
+                reviewerNotes: 'Portofolio telah disetujui (ACC) dan divalidasi resmi oleh Administrator PJBL.',
+                verifiedAt: new Date().toISOString(),
+              }
+              : p
+          );
+          const hasOtherPending = updatedItems.some((i) => i.verificationStatus === 'pending');
+          const hasRevision = updatedItems.some((i) => i.verificationStatus === 'revision');
+          return {
+            ...student,
+            portfolioItems: updatedItems,
+            portfolioVerificationStatus: hasOtherPending
+              ? ('pending' as const)
+              : hasRevision
+              ? ('revision' as const)
+              : ('verified' as const),
+          };
+        })
+      );
+      addLog('Verifikasi Portofolio', `Menyetujui portofolio karya mahasiswa (${studentId})`, 'success');
+      showToast('Portofolio mahasiswa berhasil diverifikasi (ACC)!', 'success');
+      closePortfolioReviewModal();
+    } catch (err: any) {
+      console.error('Error verifying portfolio:', err);
+      showToast(err.message || 'Gagal menyimpan verifikasi portofolio ke server.', 'error');
+    }
   };
 
-  const requestStudentPortfolioRevision = (studentId: string, portfolioId: string, notes: string) => {
-    setStudents((prev) =>
-      prev.map((student) => {
-        if (student.id !== studentId) return student;
-        const currentItems = student.portfolioItems || [];
-        const updatedItems = currentItems.map((p) =>
-          p.id === portfolioId
-            ? {
-              ...p,
-              verificationStatus: 'revision' as const,
-              reviewerNotes: notes || 'Mohon perbaiki berkas portofolio atau periksa izin tautan eksternal Anda.',
-            }
-            : p
-        );
-        return {
-          ...student,
-          portfolioItems: updatedItems,
-          portfolioVerificationStatus: 'revision' as const,
-        };
-      })
-    );
-    addLog('Revisi Portofolio', `Meminta revisi portofolio mahasiswa (${studentId}): ${notes}`, 'warning');
-    showToast('Permintaan revisi portofolio telah dikirimkan ke mahasiswa.', 'info');
-    closePortfolioReviewModal();
+  const requestStudentPortfolioRevision = async (studentId: string, portfolioId: string, notes: string) => {
+    if (!notes || !notes.trim()) {
+      showToast('Alasan revisi wajib diisi oleh Admin.', 'error');
+      return;
+    }
+
+    try {
+      const response = await fetch(`${API_URL}/admin/portofolio/verify`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify({
+          student_id: studentId,
+          portfolio_id: portfolioId,
+          status: 'revisi',
+          reviewer_notes: notes.trim(),
+        }),
+      });
+
+      if (!response.ok) {
+        const errJson = await response.json().catch(() => ({}));
+        throw new Error(errJson.message || 'Gagal mengirim revisi portofolio ke backend');
+      }
+
+      setStudents((prev) =>
+        prev.map((student) => {
+          if (student.id !== studentId) return student;
+          const currentItems = student.portfolioItems || [];
+          const updatedItems = currentItems.map((p) =>
+            p.id === portfolioId
+              ? {
+                ...p,
+                verificationStatus: 'revision' as const,
+                reviewerNotes: notes.trim(),
+                verifiedAt: new Date().toISOString(),
+              }
+              : p
+          );
+          return {
+            ...student,
+            portfolioItems: updatedItems,
+            portfolioVerificationStatus: 'revision' as const,
+          };
+        })
+      );
+      addLog('Revisi Portofolio', `Meminta revisi portofolio mahasiswa (${studentId}): ${notes}`, 'warning');
+      showToast('Permintaan revisi portofolio telah dikirimkan ke mahasiswa.', 'info');
+      closePortfolioReviewModal();
+    } catch (err: any) {
+      console.error('Error requesting portfolio revision:', err);
+      showToast(err.message || 'Gagal menyimpan permintaan revisi ke server.', 'error');
+    }
   };
 
   const closeAllModals = () => {

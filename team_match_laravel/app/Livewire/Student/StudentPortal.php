@@ -18,6 +18,7 @@ use App\Models\Profile;
 use App\Services\SawCalculationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Livewire\WithFileUploads;
 use Livewire\Attributes\Locked;
@@ -126,9 +127,39 @@ class StudentPortal extends Component
     public bool $isEditProfileModalOpen = false;
     public $editAvatarFile = null;
     public string $editBio = '';
-    public int $editHoursAvailable = 15;
-    public string $editSkillsInput = '';
-    public string $editInterestsInput = '';
+    public string $editProdi = 'TRI';
+    public string $editAvailability = 'Tersedia (Siap Bergabung)';
+    public string $editGpa = '3.50';
+    public array $editSelectedSkills = [];
+    public string $editExternalLinks = '';
+
+    // Berkas Portofolio Baru (di dalam modal Edit Profile)
+    public $newPortfolioFile = null;
+    public string $newPortfolioTitle = '';
+    public string $newPortfolioUrl = '';
+    public string $newPortfolioDesc = '';
+
+    public array $officialSkillsList = [
+        'Backend',
+        'Frontend',
+        'UI/UX',
+        'Mobile Dev',
+        'Flutter',
+        'IoT',
+        'Machine Learning',
+        'Data Science',
+        'DevOps',
+        'Analisis kualitas pangan',
+        'Pengolahan produk pangan',
+        'Budidaya tanaman',
+        'Kultur jaringan tanaman',
+        'Manajemen budidaya perkebunan',
+        'Pengendalian hama tanaman',
+        'Perhitungan pajak',
+        'Penyusunan laporan keuangan',
+        'Analisis usaha tani',
+        'Manajemen pemasaran produk pertanian',
+    ];
 
     // Competitions Filters
     public string $compCategoryFilter = 'Semua';
@@ -780,10 +811,40 @@ class StudentPortal extends Component
     {
         $curr = Student::find($this->currentStudentId);
         $this->editBio = $curr->bio ?? '';
-        $this->editSkillsInput = implode(', ', $curr->skills ?? []);
-        $this->editInterestsInput = implode(', ', $curr->interests ?? []);
+        $this->editProdi = $curr->prodi ?? 'TRI';
+
+        $avail = $curr->availability ?? 'Tersedia';
+        if (str_contains(strtolower($avail), 'sibuk')) {
+            $this->editAvailability = 'Sibuk (Fokus Proyek Lain)';
+        } elseif (str_contains(strtolower($avail), 'diskusi') || str_contains(strtolower($avail), 'terbatas')) {
+            $this->editAvailability = 'Terbuka untuk Diskusi';
+        } else {
+            $this->editAvailability = 'Tersedia (Siap Bergabung)';
+        }
+
+        $this->editGpa = number_format($curr->gpa ?? 3.50, 2, '.', '');
+        $this->editSelectedSkills = $curr->skills ?? [];
+        $this->editExternalLinks = !empty($curr->portfolio_links) ? implode(', ', $curr->portfolio_links) : '';
         $this->editAvatarFile = null;
+        $this->newPortfolioFile = null;
+        $this->newPortfolioTitle = '';
+        $this->newPortfolioUrl = '';
+        $this->newPortfolioDesc = '';
         $this->isEditProfileModalOpen = true;
+    }
+
+    public function toggleEditSkill(string $skill): void
+    {
+        if (in_array($skill, $this->editSelectedSkills, true)) {
+            $this->editSelectedSkills = array_values(array_diff($this->editSelectedSkills, [$skill]));
+        } else {
+            $this->editSelectedSkills[] = $skill;
+        }
+    }
+
+    public function removeEditSkill(string $skill): void
+    {
+        $this->editSelectedSkills = array_values(array_diff($this->editSelectedSkills, [$skill]));
     }
 
     protected function saveUploadedFile($file, string $destinationDir, string $targetFilename): string
@@ -822,10 +883,16 @@ class StudentPortal extends Component
     {
         $this->validate([
             'editAvatarFile' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'newPortfolioFile' => 'nullable|file|mimes:pdf,docx,zip,jpeg,png,jpg,webp|max:10240',
+            'editGpa' => 'nullable|numeric|min:0|max:4.00',
         ], [
             'editAvatarFile.image' => 'Berkas foto profil harus berupa file gambar valid.',
             'editAvatarFile.mimes' => 'Format foto profil yang diizinkan adalah JPG, JPEG, PNG, atau WEBP.',
             'editAvatarFile.max' => 'Ukuran foto profil tidak boleh melebihi 5 MB.',
+            'newPortfolioFile.max' => 'Ukuran berkas portofolio tidak boleh melebihi 10 MB.',
+            'editGpa.numeric' => 'IPK harus berupa angka numerik valid.',
+            'editGpa.min' => 'IPK minimal adalah 0.00.',
+            'editGpa.max' => 'IPK maksimal adalah 4.00.',
         ]);
 
         $curr = Student::find($this->currentStudentId);
@@ -853,17 +920,133 @@ class StudentPortal extends Component
                 }
             }
 
-            $skills = array_filter(array_map('trim', explode(',', $this->editSkillsInput)));
-            Profile::updateOrCreate(
-                ['user_id' => $curr->id],
-                [
-                    'bio' => $this->editBio,
-                    'keahlian' => implode(', ', $skills),
-                ],
-            );
+            // Update prodi pada tabel mahasiswa
+            DB::table('mahasiswa')->where('id', $userId)->update([
+                'jurusan' => $this->editProdi,
+            ]);
+
+            // Map availability
+            $rawAvail = 'tersedia';
+            if (str_contains(strtolower($this->editAvailability), 'sibuk')) {
+                $rawAvail = 'sibuk';
+            } elseif (str_contains(strtolower($this->editAvailability), 'diskusi') || str_contains(strtolower($this->editAvailability), 'terbatas')) {
+                $rawAvail = 'terbatas';
+            }
+
+            // Update profil & extra
+            $profile = Profile::firstOrNew(['user_id' => $userId]);
+            $extra = [];
+            if (!empty($profile->pengalaman)) {
+                $decoded = json_decode($profile->pengalaman, true);
+                if (is_array($decoded)) {
+                    $extra = $decoded;
+                } else {
+                    $extra['deskripsi'] = $profile->pengalaman;
+                }
+            }
+
+            $gpaFloat = (float) ($this->editGpa ?: 3.50);
+            $extra['ketersediaan'] = $rawAvail;
+            $extra['ipk'] = $gpaFloat;
+            $extra['tautan'] = $this->editExternalLinks;
+
+            $profile->bio = $this->editBio;
+            $profile->keahlian = implode(', ', $this->editSelectedSkills);
+            $profile->pengalaman = json_encode($extra);
+
+            if (Schema::hasColumn('profil', 'ipk')) {
+                $profile->ipk = $gpaFloat;
+            }
+            if (Schema::hasColumn('profil', 'ketersediaan')) {
+                $profile->ketersediaan = $rawAvail;
+            }
+            if (Schema::hasColumn('profil', 'tautan')) {
+                $profile->tautan = $this->editExternalLinks;
+            }
+
+            // Simpan Berkas Portofolio Baru (Opsional)
+            if ($this->newPortfolioFile || !empty(trim($this->newPortfolioTitle)) || !empty(trim($this->newPortfolioUrl))) {
+                $uploadedPortoPath = null;
+                $uploadedPortoUrl = null;
+
+                if ($this->newPortfolioFile) {
+                    $ext = strtolower($this->newPortfolioFile->getClientOriginalExtension() ?: 'pdf');
+                    $filename = 'porto_' . $userId . '_' . time() . '_' . Str::random(6) . '.' . $ext;
+                    $dest = public_path('uploads/portfolios');
+                    $this->saveUploadedFile($this->newPortfolioFile, $dest, $filename);
+                    $uploadedPortoPath = 'uploads/portfolios/' . $filename;
+                    $uploadedPortoUrl = asset($uploadedPortoPath);
+                }
+
+                $portoLink = !empty(trim($this->newPortfolioUrl)) ? trim($this->newPortfolioUrl) : ($uploadedPortoUrl ?: '');
+                $title = !empty(trim($this->newPortfolioTitle)) ? trim($this->newPortfolioTitle) : 'Portofolio / Proyek Baru';
+                $desc = !empty(trim($this->newPortfolioDesc)) ? trim($this->newPortfolioDesc) : 'Luaran portofolio mahasiswa';
+
+                $rawExistingPorto = $profile->portofolio;
+                $items = [];
+                if (!empty($rawExistingPorto)) {
+                    $decodedItems = json_decode($rawExistingPorto, true);
+                    if (is_array($decodedItems)) {
+                        $items = $decodedItems;
+                    }
+                }
+
+                $isImg = false;
+                if ($uploadedPortoPath) {
+                    $ext = pathinfo($uploadedPortoPath, PATHINFO_EXTENSION);
+                    $isImg = in_array(strtolower($ext), ['jpg', 'jpeg', 'png', 'webp']);
+                }
+
+                $newPorto = [
+                    'id' => 'porto_' . time() . '_' . Str::random(5),
+                    'title' => $title,
+                    'description' => $desc,
+                    'link' => $portoLink,
+                    'file_url' => $uploadedPortoUrl ?: $portoLink,
+                    'imageUrl' => $isImg ? $uploadedPortoUrl : null,
+                    'date' => now()->format('Y-m-d'),
+                    'verification_status' => 'menunggu',
+                    'status' => 'menunggu',
+                ];
+
+                $items[] = $newPorto;
+                $profile->portofolio = json_encode($items);
+
+                if (Schema::hasTable('portofolio')) {
+                    DB::table('portofolio')->insert([
+                        'user_id' => $userId,
+                        'judul' => $title,
+                        'deskripsi' => $desc,
+                        'file_path' => $uploadedPortoPath,
+                        'link' => $portoLink,
+                        'status' => 'menunggu',
+                        'created_at' => now(),
+                    ]);
+                }
+            }
+
+            $profile->save();
+
+            // Update students table if exists
+            if (Schema::hasTable('students')) {
+                DB::table('students')->where('id', (string) $userId)->orWhere('id', 'student-' . $userId)->update([
+                    'prodi' => $this->editProdi,
+                    'availability' => match ($rawAvail) {
+                        'sibuk' => 'Sibuk',
+                        'terbatas' => 'Terbatas',
+                        default => 'Tersedia',
+                    },
+                    'gpa' => $gpaFloat,
+                    'skills' => json_encode($this->editSelectedSkills),
+                ]);
+            }
 
             $this->editAvatarFile = null;
-            $this->showToast('Profil dan foto berhasil diperbarui!');
+            $this->newPortfolioFile = null;
+            $this->newPortfolioTitle = '';
+            $this->newPortfolioUrl = '';
+            $this->newPortfolioDesc = '';
+            $this->showToast('Profil berhasil diperbarui!');
         }
         $this->isEditProfileModalOpen = false;
     }
