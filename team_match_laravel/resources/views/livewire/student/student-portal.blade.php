@@ -47,7 +47,6 @@
             @else
                 @include('livewire.student.tabs.home')
             @endif
-            </div>
         </main>
     </div>
     @else
@@ -62,5 +61,6 @@
 
     <!-- Modals & Toasts -->
     @include('livewire.student.modals.all-modals')
+    @include('livewire.student.modals.password-modal')
     @include('livewire.admin.partials.toasts')
 </div>
