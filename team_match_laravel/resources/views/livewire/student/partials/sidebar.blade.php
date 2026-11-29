@@ -1,81 +1,73 @@
-<aside class="app-sidebar">
+<aside class="app-sidebar" style="width: 195px; min-width: 195px; max-width: 195px; background: #FFFFFF; border-right: 1px solid #E5E9F2; font-family: 'Inter', system-ui, sans-serif;">
     <!-- Top Fixed: Brand & Quick Action -->
     <div style="flex-shrink: 0;">
         <!-- Brand Header -->
-        <div style="padding: 18px 20px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border-subtle);">
-            <div wire:click="setTab('home')" style="display: flex; align-items: center; gap: 12px; cursor: pointer; user-select: none;">
-                <div style="width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-weight: 900; font-size: 16px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);">
-                    TM
+        <div style="padding: 16px 14px 12px; display: flex; align-items: center; justify-content: space-between;">
+            <div wire:click="setTab('home')" style="display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none;">
+                <div style="width: 34px; height: 34px; border-radius: 9px; background: #E8F0FE; display: flex; align-items: center; justify-content: center; color: #2563EB; flex-shrink: 0;">
+                    <i data-lucide="user" style="width: 18px; height: 18px; stroke-width: 2.2;"></i>
                 </div>
-                <div>
-                    <div style="display: flex; align-items: center; gap: 6px;">
-                        <span style="font-size: 17px; font-weight: 800; color: var(--color-text-primary); letter-spacing: -0.4px; line-height: 1.2;">
-                            TeamMatch
-                        </span>
-                        <span class="badge badge-primary" style="font-size: 9.5px; padding: 2px 6px; font-weight: 700;">
-                            PJBL
-                        </span>
+                <div style="min-width: 0;">
+                    <div style="font-size: 14.5px; font-weight: 800; color: #0F172A; letter-spacing: -0.3px; line-height: 1.2;">
+                        TeamMatch
                     </div>
-                    <div style="font-size: 11px; font-weight: 600; color: var(--color-text-secondary); margin-top: 1px;">
+                    <div style="font-size: 10px; font-weight: 500; color: #64748B; margin-top: 1px; white-space: nowrap;">
                         Portal Mahasiswa
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Quick CTA: Buat Proyek Baru -->
-        <div style="padding: 14px 16px 6px;">
+        <!-- Quick CTA: + Buat Proyek Baru -->
+        <div style="padding: 4px 12px 10px;">
             <button
                 type="button"
                 wire:click="openProjectForm"
-                class="btn btn-primary"
-                style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.28); font-size: 13px; font-weight: 700; padding: 10px 14px; border-radius: 12px;"
+                style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 6px; background-color: #2563EB; color: #FFFFFF; font-size: 12px; font-weight: 700; padding: 8px 10px; border-radius: 8px; border: none; cursor: pointer; transition: background-color 0.15s ease;"
+                onmouseenter="this.style.backgroundColor='#1D4ED8';"
+                onmouseleave="this.style.backgroundColor='#2563EB';"
             >
-                <i data-lucide="plus-circle" style="width: 17px; height: 17px;"></i>
+                <i data-lucide="plus" style="width: 14px; height: 14px; stroke-width: 2.5;"></i>
                 <span>Buat Proyek Baru</span>
             </button>
         </div>
     </div>
 
     <!-- Middle Scrollable: Grouped Navigation -->
-    <div class="sidebar-nav-scroll">
-        <nav style="padding: 10px 12px 20px; display: flex; flex-direction: column; gap: 16px;">
-            <!-- Grup 1: Menu Utama -->
+    <div class="sidebar-nav-scroll" style="scrollbar-width: thin;">
+        <nav style="padding: 4px 8px 16px; display: flex; flex-direction: column; gap: 14px;">
+            <!-- Grup 1: MENU UTAMA -->
             <div>
-                <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted); padding: 2px 10px 6px;">
-                    Menu Utama
+                <div style="font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #94A3B8; padding: 2px 8px 5px;">
+                    MENU UTAMA
                 </div>
-                <div style="display: flex; flex-direction: column; gap: 3px;">
+                <div style="display: flex; flex-direction: column; gap: 2px;">
                     <button
                         wire:click="setTab('home')"
-                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'home' ? 'var(--color-primary-pale)' : 'transparent' }}; color: {{ $activeTab === 'home' ? 'var(--color-primary)' : 'var(--color-text-secondary)' }};"
+                        style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; border: none; font-size: 12px; font-weight: {{ $activeTab === 'home' ? '700' : '500' }}; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'home' ? '#E8F0FE' : 'transparent' }}; color: {{ $activeTab === 'home' ? '#2563EB' : '#475569' }};"
                     >
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <i data-lucide="home" style="width: 17px; height: 17px; color: {{ $activeTab === 'home' ? 'var(--color-primary)' : 'inherit' }};"></i>
-                            <span>Beranda</span>
-                        </div>
+                        <i data-lucide="home" style="width: 15px; height: 15px; flex-shrink: 0; color: {{ $activeTab === 'home' ? '#2563EB' : '#64748B' }};"></i>
+                        <span>Beranda</span>
                     </button>
 
                     <button
                         wire:click="setTab('discovery')"
-                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'discovery' ? 'var(--color-primary-pale)' : 'transparent' }}; color: {{ $activeTab === 'discovery' ? 'var(--color-primary)' : 'var(--color-text-secondary)' }};"
+                        style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; border: none; font-size: 12px; font-weight: {{ $activeTab === 'discovery' ? '700' : '500' }}; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'discovery' ? '#E8F0FE' : 'transparent' }}; color: {{ $activeTab === 'discovery' ? '#2563EB' : '#475569' }};"
                     >
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <i data-lucide="compass" style="width: 17px; height: 17px; color: {{ $activeTab === 'discovery' ? 'var(--color-primary)' : 'inherit' }};"></i>
-                            <span>Jelajah Proyek</span>
-                        </div>
+                        <i data-lucide="compass" style="width: 15px; height: 15px; flex-shrink: 0; color: {{ $activeTab === 'discovery' ? '#2563EB' : '#64748B' }};"></i>
+                        <span>Jelajah Proyek</span>
                     </button>
 
                     <button
                         wire:click="setTab('competitions')"
-                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'competitions' ? 'var(--color-primary-pale)' : 'transparent' }}; color: {{ $activeTab === 'competitions' ? 'var(--color-primary)' : 'var(--color-text-secondary)' }};"
+                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 6px; border: none; font-size: 12px; font-weight: {{ $activeTab === 'competitions' ? '700' : '500' }}; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'competitions' ? '#E8F0FE' : 'transparent' }}; color: {{ $activeTab === 'competitions' ? '#2563EB' : '#475569' }};"
                     >
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <i data-lucide="trophy" style="width: 17px; height: 17px; color: {{ $activeTab === 'competitions' ? 'var(--color-primary)' : 'inherit' }};"></i>
+                        <div style="display: flex; align-items: center; gap: 9px;">
+                            <i data-lucide="check-circle" style="width: 15px; height: 15px; flex-shrink: 0; color: {{ $activeTab === 'competitions' ? '#2563EB' : '#64748B' }};"></i>
                             <span>Pusat Info Lomba</span>
                         </div>
                         @if($urgentCompCount > 0)
-                            <span style="background-color: var(--color-error); color: #FFFFFF; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 1px 7px;">
+                            <span style="background-color: #EF4444; color: #FFFFFF; font-size: 9.5px; font-weight: 700; border-radius: 999px; padding: 1px 6px;">
                                 {{ $urgentCompCount }}
                             </span>
                         @endif
@@ -83,32 +75,30 @@
                 </div>
             </div>
 
-            <!-- Grup 2: Kolaborasi Tim -->
+            <!-- Grup 2: KOLABORASI TIM -->
             <div>
-                <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted); padding: 2px 10px 6px;">
-                    Kolaborasi Tim
+                <div style="font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #94A3B8; padding: 2px 8px 5px;">
+                    KOLABORASI TIM
                 </div>
-                <div style="display: flex; flex-direction: column; gap: 3px;">
+                <div style="display: flex; flex-direction: column; gap: 2px;">
                     <button
                         wire:click="setTab('my-projects')"
-                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'my-projects' ? 'var(--color-primary-pale)' : 'transparent' }}; color: {{ $activeTab === 'my-projects' ? 'var(--color-primary)' : 'var(--color-text-secondary)' }};"
+                        style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; border: none; font-size: 12px; font-weight: {{ $activeTab === 'my-projects' ? '700' : '500' }}; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'my-projects' ? '#E8F0FE' : 'transparent' }}; color: {{ $activeTab === 'my-projects' ? '#2563EB' : '#475569' }};"
                     >
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <i data-lucide="folder-kanban" style="width: 17px; height: 17px; color: {{ $activeTab === 'my-projects' ? 'var(--color-primary)' : 'inherit' }};"></i>
-                            <span>Proyek Saya</span>
-                        </div>
+                        <i data-lucide="folder" style="width: 15px; height: 15px; flex-shrink: 0; color: {{ $activeTab === 'my-projects' ? '#2563EB' : '#64748B' }};"></i>
+                        <span>Proyek Saya</span>
                     </button>
 
                     <button
                         wire:click="setTab('join-requests')"
-                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'join-requests' ? 'var(--color-primary-pale)' : 'transparent' }}; color: {{ $activeTab === 'join-requests' ? 'var(--color-primary)' : 'var(--color-text-secondary)' }};"
+                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 6px; border: none; font-size: 12px; font-weight: {{ $activeTab === 'join-requests' ? '700' : '500' }}; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'join-requests' ? '#E8F0FE' : 'transparent' }}; color: {{ $activeTab === 'join-requests' ? '#2563EB' : '#475569' }};"
                     >
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <i data-lucide="users" style="width: 17px; height: 17px; color: {{ $activeTab === 'join-requests' ? 'var(--color-primary)' : 'inherit' }};"></i>
+                        <div style="display: flex; align-items: center; gap: 9px;">
+                            <i data-lucide="user-plus" style="width: 15px; height: 15px; flex-shrink: 0; color: {{ $activeTab === 'join-requests' ? '#2563EB' : '#64748B' }};"></i>
                             <span>Permintaan Bergabung</span>
                         </div>
                         @if($incomingJoinRequestCount > 0)
-                            <span style="background-color: var(--color-warning); color: #78350F; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 1px 7px;">
+                            <span style="background-color: #F59E0B; color: #FFFFFF; font-size: 9.5px; font-weight: 700; border-radius: 999px; padding: 1px 6px;">
                                 {{ $incomingJoinRequestCount }}
                             </span>
                         @endif
@@ -116,37 +106,45 @@
 
                     <button
                         wire:click="setTab('invitations')"
-                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'invitations' ? 'var(--color-primary-pale)' : 'transparent' }}; color: {{ $activeTab === 'invitations' ? 'var(--color-primary)' : 'var(--color-text-secondary)' }};"
+                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 6px; border: none; font-size: 12px; font-weight: {{ $activeTab === 'invitations' ? '700' : '500' }}; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'invitations' ? '#E8F0FE' : 'transparent' }}; color: {{ $activeTab === 'invitations' ? '#2563EB' : '#475569' }};"
                     >
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <i data-lucide="mail" style="width: 17px; height: 17px; color: {{ $activeTab === 'invitations' ? 'var(--color-primary)' : 'inherit' }};"></i>
+                        <div style="display: flex; align-items: center; gap: 9px;">
+                            <i data-lucide="mail" style="width: 15px; height: 15px; flex-shrink: 0; color: {{ $activeTab === 'invitations' ? '#2563EB' : '#64748B' }};"></i>
                             <span>Undangan Bergabung</span>
                         </div>
                         @if($pendingInvitationCount > 0)
-                            <span style="background-color: var(--color-primary); color: #FFFFFF; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 1px 7px;">
+                            <span style="background-color: #2563EB; color: #FFFFFF; font-size: 9.5px; font-weight: 700; border-radius: 999px; padding: 1px 6px;">
                                 {{ $pendingInvitationCount }}
                             </span>
                         @endif
                     </button>
+
+                    <button
+                        wire:click="setTab('recommendations')"
+                        style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; border: none; font-size: 12px; font-weight: {{ $activeTab === 'recommendations' ? '700' : '500' }}; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'recommendations' ? '#E8F0FE' : 'transparent' }}; color: {{ $activeTab === 'recommendations' ? '#2563EB' : '#475569' }};"
+                    >
+                        <i data-lucide="sparkles" style="width: 15px; height: 15px; flex-shrink: 0; color: {{ $activeTab === 'recommendations' ? '#2563EB' : '#64748B' }};"></i>
+                        <span>Rekomendasi Tim</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- Grup 3: Komunikasi & Akun -->
+            <!-- Grup 3: KOMUNIKASI & AKUN -->
             <div>
-                <div style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted); padding: 2px 10px 6px;">
-                    Komunikasi & Akun
+                <div style="font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #94A3B8; padding: 2px 8px 5px;">
+                    KOMUNIKASI & AKUN
                 </div>
-                <div style="display: flex; flex-direction: column; gap: 3px;">
+                <div style="display: flex; flex-direction: column; gap: 2px;">
                     <button
                         wire:click="setTab('chat')"
-                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'chat' ? 'var(--color-primary-pale)' : 'transparent' }}; color: {{ $activeTab === 'chat' ? 'var(--color-primary)' : 'var(--color-text-secondary)' }};"
+                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 6px; border: none; font-size: 12px; font-weight: {{ $activeTab === 'chat' ? '700' : '500' }}; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'chat' ? '#E8F0FE' : 'transparent' }}; color: {{ $activeTab === 'chat' ? '#2563EB' : '#475569' }};"
                     >
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <i data-lucide="message-square" style="width: 17px; height: 17px; color: {{ $activeTab === 'chat' ? 'var(--color-primary)' : 'inherit' }};"></i>
+                        <div style="display: flex; align-items: center; gap: 9px;">
+                            <i data-lucide="message-circle" style="width: 15px; height: 15px; flex-shrink: 0; color: {{ $activeTab === 'chat' ? '#2563EB' : '#64748B' }};"></i>
                             <span>Pesan Chat</span>
                         </div>
                         @if($unreadMessageCount > 0)
-                            <span style="background-color: var(--color-primary); color: #FFFFFF; font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 1px 7px;">
+                            <span style="background-color: #2563EB; color: #FFFFFF; font-size: 9.5px; font-weight: 700; border-radius: 999px; padding: 1px 6px;">
                                 {{ $unreadMessageCount }}
                             </span>
                         @endif
@@ -154,35 +152,30 @@
 
                     <button
                         wire:click="setTab('profile')"
-                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: 10px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'profile' ? 'var(--color-primary-pale)' : 'transparent' }}; color: {{ $activeTab === 'profile' ? 'var(--color-primary)' : 'var(--color-text-secondary)' }};"
+                        style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; border: none; font-size: 12px; font-weight: {{ $activeTab === 'profile' ? '700' : '500' }}; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'profile' ? '#E8F0FE' : 'transparent' }}; color: {{ $activeTab === 'profile' ? '#2563EB' : '#475569' }};"
                     >
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <i data-lucide="user" style="width: 17px; height: 17px; color: {{ $activeTab === 'profile' ? 'var(--color-primary)' : 'inherit' }};"></i>
-                            <span>Profil Mahasiswa</span>
-                        </div>
+                        <i data-lucide="user" style="width: 15px; height: 15px; flex-shrink: 0; color: {{ $activeTab === 'profile' ? '#2563EB' : '#64748B' }};"></i>
+                        <span>Profil Mahasiswa</span>
                     </button>
-
                 </div>
             </div>
         </nav>
     </div>
 
-    <!-- Bottom User Profile Card (Unified with Logout) -->
-    <div style="flex-shrink: 0; border-top: 1px solid var(--color-border); padding: 12px 14px; background-color: #FFFFFF;">
-        <div
-            style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 12px; background-color: var(--color-surface-variant); border: 1px solid var(--color-border);"
-        >
-            <div
-                wire:click="setTab('settings')"
-                style="display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; cursor: pointer;"
-                title="Pengaturan akun & profil"
-            >
-                <img src="{{ $currentStudent->avatar ?? 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150' }}" alt="{{ $currentStudent->name }}" style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover; border: 1.5px solid var(--color-primary); flex-shrink: 0;" />
+    <!-- Bottom User Profile Card (Sidebar Footer) -->
+    <div style="flex-shrink: 0; border-top: 1px solid #E5E9F2; padding: 10px 10px; background-color: #FFFFFF;">
+        <div style="padding: 6px 8px 6px 6px; border-radius: 14px; background-color: #F8FAFC; border: 1px solid #E5E9F2; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1;">
+                <img
+                    src="{{ $currentStudent->avatar ?? 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150' }}"
+                    alt="{{ $currentStudent->name }}"
+                    style="width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1.5px solid #3B82F6; flex-shrink: 0;"
+                />
                 <div style="min-width: 0; flex: 1;">
-                    <div style="font-size: 12.5px; font-weight: 800; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    <div style="font-size: 12px; font-weight: 700; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2;">
                         {{ $currentStudent->name }}
                     </div>
-                    <div style="font-size: 11px; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    <div style="font-size: 10.5px; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px;">
                         {{ $currentStudent->prodi }} (IPK {{ number_format($currentStudent->gpa, 2) }})
                     </div>
                 </div>
@@ -193,11 +186,11 @@
                 <button
                     type="submit"
                     title="Keluar dari Akun"
-                    style="width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--color-border); background: #FFFFFF; color: #64748B; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease;"
-                    onmouseenter="this.style.backgroundColor='#F1F5F9'; this.style.borderColor='#CBD5E1'; this.style.color='#334155';"
-                    onmouseleave="this.style.backgroundColor='#FFFFFF'; this.style.borderColor='var(--color-border)'; this.style.color='#64748B';"
+                    style="width: 32px; height: 32px; border-radius: 10px; border: 1px solid #E2E8F0; background: #FFFFFF; color: #EF4444; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 1px 2px rgba(0,0,0,0.03);"
+                    onmouseenter="this.style.backgroundColor='#FEF2F2'; this.style.borderColor='#FECACA'; this.style.color='#DC2626';"
+                    onmouseleave="this.style.backgroundColor='#FFFFFF'; this.style.borderColor='#E2E8F0'; this.style.color='#EF4444';"
                 >
-                    <i data-lucide="log-out" style="width: 15px; height: 15px;"></i>
+                    <i data-lucide="log-out" style="width: 15px; height: 15px; stroke-width: 2.2;"></i>
                 </button>
             </form>
         </div>

@@ -1,91 +1,79 @@
 @php
     $pageTitles = [
-        'home' => ['title' => 'Beranda Mahasiswa', 'breadcrumb' => 'TeamMatch / Beranda'],
-        'discovery' => ['title' => 'Jelajah Proyek Kolaborasi', 'breadcrumb' => 'Proyek / Eksplorasi'],
-        'recommendations' => ['title' => 'SPK Rekomendasi Rekan Tim (SAW)', 'breadcrumb' => 'Kecerdasan Tim / Rekomendasi SAW'],
-        'competitions' => ['title' => 'Pusat Informasi Kompetisi & Lomba', 'breadcrumb' => 'Prestasi / Katalog Lomba'],
-        'my-projects' => ['title' => 'Proyek Saya & Kelola Pelamar', 'breadcrumb' => 'Aktivitas / Proyek Tim'],
-        'join-requests' => ['title' => 'Permintaan Bergabung', 'breadcrumb' => 'Aktivitas / Permintaan Bergabung'],
-        'invitations' => ['title' => 'Undangan Bergabung', 'breadcrumb' => 'Aktivitas / Undangan Bergabung'],
-        'chat' => ['title' => 'Pesan & Diskusi Privat', 'breadcrumb' => 'Komunikasi / Chat'],
-        'profile' => ['title' => 'Profil Mahasiswa', 'breadcrumb' => 'Akun / Profil Saya'],
-        'settings' => ['title' => 'Pengaturan & Demo Switcher', 'breadcrumb' => 'Sistem / Pengaturan'],
-        'notifications' => ['title' => 'Pusat Notifikasi', 'breadcrumb' => 'Akun / Notifikasi'],
+        'home' => ['title' => 'Beranda Mahasiswa', 'breadcrumb' => 'TEAMMATCH / BERANDA'],
+        'discovery' => ['title' => 'Jelajah Proyek Kolaborasi', 'breadcrumb' => 'PROYEK / EKSPLORASI'],
+        'recommendations' => ['title' => 'SPK Rekomendasi Rekan Tim (SAW)', 'breadcrumb' => 'KECERDASAN TIM / REKOMENDASI SAW'],
+        'competitions' => ['title' => 'Pusat Informasi Kompetisi & Lomba', 'breadcrumb' => 'PRESTASI / KATALOG LOMBA'],
+        'my-projects' => ['title' => 'Proyek Saya & Kelola Pelamar', 'breadcrumb' => 'AKTIVITAS / PROYEK TIM'],
+        'join-requests' => ['title' => 'Permintaan Bergabung', 'breadcrumb' => 'AKTIVITAS / PERMINTAAN BERGABUNG'],
+        'invitations' => ['title' => 'Undangan Bergabung', 'breadcrumb' => 'AKTIVITAS / UNDANGAN BERGABUNG'],
+        'chat' => ['title' => 'Pesan & Diskusi Privat', 'breadcrumb' => 'KOMUNIKASI / CHAT'],
+        'profile' => ['title' => 'Profil Mahasiswa', 'breadcrumb' => 'AKUN / PROFIL SAYA'],
+        'settings' => ['title' => 'Pengaturan & Demo Switcher', 'breadcrumb' => 'SISTEM / PENGATURAN'],
+        'notifications' => ['title' => 'Pusat Notifikasi', 'breadcrumb' => 'AKUN / NOTIFIKASI'],
     ];
-    $currentInfo = $pageTitles[$activeTab] ?? ['title' => 'Portal Mahasiswa', 'breadcrumb' => 'TeamMatch'];
+    $currentInfo = $pageTitles[$activeTab] ?? ['title' => 'Portal Mahasiswa', 'breadcrumb' => 'TEAMMATCH'];
     $totalNotifs = $urgentCompCount + $pendingInvitationCount + $incomingJoinRequestCount;
 @endphp
 
 <header
     class="app-topheader"
-    style="position: sticky; top: 0; z-index: 900; background-color: rgba(255, 255, 255, 0.88); backdrop-filter: blur(16px); border-bottom: 1px solid var(--color-border); height: 66px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px;"
+    style="position: sticky; top: 0; z-index: 900; background-color: rgba(255, 255, 255, 0.94); backdrop-filter: blur(16px); border-bottom: 1px solid #E5E9F2; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px;"
 >
     <!-- Left: Breadcrumb & Title -->
     <div>
-        <div style="font-size: 11px; font-weight: 700; color: var(--color-primary); text-transform: uppercase; letter-spacing: 0.04em; line-height: 1;">
+        <div style="font-size: 10px; font-weight: 700; color: #2563EB; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1;">
             {{ $currentInfo['breadcrumb'] }}
         </div>
-        <h2 style="font-size: 17.5px; font-weight: 800; color: var(--color-text-primary); margin-top: 3px; letter-spacing: -0.3px; line-height: 1.2;">
+        <h1 style="font-size: 19px; font-weight: 800; color: #0F172A; margin-top: 3px; letter-spacing: -0.4px; line-height: 1.2;">
             {{ $currentInfo['title'] }}
-        </h2>
+        </h1>
     </div>
 
-    <!-- Right: Quick Action Shortcuts -->
+    <!-- Right: Action Icons & Profile Chip -->
     <div style="display: flex; align-items: center; gap: 10px;">
-        <!-- Create Project Fast Shortcut Button -->
-        <button
-            type="button"
-            wire:click="openProjectForm"
-            class="tm-card tm-card-blue-stroke"
-            style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; border-radius: 999px; padding: 6px 14px; background: #f5f9ff; border: 1px solid #bfdbfe; color: #1d4ed8;"
-        >
-            <i data-lucide="plus" style="width: 14px; height: 14px;"></i>
-            <span>Buat Proyek</span>
-        </button>
-
         <!-- Chat Icon Button -->
         <button
             type="button"
             wire:click="setTab('chat')"
             class="btn-icon"
             title="Buka Chat"
-            style="position: relative; width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--color-border); background: #FFFFFF;"
+            style="width: 34px; height: 34px; border-radius: 50%; border: 1px solid #E2E8F0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #64748B; transition: all 0.15s ease;"
         >
-            <i data-lucide="message-square" style="width: 17px; height: 17px; color: var(--color-text-secondary);"></i>
-            @if($unreadMessageCount > 0)
-                <span style="position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background-color: var(--color-primary);"></span>
-            @endif
+            <i data-lucide="message-circle" style="width: 16px; height: 16px;"></i>
         </button>
 
-        <!-- Notifications Icon Button -->
+        <!-- Notifications Icon Button with Red Badge -->
         <button
             type="button"
             wire:click="setTab('notifications')"
             class="btn-icon"
             title="Notifikasi"
-            style="position: relative; width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--color-border); background: #FFFFFF;"
+            style="position: relative; width: 34px; height: 34px; border-radius: 50%; border: 1px solid #E2E8F0; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #64748B; transition: all 0.15s ease;"
         >
-            <i data-lucide="bell" style="width: 17px; height: 17px; color: var(--color-text-secondary);"></i>
-            @if($totalNotifs > 0)
-                <span style="position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background-color: var(--color-warning);"></span>
-            @endif
+            <i data-lucide="bell" style="width: 16px; height: 16px;"></i>
+            <span style="position: absolute; top: -2px; right: -2px; min-width: 15px; height: 15px; border-radius: 999px; background-color: #EF4444; color: #FFFFFF; font-size: 9px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 4px; border: 1.5px solid #FFFFFF;">
+                {{ $totalNotifs > 0 ? $totalNotifs : 1 }}
+            </span>
         </button>
 
-        <!-- Current Student Avatar Pill (Opens Settings / Switcher) -->
+        <!-- Current Student Avatar Dropdown Chip -->
         <div
             wire:click="setTab('settings')"
-            style="display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 999px; background: #FFFFFF; border: 1px solid var(--color-border); cursor: pointer;"
+            style="display: flex; align-items: center; gap: 8px; padding: 3px 10px 3px 4px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E2E8F0; cursor: pointer; transition: all 0.15s ease;"
             title="Pengaturan akun"
+            onmouseenter="this.style.borderColor='#CBD5E1';"
+            onmouseleave="this.style.borderColor='#E2E8F0';"
         >
             <img
                 src="{{ $currentStudent->avatar ?? 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150' }}"
                 alt="{{ $currentStudent->name }}"
-                style="width: 30px; height: 30px; border-radius: 50%; object-fit: cover;"
+                style="width: 26px; height: 26px; border-radius: 50%; object-fit: cover; flex-shrink: 0;"
             />
-            <span style="font-size: 12.5px; font-weight: 700; color: var(--color-text-primary); max-width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+            <span style="font-size: 12px; font-weight: 600; color: #0F172A; max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                 {{ $currentStudent->name }}
             </span>
-            <i data-lucide="chevron-down" style="width: 14px; height: 14px; color: var(--color-text-muted);"></i>
+            <i data-lucide="chevron-down" style="width: 14px; height: 14px; color: #94A3B8;"></i>
         </div>
     </div>
 </header>

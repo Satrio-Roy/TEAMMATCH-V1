@@ -20,6 +20,10 @@ Route::get('/admin', AdminPortal::class)
     ->name('admin.portal');
 
 Route::middleware(['auth'])->group(function (): void {
+    Route::post('/profil/ganti-password', [\App\Http\Controllers\ProfilePasswordController::class, 'update'])
+        ->middleware('throttle:5,1')
+        ->name('profile.change-password');
+
     Route::get('/dashboard', fn () => redirect()->route('admin.portal'))
         ->middleware('portal:admin')
         ->name('admin.dashboard');
