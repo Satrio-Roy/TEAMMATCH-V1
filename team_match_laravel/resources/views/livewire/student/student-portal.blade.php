@@ -49,6 +49,7 @@
             @endif
         </main>
     </div>
+</div>
     @else
         <main style="max-width: 720px; margin: 10vh auto; padding: 32px; text-align: center;">
             <h1 style="font-size: 24px; font-weight: 800; margin-bottom: 12px;">Data mahasiswa belum tersedia</h1>

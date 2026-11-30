@@ -92,31 +92,6 @@
         </div>
     </div>
 
-    <!-- Notice Banner: Transparansi Rumus SPK SAW -->
-    <div
-        style="background-color: var(--color-primary-pale); border: 1px solid var(--color-primary-light); border-radius: 16px; padding: 16px 20px; margin-bottom: 24px; display: flex; gap: 14px;"
-    >
-        <div style="width: 36px; height: 36px; border-radius: 50%; background-color: #DBEAFE; color: var(--color-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-            <i data-lucide="info" style="width: 18px; height: 18px;"></i>
-        </div>
-        <div>
-            <h4 style="font-size: 14px; font-weight: 800; color: var(--color-primary-dark); margin-bottom: 4px;">
-                Transparansi Metode SPK Simple Additive Weighting (SAW)
-            </h4>
-            <p style="font-size: 12.5px; color: var(--color-text-secondary); line-height: 1.5; margin-bottom: 8px;">
-                Perhitungan dilakukan secara objektif melalui 2 tahap: <strong>(1) Normalisasi Matriks Benefit</strong> (r<sub>ij</sub> = x<sub>ij</sub> / max(x<sub>j</sub>)) dan <strong>(2) Pembobotan Nilai Preferensi</strong> (V<sub>i</sub> = ∑ w<sub>j</sub> × r<sub>ij</sub>) pada 6 kriteria: Kecocokan Skill (C1), Minat/Topik (C2), Program Studi (C3), Ketersediaan Waktu (C4), Portofolio/Pengalaman (C5), dan IPK (C6).
-            </p>
-            <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 11.5px; font-weight: 600;">
-                <span style="padding: 2px 8px; border-radius: 6px; background-color: #FFFFFF; color: var(--color-primary-dark); border: 1px solid #BFDBFE;">Skill: {{ round($customSawWeights['skill_match'] * 100) }}%</span>
-                <span style="padding: 2px 8px; border-radius: 6px; background-color: #FFFFFF; color: var(--color-primary-dark); border: 1px solid #BFDBFE;">Minat: {{ round($customSawWeights['interest_match'] * 100) }}%</span>
-                <span style="padding: 2px 8px; border-radius: 6px; background-color: #FFFFFF; color: var(--color-primary-dark); border: 1px solid #BFDBFE;">Prodi: {{ round($customSawWeights['study_program_match'] * 100) }}%</span>
-                <span style="padding: 2px 8px; border-radius: 6px; background-color: #FFFFFF; color: var(--color-primary-dark); border: 1px solid #BFDBFE;">Waktu: {{ round($customSawWeights['availability'] * 100) }}%</span>
-                <span style="padding: 2px 8px; border-radius: 6px; background-color: #FFFFFF; color: var(--color-primary-dark); border: 1px solid #BFDBFE;">Portofolio: {{ round($customSawWeights['experience'] * 100) }}%</span>
-                <span style="padding: 2px 8px; border-radius: 6px; background-color: #FFFFFF; color: var(--color-primary-dark); border: 1px solid #BFDBFE;">IPK: {{ round($customSawWeights['gpa'] * 100) }}%</span>
-            </div>
-        </div>
-    </div>
-
     <!-- Recommendations Feed -->
     <div style="display: flex; flex-direction: column; gap: 14px;">
         @foreach($recommendations as $index => $rec)
@@ -170,7 +145,6 @@
                     @php
                         $critLabels = [
                             'skill_match' => 'Skill',
-                            'interest_match' => 'Minat',
                             'study_program_match' => 'Prodi',
                             'availability' => 'Waktu',
                             'experience' => 'Portofolio',

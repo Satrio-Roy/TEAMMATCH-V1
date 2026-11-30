@@ -118,14 +118,6 @@
                             </span>
                         @endif
                     </button>
-
-                    <button
-                        wire:click="setTab('recommendations')"
-                        style="width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 10px; border-radius: 6px; border: none; font-size: 12px; font-weight: {{ $activeTab === 'recommendations' ? '700' : '500' }}; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'recommendations' ? '#E8F0FE' : 'transparent' }}; color: {{ $activeTab === 'recommendations' ? '#2563EB' : '#475569' }};"
-                    >
-                        <i data-lucide="sparkles" style="width: 15px; height: 15px; flex-shrink: 0; color: {{ $activeTab === 'recommendations' ? '#2563EB' : '#64748B' }};"></i>
-                        <span>Rekomendasi Tim</span>
-                    </button>
                 </div>
             </div>
 

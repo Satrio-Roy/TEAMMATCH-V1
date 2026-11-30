@@ -4,12 +4,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_constants.dart';
-import '../../../../core/constants/app_typography.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_smart_image.dart';
-import '../../../../core/widgets/app_text_field.dart';
-import '../../../../core/widgets/skill_chip.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../domain/models/portfolio_item.dart';
 import '../../domain/models/student_profile.dart';
@@ -19,8 +16,13 @@ import '../providers/profile_provider.dart';
 
 class EditProfileScreen extends StatefulWidget {
   final StudentProfile profile;
+  final bool isEmbeddedInTab;
 
-  const EditProfileScreen({super.key, required this.profile});
+  const EditProfileScreen({
+    super.key,
+    required this.profile,
+    this.isEmbeddedInTab = false,
+  });
 
   @override
   State<EditProfileScreen> createState() => _EditProfileScreenState();
@@ -514,7 +516,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           backgroundColor: AppColors.success,
         ),
       );
-      Navigator.of(context).pop();
+      if (!widget.isEmbeddedInTab) {
+        Navigator.of(context).pop();
+      }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -525,393 +529,590 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     }
   }
 
+  // ─── Helper: styled card container ───────────────────────────────────────
+  Widget _card({required Widget child, EdgeInsetsGeometry? padding}) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: padding ?? const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE5E9F2)),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x08000000),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+
+  // ─── Helper: section label ────────────────────────────────────────────────
+  Widget _label(String text) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Text(
+          text,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: Color(0xFF0F172A),
+          ),
+        ),
+      );
+
+  // ─── Helper: styled dropdown decoration ──────────────────────────────────
+  InputDecoration _dropdownDecoration() => InputDecoration(
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Color(0xFFE5E9F2)),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Color(0xFFE5E9F2)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: Color(0xFF2563EB), width: 1.5),
+        ),
+        suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded,
+            color: Color(0xFF64748B)),
+      );
+
+  // ─── Helper: skill chip ───────────────────────────────────────────────────
+  Widget _skillChip(String label) {
+    return Container(
+      margin: const EdgeInsets.only(right: 8, bottom: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEAF1FF),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFF2563EB).withValues(alpha: 0.3)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              color: Color(0xFF2563EB),
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(width: 6),
+          GestureDetector(
+            onTap: () => setState(() => _skills.remove(label)),
+            child: const Icon(Icons.close, size: 14, color: Color(0xFF2563EB)),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: AppColors.atmosphericDecoration,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          title: const Text('Edit Profil Mahasiswa'),
+    return Scaffold(
+      backgroundColor: const Color(0xFFEAF1FF),
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
+        automaticallyImplyLeading: false,
+        leading: widget.isEmbeddedInTab
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                    size: 20, color: Color(0xFF0F172A)),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+        title: const Text(
+          'Edit Profil Mahasiswa',
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF0F172A),
+          ),
         ),
-        body: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Avatar Picker Header
-                Center(
-                  child: Stack(
-                    children: [
-                      CircleAvatar(
-                        radius: 46,
-                        backgroundColor: AppColors.primaryLight,
-                        backgroundImage:
-                            _avatarUrl != null && _avatarUrl!.isNotEmpty
-                            ? AppImageHelper.getImageProvider(_avatarUrl!)
-                            : null,
-                        onBackgroundImageError:
-                            _avatarUrl != null && _avatarUrl!.isNotEmpty
-                            ? (err, st) {}
-                            : null,
-                        child: (_avatarUrl == null ||
-                                _avatarUrl!.isEmpty ||
-                                AppImageHelper.getImageProvider(_avatarUrl) == null)
-                            ? Text(
-                                widget.profile.fullName.isNotEmpty
-                                    ? widget.profile.fullName[0]
-                                    : 'M',
-                                style: const TextStyle(
-                                  fontSize: 36,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.primary,
-                                ),
-                              )
-                            : null,
-                      ),
-                      Positioned(
-                        bottom: 0,
-                        right: 0,
-                        child: Material(
-                          color: AppColors.primary,
-                          shape: const CircleBorder(),
-                          elevation: 2,
-                          child: InkWell(
-                            customBorder: const CircleBorder(),
+        centerTitle: false,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── 1. Avatar ───────────────────────────────────────────────
+              Center(
+                child: Column(
+                  children: [
+                    Stack(
+                      children: [
+                        CircleAvatar(
+                          radius: 46,
+                          backgroundColor: const Color(0xFFEAF1FF),
+                          backgroundImage:
+                              _avatarUrl != null && _avatarUrl!.isNotEmpty
+                              ? AppImageHelper.getImageProvider(_avatarUrl!)
+                              : null,
+                          onBackgroundImageError:
+                              _avatarUrl != null && _avatarUrl!.isNotEmpty
+                              ? (err, st) {}
+                              : null,
+                          child: (_avatarUrl == null ||
+                                  _avatarUrl!.isEmpty ||
+                                  AppImageHelper.getImageProvider(_avatarUrl) ==
+                                      null)
+                              ? Text(
+                                  widget.profile.fullName.isNotEmpty
+                                      ? widget.profile.fullName[0].toUpperCase()
+                                      : 'M',
+                                  style: const TextStyle(
+                                    fontSize: 36,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF2563EB),
+                                  ),
+                                )
+                              : null,
+                        ),
+                        Positioned(
+                          bottom: 0,
+                          right: 0,
+                          child: GestureDetector(
                             onTap: _openAvatarPicker,
-                            child: const Padding(
-                              padding: EdgeInsets.all(8.0),
-                              child: Icon(
-                                Icons.camera_alt_rounded,
-                                size: 20,
-                                color: Colors.white,
+                            child: Container(
+                              width: 30,
+                              height: 30,
+                              decoration: const BoxDecoration(
+                                color: Color(0xFF2563EB),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(Icons.camera_alt_rounded,
+                                  size: 16, color: Colors.white),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    GestureDetector(
+                      onTap: _openAvatarPicker,
+                      child: const Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.camera_alt_outlined,
+                              size: 15, color: Color(0xFF2563EB)),
+                          SizedBox(width: 4),
+                          Text(
+                            'Upload Foto Profil',
+                            style: TextStyle(
+                              fontSize: 13,
+                              color: Color(0xFF2563EB),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // ── 2. Bio / Deskripsi Diri ──────────────────────────────────
+              _card(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _label('Bio / Deskripsi Diri'),
+                    TextFormField(
+                      controller: _bioController,
+                      maxLines: 4,
+                      style: const TextStyle(fontSize: 13, color: Color(0xFF0F172A)),
+                      decoration: InputDecoration(
+                        hintText: 'Ceritakan keahlian dan motivasi proyek Anda...',
+                        hintStyle: const TextStyle(
+                            fontSize: 13, color: Color(0xFF94A3B8)),
+                        filled: true,
+                        fillColor: const Color(0xFFF8FAFC),
+                        contentPadding: const EdgeInsets.all(14),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFFE5E9F2)),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFFE5E9F2)),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(
+                              color: Color(0xFF2563EB), width: 1.5),
+                        ),
+                      ),
+                      validator: (val) {
+                        if (val == null || val.trim().isEmpty) {
+                          return 'Bio tidak boleh kosong';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                ),
+              ),
+
+              // ── 3. Jurusan Prodi ─────────────────────────────────────────
+              _card(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _label('Jurusan Prodi'),
+                    DropdownButtonFormField<String>(
+                      key: const Key('dropdown_study_program'),
+                      value: _studyProgram,
+                      decoration: _dropdownDecoration(),
+                      items: AppConstants.studyPrograms.map((prog) {
+                        return DropdownMenuItem<String>(
+                          value: prog,
+                          child: Text(prog,
+                              style: const TextStyle(
+                                  fontSize: 13, color: Color(0xFF0F172A))),
+                        );
+                      }).toList(),
+                      onChanged: (val) {
+                        if (val != null) setState(() => _studyProgram = val);
+                      },
+                      validator: (val) =>
+                          val == null || val.isEmpty
+                              ? 'Program studi wajib dipilih'
+                              : null,
+                    ),
+                  ],
+                ),
+              ),
+
+              // ── 4. IPK ───────────────────────────────────────────────────
+              _card(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _label('Indeks Prestasi Kumulatif (IPK)'),
+                    DropdownButtonFormField<double>(
+                      key: const Key('dropdown_gpa'),
+                      value: _selectedGpa,
+                      menuMaxHeight: 320,
+                      decoration: _dropdownDecoration(),
+                      items: _gpaOptions.map((gpa) {
+                        return DropdownMenuItem<double>(
+                          value: gpa,
+                          child: Text(gpa.toStringAsFixed(2),
+                              style: const TextStyle(
+                                  fontSize: 13, color: Color(0xFF0F172A))),
+                        );
+                      }).toList(),
+                      onChanged: (val) {
+                        if (val != null) setState(() => _selectedGpa = val);
+                      },
+                      validator: (val) {
+                        if (val == null) return 'IPK wajib dipilih';
+                        if (val < 0.0 || val > 4.0) {
+                          return 'IPK harus di antara 0.00 - 4.00';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                ),
+              ),
+
+              // ── 5. Status Ketersediaan ───────────────────────────────────
+              _card(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _label('Status Ketersediaan Kolaborasi'),
+                    DropdownButtonFormField<String>(
+                      key: const Key('dropdown_availability'),
+                      value: _availability,
+                      decoration: _dropdownDecoration(),
+                      items: AppConstants.availabilityOptions.map((opt) {
+                        return DropdownMenuItem<String>(
+                          value: opt,
+                          child: Text(opt,
+                              style: const TextStyle(
+                                  fontSize: 13, color: Color(0xFF0F172A))),
+                        );
+                      }).toList(),
+                      onChanged: (val) {
+                        if (val != null) setState(() => _availability = val);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+
+              // ── 6. Keahlian (Skills) ─────────────────────────────────────
+              _card(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _label('Keahlian (Skills)'),
+                    // Trigger dropdown
+                    GestureDetector(
+                      key: const Key('dropdown_multi_select_skill'),
+                      onTap: _openSkillMultiSelect,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border:
+                              Border.all(color: const Color(0xFFE5E9F2)),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                _skills.isEmpty
+                                    ? 'Pilih keahlian...'
+                                    : '${_skills.length} Keahlian Dipilih',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: _skills.isEmpty
+                                      ? const Color(0xFF94A3B8)
+                                      : const Color(0xFF0F172A),
+                                ),
+                              ),
+                            ),
+                            const Icon(Icons.keyboard_arrow_down_rounded,
+                                color: Color(0xFF64748B)),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (_skills.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Wrap(
+                        children: _skills
+                            .map((s) => _skillChip(s))
+                            .toList(),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+
+              // ── 7. Portofolio & Sertifikat ───────────────────────────────
+              _card(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Portofolio & Sertifikat',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF0F172A),
+                          ),
+                        ),
+                        GestureDetector(
+                          key: const Key('btn_add_portfolio_certificate'),
+                          onTap: _openAddPortfolioDialog,
+                          child: const Row(
+                            children: [
+                              Icon(Icons.add_rounded,
+                                  size: 16, color: Color(0xFF2563EB)),
+                              SizedBox(width: 4),
+                              Text(
+                                'Tambah',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Color(0xFF2563EB),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Unggah foto bukti sertifikat, karya, atau piagam lomba\nlengkap dengan keterangan deskripsinya.',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF64748B),
+                      ),
+                    ),
+                    if (_portfolioItems.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Column(
+                        children: _portfolioItems.map((item) {
+                          return PortfolioCard(
+                            item: item,
+                            onDelete: () =>
+                                setState(() => _portfolioItems.remove(item)),
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+
+              // ── 8. Atau Tambah Tautan ─────────────────────────────────────
+              _card(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _label('Atau Tambah Tautan'),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                  color: const Color(0xFFE5E9F2)),
+                            ),
+                            child: TextField(
+                              controller: _portfolioInputController,
+                              keyboardType: TextInputType.url,
+                              style: const TextStyle(
+                                  fontSize: 13, color: Color(0xFF0F172A)),
+                              decoration: const InputDecoration(
+                                hintText: 'https://github.com/username...',
+                                hintStyle: TextStyle(
+                                    fontSize: 13,
+                                    color: Color(0xFF94A3B8)),
+                                border: InputBorder.none,
+                                contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 14, vertical: 14),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Center(
-                  child: TextButton.icon(
-                    key: const Key('btn_open_avatar_picker'),
-                    onPressed: _openAvatarPicker,
-                    icon: const Icon(Icons.photo_library_outlined, size: 18),
-                    label: Text(
-                      _avatarUrl != null && _avatarUrl!.isNotEmpty
-                          ? 'Ganti Foto Profil'
-                          : 'Upload Foto Profil',
+                        const SizedBox(width: 8),
+                        GestureDetector(
+                          onTap: _addPortfolio,
+                          child: Container(
+                            height: 48,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF2563EB),
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: const Center(
+                              child: Text(
+                                '+ Tambah',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                // Bio Field
-                AppTextField(
-                  label: 'Bio / Deskripsi Diri',
-                  hint:
-                      'Ceritakan keahlian dan motivasi proyek Anda...',
-                  controller: _bioController,
-                  maxLines: 4,
-                  validator: (val) {
-                    if (val == null || val.trim().isEmpty) {
-                      return 'Bio tidak boleh kosong';
-                    }
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 20),
-
-                // Program Studi Dropdown
-                const Text(
-                  'Program Studi',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                DropdownButtonFormField<String>(
-                  key: const Key('dropdown_study_program'),
-                  value: _studyProgram,
-                  items: AppConstants.studyPrograms.map((prog) {
-                    return DropdownMenuItem<String>(
-                      value: prog,
-                      child: Text(prog),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _studyProgram = val);
-                  },
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.school_outlined),
-                    helperText: 'Pilih program studi resmi terdaftar',
-                  ),
-                  validator: (val) => val == null || val.isEmpty ? 'Program studi wajib dipilih' : null,
-                ),
-                const SizedBox(height: 20),
-
-                // IPK Dropdown (0.00 - 4.00, interval 0.01)
-                const Text(
-                  'Indeks Prestasi Kumulatif (IPK)',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                DropdownButtonFormField<double>(
-                  key: const Key('dropdown_gpa'),
-                  value: _selectedGpa,
-                  menuMaxHeight: 320,
-                  items: _gpaOptions.map((gpa) {
-                    return DropdownMenuItem<double>(
-                      value: gpa,
-                      child: Text(gpa.toStringAsFixed(2)),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _selectedGpa = val);
-                  },
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.grade_outlined),
-                    helperText: 'Pilih nilai IPK (rentang 0.00 - 4.00, interval 0.01)',
-                  ),
-                  validator: (val) {
-                    if (val == null) return 'IPK wajib dipilih';
-                    if (val < 0.0 || val > 4.0) return 'IPK harus di antara 0.00 - 4.00';
-                    return null;
-                  },
-                ),
-                const SizedBox(height: 20),
-
-                // Status Ketersediaan Dropdown
-                const Text(
-                  'Status Ketersediaan Kolaborasi',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                DropdownButtonFormField<String>(
-                  key: const Key('dropdown_availability'),
-                  value: _availability,
-                  items: AppConstants.availabilityOptions.map((opt) {
-                    return DropdownMenuItem<String>(
-                      value: opt,
-                      child: Text(opt),
-                    );
-                  }).toList(),
-                  onChanged: (val) {
-                    if (val != null) setState(() => _availability = val);
-                  },
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.schedule_outlined),
-                  ),
-                ),
-                const SizedBox(height: 24),
-
-                // Multi-select Keahlian (Skills) Section
-                const Text(
-                  'Keahlian (Skills)',
-                  style: AppTypography.headingMedium,
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Pilih satu atau lebih keahlian terstruktur dari daftar resmi.',
-                  style: TextStyle(fontSize: 12, color: AppColors.textMuted),
-                ),
-                const SizedBox(height: 8),
-                InkWell(
-                  key: const Key('dropdown_multi_select_skill'),
-                  onTap: _openSkillMultiSelect,
-                  borderRadius: BorderRadius.circular(12),
-                  child: InputDecorator(
-                    decoration: const InputDecoration(
-                      labelText: 'Pilih Keahlian (Multi-select Dropdown)',
-                      prefixIcon: Icon(Icons.psychology_outlined),
-                      suffixIcon: Icon(Icons.arrow_drop_down, size: 28),
-                    ),
-                    child: Text(
-                      _skills.isEmpty
-                          ? 'Klik untuk memilih keahlian...'
-                          : '${_skills.length} keahlian dipilih',
-                      style: TextStyle(
-                        color: _skills.isEmpty ? AppColors.textMuted : AppColors.textPrimary,
-                        fontWeight: _skills.isEmpty ? FontWeight.normal : FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (_skills.isNotEmpty)
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: _skills.map((skill) {
-                      return SkillChip(
-                        label: skill,
-                        isSelected: true,
-                        onDeleted: () {
-                          setState(() => _skills.remove(skill));
-                        },
-                      );
-                    }).toList(),
-                  )
-                else
-                  const Text(
-                    'Belum ada keahlian yang dipilih.',
-                    style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic, color: AppColors.textMuted),
-                  ),
-                const SizedBox(height: 24),
-
-                // Dynamic Portfolio & Certificate Section
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Expanded(
-                      child: Text(
-                        'Portofolio & Sertifikat',
-                        style: AppTypography.headingMedium,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    TextButton.icon(
-                      key: const Key('btn_add_portfolio_certificate'),
-                      onPressed: _openAddPortfolioDialog,
-                      icon: const Icon(
-                        Icons.add_photo_alternate_rounded,
-                        size: 18,
-                      ),
-                      label: const Text('Tambah'),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Unggah dokumen sertifikat resmi berformat PDF lengkap dengan keterangan deskripsinya.',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: AppColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                if (_portfolioItems.isNotEmpty) ...[
-                  Column(
-                    children: _portfolioItems.map((item) {
-                      return PortfolioCard(
-                        item: item,
-                        onDelete: () {
-                          setState(() => _portfolioItems.remove(item));
-                        },
-                      );
-                    }).toList(),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-
-                // Tambah Tautan Portofolio Cepat (GitHub, Figma, etc.)
-                const Text(
-                  'Atau Tambah Tautan Web (Opsional)',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: AppTextField(
-                        hint: 'https://github.com/username/project',
-                        controller: _portfolioInputController,
-                        keyboardType: TextInputType.url,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    AppButton(
-                      label: 'Tambah',
-                      icon: Icons.add,
-                      width: 100,
-                      height: 48,
-                      variant: AppButtonVariant.outline,
-                      onPressed: _addPortfolio,
-                    ),
-                  ],
-                ),
-                if (_portfolioLinks.any(
-                  (l) => !_portfolioItems.any((i) => i.link == l),
-                )) ...[
-                  const SizedBox(height: 12),
-                  Column(
-                    children: _portfolioLinks
-                        .where((l) => !_portfolioItems.any((i) => i.link == l))
-                        .map((link) {
-                          return Card(
-                            margin: const EdgeInsets.only(bottom: 8),
-                            child: Padding(
+                    if (_portfolioLinks
+                        .any((l) => !_portfolioItems.any((i) => i.link == l)))
+                      ..._portfolioLinks
+                          .where(
+                              (l) => !_portfolioItems.any((i) => i.link == l))
+                          .map(
+                            (link) => Container(
+                              margin: const EdgeInsets.only(top: 8),
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 8,
+                                  horizontal: 12, vertical: 8),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                    color: const Color(0xFFE5E9F2)),
                               ),
                               child: Row(
                                 children: [
-                                  const Icon(
-                                    Icons.link_rounded,
-                                    size: 18,
-                                    color: AppColors.primary,
-                                  ),
+                                  const Icon(Icons.link_rounded,
+                                      size: 16,
+                                      color: Color(0xFF2563EB)),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
                                       link,
-                                      style: const TextStyle(fontSize: 13),
+                                      style: const TextStyle(
+                                          fontSize: 12,
+                                          color: Color(0xFF0F172A)),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
-                                  IconButton(
-                                    icon: const Icon(
-                                      Icons.delete_outline_rounded,
-                                      size: 20,
-                                      color: AppColors.error,
-                                    ),
-                                    onPressed: () {
-                                      setState(
-                                        () => _portfolioLinks.remove(link),
-                                      );
-                                    },
+                                  GestureDetector(
+                                    onTap: () => setState(
+                                        () => _portfolioLinks.remove(link)),
+                                    child: const Icon(
+                                        Icons.close_rounded,
+                                        size: 16,
+                                        color: Color(0xFF64748B)),
                                   ),
                                 ],
                               ),
                             ),
-                          );
-                        })
-                        .toList(),
-                  ),
-                ],
-                const SizedBox(height: 32),
-
-                // Submit Button
-                AppButton(
-                  label: 'Simpan Perubahan',
-                  isLoading: _isSaving,
-                  onPressed: _saveProfile,
+                          ),
+                  ],
                 ),
-                const SizedBox(height: 24),
-              ],
-            ),
+              ),
+
+              // ── 9. Tombol Simpan ─────────────────────────────────────────
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton(
+                  onPressed: _isSaving ? null : _saveProfile,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF2563EB),
+                    disabledBackgroundColor:
+                        const Color(0xFF2563EB).withValues(alpha: 0.6),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: _isSaving
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            color: Colors.white,
+                            strokeWidth: 2,
+                          ),
+                        )
+                      : const Text(
+                          'Simpan Perubahan',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 24),
+            ],
           ),
         ),
       ),
