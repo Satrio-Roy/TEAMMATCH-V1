@@ -403,7 +403,7 @@ export const MyProjectsView: React.FC = () => {
                           style={{ fontSize: '12.5px', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '6px' }}
                         >
                           <Sparkles size={14} />
-                          <span>Lihat Rekomendasi Anggota (SAW)</span>
+                          <span>Lihat Rekomendasi Anggota </span>
                         </button>
                       </div>
 

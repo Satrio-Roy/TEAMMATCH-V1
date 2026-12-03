@@ -153,7 +153,11 @@ class TeamMatchApp extends StatelessWidget {
           AppRoutes.onboarding: (context) => const OnboardingScreen(),
           AppRoutes.login: (context) => const LoginScreen(),
           AppRoutes.register: (context) => const RegisterScreen(),
-          AppRoutes.myProjects: (context) => const MyProjectsScreen(),
+          AppRoutes.myProjects: (context) {
+            final args = ModalRoute.of(context)?.settings.arguments;
+            final initialTab = args is int ? args : 0;
+            return MyProjectsScreen(initialTabIndex: initialTab);
+          },
           AppRoutes.competitions: (context) => const CompetitionCatalogScreen(),
           AppRoutes.competitionReminders: (context) =>
               const CompetitionRemindersScreen(),

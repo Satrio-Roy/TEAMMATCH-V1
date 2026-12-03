@@ -46,7 +46,7 @@
                     </div>
                     @php $pendingCount = \App\Models\Project::where('status', 'menunggu')->count(); @endphp
                     @if($pendingCount > 0)
-                        <span style="background-color: #D97706; color: #FFFFFF; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px;">
+                        <span style="background-color: #EF4444; color: #FFFFFF; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px; box-shadow: 0 1px 3px rgba(239, 68, 68, 0.35);">
                             {{ $pendingCount }}
                         </span>
                     @endif

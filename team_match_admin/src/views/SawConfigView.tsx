@@ -152,10 +152,10 @@ export const SawConfigView: React.FC = () => {
                   margin: 0,
                 }}
               >
-                Laporan Rekapitulasi PJBL & IKU Kampus
+                Laporan Rekapitulasi
               </h2>
               <p style={{ fontSize: '13px', color: '#64748B', marginTop: '4px', margin: 0 }}>
-                Ekspor rekapitulasi data partisipasi proyek untuk kebutuhan akreditasi dan IKU Perguruan Tinggi.
+                Ekspor rekapitulasi data partisipasi proyek untuk kebutuhan akreditasi.
               </p>
             </div>
 
@@ -316,7 +316,7 @@ export const SawConfigView: React.FC = () => {
                       margin: 0,
                     }}
                   >
-                    REKAPITULASI PELAKSANAAN PROYEK BERBASIS PEMBELAJARAN (PJBL)
+                    REKAPITULASI PELAKSANAAN PROYEK BERBASIS PEMBELAJARAN
                   </h3>
                   <p style={{ fontSize: '12px', color: '#64748B', marginTop: '3px', margin: 0 }}>
                     Semester Ganjil Tahun Akademik 2026/2027 — Platform TeamMatch
@@ -328,7 +328,7 @@ export const SawConfigView: React.FC = () => {
                 <p style={{ margin: 0 }}>
                   Tanggal Cetak: <strong style={{ color: '#0F172A' }}>{currentDateFormatted}</strong>
                 </p>
-                <p style={{ margin: '4px 0 0 0', color: '#94A3B8' }}>Pengelola: Unit Koordinator PJBL</p>
+                <p style={{ margin: '4px 0 0 0', color: '#94A3B8' }}>Pengelola: Unit Koordinator </p>
               </div>
             </div>
 

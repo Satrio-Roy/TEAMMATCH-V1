@@ -1170,6 +1170,7 @@ Route::get('/mahasiswa/{id}/bookmarks', function ($id) {
         return response()->json([
             'success' => true,
             'ids' => $ids,
+            'data' => $ids,
         ]);
     }
 
@@ -1185,6 +1186,7 @@ Route::get('/mahasiswa/{id}/bookmarks', function ($id) {
     return response()->json([
         'success' => true,
         'ids' => $ids,
+        'data' => $ids,
     ]);
 });
 

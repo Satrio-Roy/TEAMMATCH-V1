@@ -11,7 +11,15 @@
 @endphp
 <div @if(!$hasOpenModal) wire:poll.15s.visible @endif>
 @if($currentStudent)
-<div class="app-layout">
+<div class="app-layout" x-data="{ mobileSidebarOpen: false }">
+    <!-- Mobile Sidebar Overlay -->
+    <div
+        x-show="mobileSidebarOpen"
+        x-cloak
+        @click="mobileSidebarOpen = false"
+        style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(2px); z-index: 950;"
+    ></div>
+
     <!-- Student Sidebar Navigation -->
     @include('livewire.student.partials.sidebar')
 

@@ -16,18 +16,52 @@
     $totalNotifs = $urgentCompCount + $pendingInvitationCount + $incomingJoinRequestCount;
 @endphp
 
+<style>
+    .mobile-menu-btn {
+        display: none;
+    }
+    @media (max-width: 1024px) {
+        .mobile-menu-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid #E2E8F0;
+            background: #FFFFFF;
+            color: #0F172A;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .app-topheader {
+            padding: 0 14px !important;
+        }
+    }
+</style>
+
 <header
     class="app-topheader"
     style="position: sticky; top: 0; z-index: 900; background-color: rgba(255, 255, 255, 0.94); backdrop-filter: blur(16px); border-bottom: 1px solid #E5E9F2; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px;"
 >
-    <!-- Left: Breadcrumb & Title -->
-    <div>
-        <div style="font-size: 10px; font-weight: 700; color: #2563EB; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1;">
-            {{ $currentInfo['breadcrumb'] }}
+    <!-- Left: Hamburger (Mobile) + Breadcrumb & Title -->
+    <div style="display: flex; align-items: center; gap: 10px; min-width: 0;">
+        <button
+            type="button"
+            class="mobile-menu-btn"
+            @click="mobileSidebarOpen = !mobileSidebarOpen"
+            title="Buka Menu"
+        >
+            <i data-lucide="menu" style="width: 18px; height: 18px;"></i>
+        </button>
+        <div style="min-width: 0;">
+            <div style="font-size: 10px; font-weight: 700; color: #2563EB; text-transform: uppercase; letter-spacing: 0.05em; line-height: 1;">
+                {{ $currentInfo['breadcrumb'] }}
+            </div>
+            <h1 style="font-size: 19px; font-weight: 800; color: #0F172A; margin-top: 3px; letter-spacing: -0.4px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                {{ $currentInfo['title'] }}
+            </h1>
         </div>
-        <h1 style="font-size: 19px; font-weight: 800; color: #0F172A; margin-top: 3px; letter-spacing: -0.4px; line-height: 1.2;">
-            {{ $currentInfo['title'] }}
-        </h1>
     </div>
 
     <!-- Right: Action Icons & Profile Chip -->
@@ -57,13 +91,13 @@
             </span>
         </button>
 
-        <!-- Current Student Avatar Dropdown Chip -->
+        <!-- Current Student Avatar Direct Link to Profile -->
         <div
-            wire:click="setTab('settings')"
+            wire:click="setTab('profile')"
             style="display: flex; align-items: center; gap: 8px; padding: 3px 10px 3px 4px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E2E8F0; cursor: pointer; transition: all 0.15s ease;"
-            title="Pengaturan akun"
-            onmouseenter="this.style.borderColor='#CBD5E1';"
-            onmouseleave="this.style.borderColor='#E2E8F0';"
+            title="Buka Profil Mahasiswa"
+            onmouseenter="this.style.borderColor='#CBD5E1'; this.style.backgroundColor='#F8FAFC';"
+            onmouseleave="this.style.borderColor='#E2E8F0'; this.style.backgroundColor='#FFFFFF';"
         >
             <img
                 src="{{ $currentStudent->avatar ?? 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150' }}"
@@ -73,7 +107,7 @@
             <span style="font-size: 12px; font-weight: 600; color: #0F172A; max-width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                 {{ $currentStudent->name }}
             </span>
-            <i data-lucide="chevron-down" style="width: 14px; height: 14px; color: #94A3B8;"></i>
+            <i data-lucide="chevron-right" style="width: 14px; height: 14px; color: #94A3B8;"></i>
         </div>
     </div>
 </header>

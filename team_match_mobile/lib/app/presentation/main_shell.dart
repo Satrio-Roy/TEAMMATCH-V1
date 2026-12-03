@@ -13,6 +13,7 @@ import '../../features/projects/presentation/widgets/project_card.dart';
 import '../../features/competitions/presentation/providers/competition_provider.dart';
 import '../../features/recommendations/presentation/providers/recommendation_provider.dart';
 import '../../features/notifications/presentation/providers/notification_provider.dart';
+import '../../features/chat/presentation/providers/chat_provider.dart';
 import '../router.dart';
 
 class MainShell extends StatefulWidget {
@@ -49,6 +50,8 @@ class _MainShellState extends State<MainShell> {
         forceRefresh: force,
       );
       context.read<NotificationProvider>().refreshUnreadCount(studentId);
+      context.read<ProjectProvider>().fetchSavedProjects(studentId);
+      context.read<ChatProvider>().loadConversations(studentId);
     }
   }
 
@@ -64,7 +67,12 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final authProvider = context.watch<AuthProvider>();
+    final chatProv = context.watch<ChatProvider>();
     final student = authProvider.currentProfile;
+    final unreadChatCount = chatProv.conversations.fold<int>(
+      0,
+      (sum, conv) => sum + conv.unreadCount,
+    );
 
     final List<Widget> pages = [
       _buildHomeTab(student?.fullName ?? 'Mahasiswa'),
@@ -99,23 +107,47 @@ class _MainShellState extends State<MainShell> {
                 backgroundColor: Colors.transparent,
                 selectedIndex: _currentIndex,
                 onDestinationSelected: _onTabSelected,
-                destinations: const [
-                  NavigationDestination(
+                destinations: [
+                  const NavigationDestination(
                     icon: Icon(Icons.home_outlined),
                     selectedIcon: Icon(Icons.home_rounded),
                     label: 'Beranda',
                   ),
-                  NavigationDestination(
+                  const NavigationDestination(
                     icon: Icon(Icons.explore_outlined),
                     selectedIcon: Icon(Icons.explore_rounded),
                     label: 'Jelajah',
                   ),
                   NavigationDestination(
-                    icon: Icon(Icons.chat_bubble_outline_rounded),
-                    selectedIcon: Icon(Icons.chat_bubble_rounded),
+                    icon: Badge(
+                      isLabelVisible: unreadChatCount > 0,
+                      backgroundColor: const Color(0xFFEF4444),
+                      label: Text(
+                        unreadChatCount > 99 ? '99+' : '$unreadChatCount',
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                      child: const Icon(Icons.chat_bubble_outline_rounded),
+                    ),
+                    selectedIcon: Badge(
+                      isLabelVisible: unreadChatCount > 0,
+                      backgroundColor: const Color(0xFFEF4444),
+                      label: Text(
+                        unreadChatCount > 99 ? '99+' : '$unreadChatCount',
+                        style: const TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                      child: const Icon(Icons.chat_bubble_rounded),
+                    ),
                     label: 'Chat',
                   ),
-                  NavigationDestination(
+                  const NavigationDestination(
                     icon: Icon(Icons.person_outline_rounded),
                     selectedIcon: Icon(Icons.person_rounded),
                     label: 'Profil',
@@ -137,10 +169,21 @@ class _MainShellState extends State<MainShell> {
     final invProv = context.watch<InvitationProvider>();
     final recProv = context.watch<RecommendationProvider>();
     final notifProv = context.watch<NotificationProvider>();
+    final chatProv = context.watch<ChatProvider>();
 
     final recommendedProjects = recProv.recommendedProjects;
 
-    final hasNotifications = notifProv.unreadCount > 0;
+    final unreadChatCount = chatProv.conversations.fold<int>(
+      0,
+      (sum, conv) => sum + conv.unreadCount,
+    );
+    final pendingJoinCount = projectProv.incomingJoinRequests
+        .where((r) => r.isPending)
+        .length;
+    final hasNotifications = notifProv.unreadCount > 0 ||
+        unreadChatCount > 0 ||
+        invProv.pendingCount > 0 ||
+        pendingJoinCount > 0;
 
     return RefreshIndicator(
       onRefresh: () async => _loadRecommendations(force: true),
@@ -660,6 +703,24 @@ class _MainShellState extends State<MainShell> {
                         .length,
                     onTap: () {
                       Navigator.of(context).pushNamed(AppRoutes.joinRequests);
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  _buildShortcutPill(
+                    context: context,
+                    key: const Key('home_shortcut_saved_projects'),
+                    icon: Icons.bookmark_outline_rounded,
+                    label: 'Proyek Disimpan',
+                    textColor: const Color(0xFF1D4ED8),
+                    bgColor: const Color(0xFFEFF6FF),
+                    borderColor: const Color(0xFFBFDBFE),
+                    iconBgColor: const Color(0xFFDBEAFE),
+                    badgeCount: projectProv.savedProjects.length,
+                    onTap: () {
+                      Navigator.of(context).pushNamed(
+                        AppRoutes.myProjects,
+                        arguments: 2,
+                      );
                     },
                   ),
                 ],

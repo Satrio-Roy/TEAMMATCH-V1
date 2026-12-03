@@ -24,6 +24,7 @@ import { StudentsView } from './views/StudentsView';
 import { CompetitionsView } from './views/CompetitionsView';
 import { SawConfigView } from './views/SawConfigView';
 import { ReportsView } from './views/ReportsView';
+import { AccountSettingsView } from './views/AccountSettingsView';
 import { LoginView } from './views/LoginView';
 
 const AdminContent: React.FC = () => {
@@ -46,6 +47,8 @@ const AdminContent: React.FC = () => {
         return <SawConfigView />;
       case 'reports':
         return <ReportsView />;
+      case 'account-settings':
+        return <AccountSettingsView />;
       default:
         return <DashboardView />;
     }

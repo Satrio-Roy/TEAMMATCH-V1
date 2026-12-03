@@ -27,7 +27,7 @@
 
     <!-- Segmented TabBar -->
     <div
-        style="display: flex; gap: 8px; padding: 4px; background-color: #FFFFFF; border-radius: 16px; border: 1px solid var(--color-border); margin-bottom: 22px; max-width: 440px; box-shadow: var(--shadow-subtle);"
+        style="display: flex; gap: 8px; padding: 4px; background-color: #FFFFFF; border-radius: 16px; border: 1px solid var(--color-border); margin-bottom: 22px; max-width: 620px; box-shadow: var(--shadow-subtle);"
     >
         <button
             type="button"
@@ -150,7 +150,7 @@
                                 title="Lihat Rekomendasi Kandidat Mahasiswa Berdasarkan Algoritma SPK SAW"
                             >
                                 <i data-lucide="sparkles" style="width: 15px; height: 15px;"></i>
-                                <span>Lihat Rekomendasi Anggota (SAW)</span>
+                                <span>Lihat Rekomendasi Anggota </span>
                             </button>
                         </div>
 
@@ -265,6 +265,31 @@
                     </h3>
                     <p style="font-size: 13px; max-width: 360px; margin: 0 auto 16px;">
                         Anda belum terdaftar sebagai anggota di proyek mahasiswa lain. Jelajahi lowongan proyek dan kirimkan lamaran!
+                    </p>
+                    <button type="button" wire:click="setTab('discovery')" class="btn btn-primary btn-sm">
+                        <i data-lucide="compass" style="width: 15px; height: 15px;"></i>
+                        <span>Jelajah Lowongan Proyek</span>
+                    </button>
+                </div>
+            @endforelse
+        </div>
+    @endif
+
+    <!-- Subtab 3: Proyek yang Saya Simpan (Bookmark) -->
+    @if($myProjectsSubTab === 'saved')
+        <div class="projects-grid">
+            @forelse($bookmarkedProjects as $project)
+                @include('livewire.student.partials.project-card', ['project' => $project])
+            @empty
+                <div class="tm-card" style="padding: 48px; text-align: center; color: var(--color-text-muted); grid-column: 1 / -1; background-color: #FFFFFF;">
+                    <div style="width: 48px; height: 48px; border-radius: 50%; background: var(--color-primary-pale); color: var(--color-primary); display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                        <i data-lucide="bookmark" style="width: 24px; height: 24px;"></i>
+                    </div>
+                    <h3 style="font-size: 16px; font-weight: 800; color: var(--color-text-primary); margin-bottom: 4px;">
+                        Belum Ada Proyek Tersimpan
+                    </h3>
+                    <p style="font-size: 13px; max-width: 360px; margin: 0 auto 16px;">
+                        Klik ikon bookmark pada kartu proyek di Beranda atau Jelajah Proyek untuk menyimpannya di sini.
                     </p>
                     <button type="button" wire:click="setTab('discovery')" class="btn btn-primary btn-sm">
                         <i data-lucide="compass" style="width: 15px; height: 15px;"></i>

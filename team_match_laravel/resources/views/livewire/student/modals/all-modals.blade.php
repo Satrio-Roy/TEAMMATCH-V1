@@ -7,8 +7,9 @@
     @endphp
     @if($selectedProj)
         @php
-            $isOwner = $selectedProj->owner_id === $currentStudentId;
-            $isMember = $selectedProj->members->pluck('student_id')->contains($currentStudentId);
+            $currentUserId = (int) ($currentStudentId ?: auth()->id());
+            $isOwner = (int) $selectedProj->pembuat_id === $currentUserId || (int) $selectedProj->owner_id === $currentUserId;
+            $isMember = $selectedProj->members->pluck('student_id')->contains($currentUserId) || $selectedProj->members->pluck('user_id')->contains($currentUserId);
             $isBookmarked = in_array($selectedProj->id, $bookmarkedProjectIds);
             $remainingSlots = max(0, $selectedProj->member_slots - $selectedProj->filled_slots);
             $availableRoles = !empty($selectedProj->required_skills) ? $selectedProj->required_skills : ['Anggota Tim'];
@@ -612,10 +613,10 @@
 @if($inviteCandidateTargetId)
     @php
         $targetCandidate = \App\Models\Student::find($inviteCandidateTargetId);
-        $myOwnedProjects = \App\Models\Project::where('pembuat_id', $currentStudentId)->get();
+        $myOwnedProjects = \App\Models\Project::where('pembuat_id', (int) ($currentStudentId ?: auth()->id()))->get();
     @endphp
     @if($targetCandidate)
-        <div class="modal-overlay" wire:click.self="closeAllModals">
+        <div class="modal-overlay" style="z-index: 1050;" wire:click.self="closeAllModals">
             <div class="modal-content" style="max-width: 520px; padding: 26px;">
                 <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); padding-bottom: 14px; margin-bottom: 16px;">
                     <div>
@@ -685,7 +686,12 @@
             <div class="modal-content" style="max-width: 540px; padding: 26px; max-height: 90vh; overflow-y: auto;">
                 <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border);">
                     <div style="display: flex; align-items: center; gap: 14px;">
-                        <img src="{{ $cand->avatar }}" alt="{{ $cand->name }}" style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--color-primary);" />
+                        <img
+                            src="{{ $cand->avatar ?? 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150' }}"
+                            alt="{{ $cand->name }}"
+                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150';"
+                            style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--color-primary);"
+                        />
                         <div>
                             <h3 style="font-size: 17px; font-weight: 800; color: var(--color-text-primary);">
                                 {{ $cand->name }}
@@ -705,9 +711,37 @@
                         <span style="font-size: 11px; color: var(--color-text-muted);">IPK Kumulatif:</span>
                         <div style="font-size: 18px; font-weight: 900; color: var(--color-primary);">{{ number_format($cand->gpa, 2) }}</div>
                     </div>
+                    @php
+                        $candAvail = strtolower(trim($cand->availability ?? 'tersedia'));
+                        $availLabel = match($candAvail) {
+                            'sibuk' => 'Sibuk',
+                            'terbatas' => 'Terbatas',
+                            default => 'Tersedia',
+                        };
+                        $availColor = match($candAvail) {
+                            'sibuk' => '#DC2626',
+                            'terbatas' => '#D97706',
+                            default => '#16A34A',
+                        };
+                        $availBg = match($candAvail) {
+                            'sibuk' => '#FEE2E2',
+                            'terbatas' => '#FEF3C7',
+                            default => '#DCFCE7',
+                        };
+                        $availBorder = match($candAvail) {
+                            'sibuk' => '#FECACA',
+                            'terbatas' => '#FDE68A',
+                            default => '#BBF7D0',
+                        };
+                    @endphp
                     <div class="tm-card" style="padding: 12px; background: var(--color-surface-variant);">
-                        <span style="font-size: 11px; color: var(--color-text-muted);">Komitmen Waktu:</span>
-                        <div style="font-size: 15px; font-weight: 800; color: var(--color-success); margin-top: 2px;">{{ $cand->hours_available ?? 15 }} Jam/Minggu</div>
+                        <span style="font-size: 11px; color: var(--color-text-muted);">Status Waktu:</span>
+                        <div style="margin-top: 4px;">
+                            <span style="display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background-color: {{ $availBg }}; color: {{ $availColor }}; border: 1px solid {{ $availBorder }};">
+                                <i data-lucide="clock" style="width: 12px; height: 12px;"></i>
+                                <span>{{ $availLabel }}</span>
+                            </span>
+                        </div>
                     </div>
                 </div>
 
@@ -721,18 +755,22 @@
                 <div style="margin-bottom: 14px;">
                     <h5 style="font-size: 12.5px; font-weight: 800; margin-bottom: 6px;">Keahlian Utama:</h5>
                     <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                        @foreach($cand->skills ?? [] as $sk)
+                        @forelse($cand->skills ?? [] as $sk)
                             <span class="badge badge-primary" style="font-size: 11px;">{{ $sk }}</span>
-                        @endforeach
+                        @empty
+                            <span style="font-size: 12px; color: #94A3B8; font-style: italic;">Belum diisi</span>
+                        @endforelse
                     </div>
                 </div>
 
                 <div style="margin-bottom: 20px;">
                     <h5 style="font-size: 12.5px; font-weight: 800; margin-bottom: 6px;">Minat Topik:</h5>
                     <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                        @foreach($cand->interests ?? [] as $int)
+                        @forelse($cand->interests ?? [] as $int)
                             <span class="badge badge-sky" style="font-size: 11px;">{{ $int }}</span>
-                        @endforeach
+                        @empty
+                            <span style="font-size: 12px; color: #94A3B8; font-style: italic;">Belum diisi</span>
+                        @endforelse
                     </div>
                 </div>
 

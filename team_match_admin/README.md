@@ -35,7 +35,7 @@ Dibangun dengan arsitektur **Vite + React 19 + TypeScript + Custom CSS Design To
   - Grafik kebutuhan keahlian/posisi anggota yang paling banyak dicari mahasiswa (Flutter, IoT, UI/UX, AI, Backend).
 - **Log Aktivitas Real-time:** Rekam jejak pembaruan status proyek dan pendaftaran tim.
 
-### 2. 📁 Manajemen & Moderasi Proyek PJBL
+### 2. 📁 Manajemen & Moderasi Proyek 
 - **Pratinjau Pamflet/Poster Ukuran Penuh:** Klik thumbnail poster untuk melihat pamflet promosi proyek dalam modal resolusi tinggi.
 - **Validasi Status Proyek:** Tombol persetujuan (*Approve*) atau penolakan (*Reject*) untuk proyek baru yang diajukan mahasiswa.
 - **Intervensi Koordinator:** Tombol pasangkan mahasiswa secara manual jika tim proyek stagnan atau kekurangan anggota menjelang batas waktu.

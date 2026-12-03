@@ -132,7 +132,7 @@ export const ChatView: React.FC = () => {
           Pesan & Diskusi Privat (1-on-1 Chat)
         </h1>
         <p style={{ fontSize: '12.5px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
-          Koordinasikan pembagian peran, ketersediaan jadwal, dan detail pengerjaan proyek PJBL secara langsung.
+          Koordinasikan pembagian peran, ketersediaan jadwal, dan detail pengerjaan proyek  secara langsung.
         </p>
       </div>
 

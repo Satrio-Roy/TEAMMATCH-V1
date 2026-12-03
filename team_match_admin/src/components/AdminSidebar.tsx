@@ -8,6 +8,7 @@ import {
   Trophy,
   Sliders,
   FileText,
+  Settings,
   X,
   ExternalLink,
   LogOut,
@@ -20,13 +21,20 @@ interface SidebarProps {
 }
 
 export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
-  const { activeTab, setActiveTab, logout, projects, students } = useAdmin();
+  const { activeTab, setActiveTab, logout, projects, students, adminName } = useAdmin();
+  const adminInitials = adminName
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join('') || 'A';
 
   const pendingCount = projects.filter((p) => p.status === 'pending').length;
   const unassignedCount = students.filter((s) => s.statusTeam === 'Belum Ada Tim').length;
   const pendingPortfoliosCount = students
     .flatMap((s) => s.portfolioItems || [])
     .filter((item) => item.verificationStatus === 'pending').length;
+  const hasUnseenPortfolios = pendingPortfoliosCount > 0;
 
   const handleNav = (tab: AdminTab) => {
     setActiveTab(tab);
@@ -143,6 +151,7 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           </button>
 
           {/* Dedicated Verifikasi Portofolio Menu */}
+          {/* Dedicated Verifikasi Portofolio Menu */}
           <button
             onClick={() => handleNav('portfolio-verification')}
             className={`btn-nav ${activeTab === 'portfolio-verification' ? 'active' : ''}`}
@@ -166,20 +175,16 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               <ShieldCheck size={18} />
               <span>Verifikasi Portofolio</span>
             </div>
-            {pendingPortfoliosCount > 0 && (
+            {hasUnseenPortfolios && (
               <span
                 style={{
-                  fontSize: '10.5px',
-                  fontWeight: 800,
-                  padding: '2px 7px',
-                  borderRadius: '999px',
-                  backgroundColor: '#FEF3C7',
-                  color: '#D97706',
-                  border: '1px solid #FDE68A',
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
+                  backgroundColor: '#EF4444',
+                  flexShrink: 0,
                 }}
-              >
-                {pendingPortfoliosCount} Menunggu
-              </span>
+              />
             )}
           </button>
 
@@ -207,7 +212,17 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               <span>Proyek dan Moderasi</span>
             </div>
             {pendingCount > 0 && (
-              <span className="badge badge-warning" style={{ fontSize: '10.5px', padding: '2px 7px' }}>
+              <span
+                style={{
+                  fontSize: '10.5px',
+                  fontWeight: 800,
+                  padding: '2px 7px',
+                  borderRadius: '999px',
+                  backgroundColor: '#EF4444',
+                  color: '#FFFFFF',
+                  boxShadow: '0 1px 3px rgba(239, 68, 68, 0.35)',
+                }}
+              >
                 {pendingCount}
               </span>
             )}
@@ -294,7 +309,32 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
           
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <FileText size={18} />
-              <span>Laporan & Ekspor IKU</span>
+              <span>Laporan & Ekspor</span>
+            </div>
+          </button>
+
+          <button
+            onClick={() => handleNav('account-settings')}
+            className={`btn-nav ${activeTab === 'account-settings' ? 'active' : ''}`}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              padding: '10px 14px',
+              borderRadius: '12px',
+              border: activeTab === 'account-settings' ? '1px solid var(--color-primary-light)' : '1px solid transparent',
+              backgroundColor: activeTab === 'account-settings' ? 'var(--color-primary-pale)' : 'transparent',
+              color: activeTab === 'account-settings' ? 'var(--color-primary)' : 'var(--color-text-secondary)',
+              fontWeight: activeTab === 'account-settings' ? 700 : 500,
+              fontSize: '13px',
+              cursor: 'pointer',
+              textAlign: 'left',
+              transition: 'all 0.15s ease',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <Settings size={18} />
+              <span>Pengaturan Akun</span>
             </div>
           </button>
         </nav>
@@ -337,11 +377,11 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                   flexShrink: 0,
                 }}
               >
-                DH
+                {adminInitials}
               </div>
               <div style={{ minWidth: 0, flex: 1 }}>
                 <div style={{ fontSize: '12.5px', fontWeight: 800, color: 'var(--color-text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  Dr. Hendra, M.T.
+                  {adminName}
                 </div>
                 <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   Koordinator PJBL Kampus

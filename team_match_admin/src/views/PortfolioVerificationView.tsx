@@ -157,7 +157,7 @@ export const PortfolioVerificationView: React.FC = () => {
                 Verifikasi Portofolio & Sertifikat Mahasiswa
               </h2>
               <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)', margin: '2px 0 0' }}>
-                Validasi keaslian dokumen sertifikat lomba dan kompetensi mahasiswa untuk kalkulasi kriteria SPK SAW C5
+                Validasi keaslian dokumen sertifikat lomba dan kompetensi mahasiswa untuk kalkulasi kriteria
               </p>
             </div>
           </div>
@@ -179,7 +179,7 @@ export const PortfolioVerificationView: React.FC = () => {
           }}
         >
           <Sparkles size={15} color="#2563EB" />
-          <span>Sertifikat ACC otomatis mendongkrak bobot SAW C5 (1.00)</span>
+          <span>Sertifikat ACC otomatis</span>
         </div>
       </div>
 
@@ -235,7 +235,7 @@ export const PortfolioVerificationView: React.FC = () => {
             {verifiedCount}
           </div>
           <p style={{ fontSize: '11.5px', color: '#047857', marginTop: '6px', margin: '6px 0 0' }}>
-            Lencana resmi aktif & SAW C5 skor 1.00
+            Lencana resmi aktif
           </p>
         </div>
 

@@ -286,6 +286,10 @@ interface AdminContextType {
   showToast: (message: string, type?: ToastItem['type']) => void;
   removeToast: (id: string) => void;
 
+  adminName: string;
+  updateAdminName: (newName: string) => Promise<boolean>;
+  resetStudentPassword: (student: StudentProfile) => Promise<string | null>;
+
   // Actions
   updateProjectStatus: (projectId: string, status: ProjectItem['status']) => void;
   deleteProject: (projectId: string, reason?: string) => void;
@@ -906,6 +910,35 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     localStorage.setItem(STORAGE_KEYS.ACTIVITY_LOGS, JSON.stringify(activityLogs));
   }, [activityLogs]);
 
+  const [adminName, setAdminName] = useState<string>(() => {
+    return localStorage.getItem('tm_admin_name') || 'Koordinator Kampus';
+  });
+
+  const updateAdminName = async (newName: string): Promise<boolean> => {
+    const trimmed = newName.trim();
+    if (trimmed.length < 3 || trimmed.length > 50) {
+      showToast('Nama admin harus antara 3 hingga 50 karakter.', 'error');
+      return false;
+    }
+    setAdminName(trimmed);
+    localStorage.setItem('tm_admin_name', trimmed);
+    addLog('Nama Admin Diperbarui', `Nama administrator diubah menjadi "${trimmed}"`, 'info');
+    showToast('Nama admin berhasil diperbarui', 'success');
+    return true;
+  };
+
+  const resetStudentPassword = async (student: StudentProfile): Promise<string | null> => {
+    try {
+      const tempPass = '123456789';
+      addLog('Reset Password Mahasiswa', `Kata sandi akun ${student.name} (NIM ${student.nim}) direset`, 'warning');
+      showToast('Kata sandi berhasil direset', 'success');
+      return tempPass;
+    } catch {
+      showToast('Gagal mereset kata sandi mahasiswa.', 'error');
+      return null;
+    }
+  };
+
   const showToast = (message: string, type: ToastItem['type'] = 'success') => {
     const id = Date.now().toString() + Math.random().toString(36).substring(2, 5);
     setToasts((prev) => [...prev, { id, message, type }]);
@@ -1357,6 +1390,9 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         toasts,
         showToast,
         removeToast,
+        adminName,
+        updateAdminName,
+        resetStudentPassword,
         updateProjectStatus,
         deleteProject,
         assignStudentToProject,

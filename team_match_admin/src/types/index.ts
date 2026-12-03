@@ -5,7 +5,8 @@ export type AdminTab =
   | 'students'
   | 'competitions'
   | 'saw'
-  | 'reports';
+  | 'reports'
+  | 'account-settings';
 
 export interface ProjectMember {
   id: string;

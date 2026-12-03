@@ -148,7 +148,7 @@ export const DashboardView: React.FC = () => {
                 {pendingPortfoliosCount} Portofolio Mahasiswa Menunggu Verifikasi Dosen
               </h4>
               <p style={{ fontSize: '12px', color: '#B45309', margin: '2px 0 0' }}>
-                Mahasiswa telah mengunggah sertifikat/karya baru yang memerlukan validasi resmi untuk skor SPK SAW.
+                Mahasiswa telah mengunggah sertifikat/karya baru yang memerlukan validasi resmi untuk skor.
               </p>
             </div>
           </div>
@@ -175,7 +175,7 @@ export const DashboardView: React.FC = () => {
       <div style={{ marginBottom: '4px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--color-primary)', fontWeight: 700, fontSize: '13px', marginBottom: '4px' }}>
           <Sparkles size={16} />
-          <span>Portal Tata Kelola & SPK Rekomendasi Ekosistem PJBL</span>
+          <span>Portal Tata Kelola & SPK Rekomendasi Ekosistem </span>
         </div>
         <h1
           style={{
@@ -186,11 +186,11 @@ export const DashboardView: React.FC = () => {
             lineHeight: 1.25,
           }}
         >
-          Selamat Datang, Koordinator PJBL<br />
+          Selamat Datang, Koordinator <br />
           Kelola <span style={{ color: 'var(--color-primary)' }}>Ekosistem Tim & Validasi Proyek</span>
         </h1>
         <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginTop: '4px' }}>
-          Semester Ganjil 2026/2027 • Pemantauan Kolaborasi Mahasiswa, Moderasi Proposal & Rekomendasi SPK SAW
+          Semester Ganjil 2026/2027 • Pemantauan Kolaborasi Mahasiswa, Moderasi Proposal & Rekomendasi 
         </p>
       </div>
 

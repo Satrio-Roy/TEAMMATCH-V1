@@ -15,6 +15,7 @@ use App\Models\JoinRequest;
 use App\Models\Message;
 use App\Models\Notification;
 use App\Models\Profile;
+use App\Models\StudentBookmark;
 use App\Services\SawCalculationService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -359,6 +360,19 @@ class StudentPortal extends Component
 
     public function submitApply(string $projectId)
     {
+        $myUserId = (int) ($this->currentStudentId ?: auth()->id());
+        $project = Project::find($projectId);
+
+        if (!$project) {
+            $this->showToast('Proyek tidak ditemukan.', 'warning');
+            return;
+        }
+
+        if ((int) $project->pembuat_id === $myUserId) {
+            $this->showToast('Anda tidak dapat mengajukan lamaran ke proyek yang Anda buat sendiri.', 'warning');
+            return;
+        }
+
         $existing = JoinRequest::where('proyek_id', $projectId)
             ->where('user_id', $this->currentStudentId)
             ->where('jenis_pengajuan', 'lamaran')
@@ -426,10 +440,12 @@ class StudentPortal extends Component
     // Invitations
     public function openInviteCandidateModal(string $candidateId)
     {
+        $this->selectedCandidateId = null; // Tutup popup profil agar tidak tertimpa
         $this->inviteCandidateTargetId = $candidateId;
-        $myProjs = Project::where('pembuat_id', $this->currentStudentId)->get();
+        $userId = (int) ($this->currentStudentId ?: auth()->id());
+        $myProjs = Project::where('pembuat_id', $userId)->get();
         if ($myProjs->isNotEmpty()) {
-            $this->inviteCandidateProjectId = $myProjs->first()->id;
+            $this->inviteCandidateProjectId = (string) $myProjs->first()->id;
         }
     }
 
@@ -1071,7 +1087,26 @@ class StudentPortal extends Component
 
     public function toggleProjectBookmark(string $projectId)
     {
-        $this->showToast('Fitur simpan proyek belum didukung tabel database yang tersedia.', 'warning');
+        $userId = (int) ($this->currentStudentId ?: auth()->id());
+        if (!$userId) {
+            $this->showToast('Silakan login terlebih dahulu untuk menyimpan proyek.', 'warning');
+            return;
+        }
+
+        $existing = StudentBookmark::where('user_id', $userId)
+            ->where('proyek_id', (int) $projectId)
+            ->first();
+
+        if ($existing) {
+            $existing->delete();
+            $this->showToast('Proyek berhasil dihapus dari daftar simpanan.');
+        } else {
+            StudentBookmark::create([
+                'user_id' => $userId,
+                'proyek_id' => (int) $projectId,
+            ]);
+            $this->showToast('Proyek berhasil disimpan ke daftar simpanan!');
+        }
     }
 
     public function toggleCompetitionBookmark(string $compId)
@@ -1176,11 +1211,40 @@ class StudentPortal extends Component
                 ->where('jenis_pengajuan', 'lamaran')
                 ->where('status', 'diterima')
                 ->pluck('proyek_id')
+                ->map(fn($id) => (int) $id)
             : collect();
         $myJoined = $projects
             ->whereIn('id', $myJoinedIds)
             ->where('pembuat_id', '!=', (int) $studentId)
             ->values();
+
+        // Rekomendasi Proyek untuk Beranda Mahasiswa:
+        // WAJIB tidak menyertakan proyek buatan mahasiswa sendiri dan proyek yang sudah ia ikuti
+        $eligibleForRecommendation = $projects->filter(function (Project $p) use ($studentId, $myJoinedIds) {
+            if ($studentId && (int) $p->pembuat_id === (int) $studentId) {
+                return false;
+            }
+            if ($myJoinedIds->contains((int) $p->id)) {
+                return false;
+            }
+            if ($p->status !== 'open') {
+                return false;
+            }
+            if ($p->member_slots > 0 && $p->filled_slots >= $p->member_slots) {
+                return false;
+            }
+            return true;
+        })->values();
+
+        // Hitung SAW untuk proyek jika currentStudent tersedia, fallback ke koleksi yang sudah difilter
+        $rankedProjectList = [];
+        if ($currentStudent && $eligibleForRecommendation->isNotEmpty()) {
+            $rankedProjectList = SawCalculationService::rankProjectsForStudent($currentStudent, $eligibleForRecommendation);
+        }
+
+        $recommendedProjects = !empty($rankedProjectList)
+            ? collect($rankedProjectList)->pluck('project')->values()
+            : $eligibleForRecommendation;
 
         $incomingJoinRequests = $studentId
             ? JoinRequest::with(['project', 'student.user'])
@@ -1211,10 +1275,18 @@ class StudentPortal extends Component
                 ->get()
             : collect();
 
-        $bookmarkedProjectIds = [];
+        $userId = (int) ($studentId ?: auth()->id());
+        $bookmarkedProjectIds = $userId
+            ? StudentBookmark::where('user_id', $userId)
+                ->pluck('proyek_id')
+                ->map(fn($id) => (int) $id)
+                ->toArray()
+            : [];
         $bookmarkedCompIds = [];
         $reminderCompIds = [];
-        $bookmarkedProjects = collect();
+        $bookmarkedProjects = !empty($bookmarkedProjectIds)
+            ? $projects->whereIn('id', $bookmarkedProjectIds)->values()
+            : collect();
 
         // Query chat messages only when chat tab is active to eliminate 50+ N+1 queries
         $chatPartners = collect();
@@ -1308,7 +1380,8 @@ class StudentPortal extends Component
         return view('livewire.student.student-portal', [
             'currentStudent' => $currentStudent,
             'allStudents' => $allStudents,
-            'projects' => $discoveryProjects,
+            'projects' => $projects,
+            'recommendedProjects' => $recommendedProjects,
             'discoveryProjects' => $discoveryProjects,
             'competitions' => $competitions,
             'urgentCompetitions' => $urgentCompetitions,

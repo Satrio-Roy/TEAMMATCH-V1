@@ -137,7 +137,7 @@
             <div>
                 <h2 style="font-size: 20px; font-weight: 800; color: var(--color-text-primary);">Rekomendasi Proyek</h2>
                 <p style="font-size: 13px; color: var(--color-text-secondary); margin-top: 2px;">
-                    Disesuaikan dengan keahlian & profilmu (SPK SAW)
+                    Disesuaikan dengan keahlian & profilmu
                 </p>
             </div>
 
@@ -147,9 +147,24 @@
         </div>
 
         <div class="projects-grid">
-            @foreach($projects->take(4) as $project)
+            @forelse($recommendedProjects->take(4) as $project)
                 @include('livewire.student.partials.project-card', ['project' => $project])
-            @endforeach
+            @empty
+                <div class="tm-card" style="padding: 36px; text-align: center; color: var(--color-text-muted); grid-column: 1 / -1; background-color: #FFFFFF;">
+                    <div style="width: 44px; height: 44px; border-radius: 50%; background: var(--color-primary-pale); color: var(--color-primary); display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">
+                        <i data-lucide="sparkles" style="width: 22px; height: 22px;"></i>
+                    </div>
+                    <h3 style="font-size: 15px; font-weight: 800; color: var(--color-text-primary); margin-bottom: 4px;">
+                        Belum Ada Rekomendasi Proyek Lain
+                    </h3>
+                    <p style="font-size: 12.5px; max-width: 360px; margin: 0 auto 12px;">
+                        Saat ini semua lowongan proyek yang tersedia adalah inisiasi Anda sendiri atau sudah Anda ikuti.
+                    </p>
+                    <button type="button" wire:click="setTab('discovery')" class="btn btn-sm btn-outline">
+                        Jelajah Seluruh Proyek
+                    </button>
+                </div>
+            @endforelse
         </div>
     </div>
 </div>

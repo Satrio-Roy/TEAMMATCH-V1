@@ -1,4 +1,4 @@
-﻿<div style="padding: 10px 0 50px; font-family: 'Inter', system-ui, sans-serif;">
+<div style="padding: 10px 0 50px; font-family: 'Inter', system-ui, sans-serif;">
     <!-- 0. Tombol Pojok Kanan Atas: Informasi Sandi & Badge Keamanan -->
     <div style="display: flex; justify-content: flex-end; margin-bottom: 12px;">
         <button
@@ -77,12 +77,12 @@
 
                     <!-- Baris Info: NIM & Program Studi -->
                     <div style="font-size: 12px; color: #64748B; margin-top: 5px;">
-                        NIM: <strong style="color: #0F172A; font-weight: 700;">{{ $currentStudent->nim }}</strong> â€¢ Program Studi <strong style="color: #0F172A; font-weight: 700;">{{ $currentStudent->prodi }}</strong> (Angkatan {{ $currentStudent->cohort }})
+                        NIM: <strong style="color: #0F172A; font-weight: 700;">{{ $currentStudent->nim }}</strong>  Program Studi <strong style="color: #0F172A; font-weight: 700;">{{ $currentStudent->prodi }}</strong> (Angkatan {{ $currentStudent->cohort }})
                     </div>
 
                     <!-- Baris Info: IPK & Email -->
                     <div style="font-size: 12px; color: #64748B; margin-top: 3px;">
-                        IPK: <strong style="color: #2563EB; font-weight: 800;">{{ number_format($currentStudent->gpa, 2) }}</strong> â€¢ Email: {{ $currentStudent->email ?? 'student@ac.id' }}
+                        IPK: <strong style="color: #2563EB; font-weight: 800;">{{ number_format($currentStudent->gpa, 2) }}</strong>  Email: {{ $currentStudent->email ?? 'student@ac.id' }}
                     </div>
                 </div>
             </div>
@@ -145,17 +145,22 @@
         <button
             type="button"
             wire:click="setProfileSubTab('saved')"
-            style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; font-size: 12px; font-weight: 600; color: #475569; cursor: pointer; transition: all 0.15s ease;"
-            onmouseenter="this.style.backgroundColor='#F8FAFC'; this.style.borderColor='#CBD5E1';"
-            onmouseleave="this.style.backgroundColor='#FFFFFF'; this.style.borderColor='#E2E8F0';"
+            style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+            background-color: {{ $profileSubTab === 'saved' ? '#EFF6FF' : '#FFFFFF' }};
+            border: 1.5px solid {{ $profileSubTab === 'saved' ? '#2563EB' : '#E2E8F0' }};
+            color: {{ $profileSubTab === 'saved' ? '#2563EB' : '#475569' }};"
+            @if($profileSubTab !== 'saved')
+                onmouseenter="this.style.backgroundColor='#F8FAFC'; this.style.borderColor='#CBD5E1';"
+                onmouseleave="this.style.backgroundColor='#FFFFFF'; this.style.borderColor='#E2E8F0';"
+            @endif
         >
-            <i data-lucide="bookmark" style="width: 14px; height: 14px; color: #64748B;"></i>
-            <span>Tersimpan</span>
+            <i data-lucide="bookmark" style="width: 14px; height: 14px; color: {{ $profileSubTab === 'saved' ? '#2563EB' : '#64748B' }}; fill: {{ $profileSubTab === 'saved' ? 'currentColor' : 'none' }};"></i>
+            <span>Tersimpan ({{ $bookmarkedProjects->count() }})</span>
         </button>
     </div>
 
-    <!-- 3. KONTEN TAB TENTANG & KEAHLIAN -->
-    @if($profileSubTab === 'about' || $profileSubTab === 'saved')
+    <!-- 3. PANEL KONTEN: TENTANG & KEAHLIAN -->
+    @if($profileSubTab === 'about')
         <div style="display: flex; flex-direction: column; gap: 16px;">
             <!-- KARTU 1: Bio & Deskripsi Diri -->
             <div style="background: #FFFFFF; border-radius: 12px; border: 1px solid #E5E9F2; box-shadow: 0 2px 8px -1px rgba(15, 23, 42, 0.03); padding: 18px 20px;">
@@ -186,7 +191,6 @@
             <!-- KARTU 3: Tautan Eksternal & Jejaring Profesional -->
             @php
                 $externalLinks = $currentStudent->portfolio_links ?? [];
-                // Sort/separate long document/pdf links vs short links (GitHub, LinkedIn)
                 $longLinks = [];
                 $shortLinks = [];
                 foreach ($externalLinks as $link) {
@@ -250,46 +254,10 @@
                     </div>
                 @endif
             </div>
-
-            <!-- Proyek Disimpan jika Tab 'saved' aktif -->
-            @if($profileSubTab === 'saved')
-                <div style="background: #FFFFFF; border-radius: 12px; border: 1px solid #E5E9F2; box-shadow: 0 2px 8px -1px rgba(15, 23, 42, 0.03); padding: 18px 20px; margin-top: 4px;">
-                    <h3 style="font-size: 13.5px; font-weight: 700; color: #0F172A; margin: 0 0 10px 0;">
-                        Lowongan Proyek yang Disimpan ({{ $bookmarkedProjects->count() }})
-                    </h3>
-                    @if($bookmarkedProjects->isEmpty())
-                        <p style="font-size: 12px; color: #94A3B8; margin: 0;">
-                            Belum ada proyek yang Anda simpan. Buka menu Jelajah Proyek untuk menemukan dan menyimpan proyek favorit.
-                        </p>
-                    @else
-                        <div class="projects-grid">
-                            @foreach($bookmarkedProjects as $proj)
-                                <div style="padding: 12px; border-radius: 8px; border: 1px solid #E2E8F0; background-color: #F8FAFC;">
-                                    <span style="display: inline-block; padding: 2px 6px; background-color: #E0F2FE; color: #0284C7; font-size: 10px; font-weight: 700; border-radius: 4px; margin-bottom: 4px;">
-                                        {{ $proj->category }}
-                                    </span>
-                                    <h4 style="font-size: 13px; font-weight: 700; color: #0F172A; margin: 0 0 4px 0;">
-                                        {{ $proj->title }}
-                                    </h4>
-                                    <div style="font-size: 11px; color: #64748B; margin-bottom: 8px;">
-                                        Inisiator: {{ $proj->owner_name }}
-                                    </div>
-                                    <button
-                                        type="button"
-                                        wire:click="openProjectDetail('{{ $proj->id }}')"
-                                        style="width: 100%; padding: 5px 10px; border-radius: 6px; border: 1px solid #CBD5E1; background: #FFFFFF; font-size: 11px; font-weight: 600; color: #0F172A; cursor: pointer;"
-                                    >
-                                        Lihat Detail Lowongan
-                                    </button>
-                                </div>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
-            @endif
         </div>
-    @else
-        <!-- KONTEN TAB PORTOFOLIO & SERTIFIKAT -->
+
+    <!-- 4. PANEL KONTEN: PORTOFOLIO & SERTIFIKAT -->
+    @elseif($profileSubTab === 'portfolio')
         <div>
             @php
                 $portfolioItems = $currentStudent->portfolio_items ?? [];
@@ -360,6 +328,46 @@
                                 </button>
                             </div>
                         </div>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+
+    <!-- 5. PANEL KONTEN: LOWONGAN PROYEK TERSIMPAN -->
+    @elseif($profileSubTab === 'saved')
+        <div style="background: #FFFFFF; border-radius: 12px; border: 1px solid #E5E9F2; box-shadow: 0 2px 8px -1px rgba(15, 23, 42, 0.03); padding: 18px 20px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+                <div>
+                    <h3 style="font-size: 15px; font-weight: 800; color: #0F172A; margin: 0; display: flex; align-items: center; gap: 8px;">
+                        <i data-lucide="bookmark" style="width: 17px; height: 17px; color: #2563EB; fill: currentColor;"></i>
+                        <span>Lowongan Proyek yang Disimpan ({{ $bookmarkedProjects->count() }})</span>
+                    </h3>
+                    <p style="font-size: 12.5px; color: #64748B; margin-top: 3px;">
+                        Daftar lowongan proyek favorit yang telah Anda tandai untuk dipantau atau dilamar.
+                    </p>
+                </div>
+            </div>
+
+            @if($bookmarkedProjects->isEmpty())
+                <div style="padding: 40px 20px; text-align: center; color: var(--color-text-muted);">
+                    <div style="width: 48px; height: 48px; border-radius: 50%; background: #EFF6FF; color: #2563EB; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                        <i data-lucide="bookmark" style="width: 22px; height: 22px;"></i>
+                    </div>
+                    <h4 style="font-size: 14.5px; font-weight: 700; color: #0F172A; margin-bottom: 4px;">
+                        Belum Ada Proyek Tersimpan
+                    </h4>
+                    <p style="font-size: 12.5px; color: #64748B; margin-bottom: 14px; max-width: 380px; margin-left: auto; margin-right: auto;">
+                        Buka menu Beranda atau Jelajah Proyek dan klik ikon bookmark pada kartu lowongan untuk menyimpannya di sini.
+                    </p>
+                    <button type="button" wire:click="setTab('discovery')" class="btn btn-sm btn-primary">
+                        <i data-lucide="compass" style="width: 14px; height: 14px;"></i>
+                        <span>Jelajah Lowongan Proyek</span>
+                    </button>
+                </div>
+            @else
+                <div class="projects-grid">
+                    @foreach($bookmarkedProjects as $project)
+                        @include('livewire.student.partials.project-card', ['project' => $project])
                     @endforeach
                 </div>
             @endif

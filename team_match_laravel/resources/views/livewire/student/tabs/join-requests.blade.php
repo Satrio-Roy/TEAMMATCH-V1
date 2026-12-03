@@ -3,7 +3,7 @@
     <div style="margin-bottom: 22px;">
         <div style="display: flex; align-items: center; gap: 8px; color: var(--color-primary); font-weight: 700; font-size: 13px; margin-bottom: 4px;">
             <i data-lucide="users" style="width: 16px; height: 16px;"></i>
-            <span>Kolaborasi Tim PJBL</span>
+            <span>Kolaborasi Tim</span>
         </div>
         <h1 style="font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">
             Permintaan Bergabung

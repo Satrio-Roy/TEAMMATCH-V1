@@ -9,14 +9,14 @@
     <div style="margin-bottom: 22px;">
         <div style="display: flex; align-items: center; gap: 8px; color: var(--color-primary); font-weight: 700; font-size: 13px; margin-bottom: 4px;">
             <i data-lucide="sparkles" style="width: 16px; height: 16px;"></i>
-            <span>Portal Tata Kelola & SPK Rekomendasi Ekosistem PJBL</span>
+            <span>Portal Tata Kelola & SPK Rekomendasi Ekosistem </span>
         </div>
         <h1 style="font-size: 26px; font-weight: 800; color: var(--color-text-primary); letter-spacing: -0.5px; line-height: 1.25;">
-            Selamat Datang, Koordinator PJBL<br />
+            Selamat Datang, Koordinator <br />
             Kelola <span style="color: var(--color-primary);">Ekosistem Tim & Validasi Proyek</span>
         </h1>
         <p style="font-size: 13px; color: var(--color-text-secondary); margin-top: 4px;">
-            Semester Ganjil 2026/2027 • Pemantauan Kolaborasi Mahasiswa, Moderasi Proposal & Rekomendasi SPK SAW
+            Semester Ganjil 2026/2027 • Pemantauan Kolaborasi Mahasiswa, Moderasi Proposal & Rekomendasi 
         </p>
     </div>
 

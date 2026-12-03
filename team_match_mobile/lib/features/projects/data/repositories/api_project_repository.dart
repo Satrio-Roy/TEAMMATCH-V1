@@ -285,9 +285,9 @@ class ApiProjectRepository implements ProjectRepository {
   }) async {
     try {
       final response = await ApiService.get('/mahasiswa/$studentId/bookmarks');
-      if (response['success'] == true && response['data'] is List) {
-        final ids =
-            (response['data'] as List).map((e) => e.toString()).toSet();
+      final rawList = response['ids'] ?? response['data'];
+      if (response['success'] == true && rawList is List) {
+        final ids = rawList.map((e) => e.toString()).toSet();
         _bookmarkedCache[studentId] = ids;
         return Set.unmodifiable(ids);
       }

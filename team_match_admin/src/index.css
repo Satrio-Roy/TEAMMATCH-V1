@@ -435,7 +435,10 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: var(--radius-card);
   border: 1px solid var(--color-border);
   box-shadow: var(--shadow-card);
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  width: 100%;
 }
 
 .admin-table {
@@ -550,6 +553,25 @@ h1, h2, h3, h4, h5, h6 {
 
   .main-view-container {
     padding: 20px 16px 40px;
+  }
+
+  .mobile-hamburger {
+    display: inline-flex !important;
+    flex-shrink: 0;
+  }
+
+  #mobile-sidebar-close {
+    display: inline-flex !important;
+  }
+
+  .app-topheader {
+    padding: 0 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .semester-pill {
+    display: none !important;
   }
 }
 
