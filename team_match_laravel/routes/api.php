@@ -1325,6 +1325,83 @@ Route::post('/competitions/{id}/register-team', function (Request $request, stri
     return response()->json(['success' => true, 'data' => $team, 'competition' => $comp->load('teams')], 201);
 });
 
+// Endpoint Mahasiswa: Ubah kata sandi (logika sama persis dengan ProfilePasswordController di Website)
+Route::post('/mahasiswa/{id}/change-password', function (Request $request, $id) {
+    $numericId = (int) preg_replace('/\D/', '', (string) $id);
+    $user = $numericId ? User::find($numericId) : null;
+
+    if (!$user && $request->filled('email')) {
+        $user = User::whereRaw('LOWER(TRIM(email)) = ?', [trim(strtolower((string) $request->input('email')))])->first();
+    }
+
+    if (!$user) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Akun mahasiswa tidak ditemukan. Silakan login kembali.',
+        ], 404);
+    }
+
+    $minLen = \App\Http\Controllers\ProfilePasswordController::PASSWORD_MIN_LENGTH;
+
+    $current = (string) $request->input('current_password', '');
+    $newPass = (string) $request->input('new_password', '');
+    $confirm = (string) $request->input('new_password_confirmation', '');
+
+    $errors = [];
+    if (trim($current) === '') {
+        $errors['current_password'] = ['Kata sandi saat ini wajib diisi.'];
+    }
+    if (trim($newPass) === '') {
+        $errors['new_password'] = ['Kata sandi baru wajib diisi.'];
+    } elseif (mb_strlen($newPass) < $minLen) {
+        $errors['new_password'] = ["Kata sandi baru minimal {$minLen} karakter."];
+    }
+    if (trim($confirm) === '') {
+        $errors['new_password_confirmation'] = ['Konfirmasi kata sandi baru wajib diisi.'];
+    } elseif ($confirm !== $newPass) {
+        $errors['new_password_confirmation'] = ['Konfirmasi kata sandi tidak cocok dengan kata sandi baru.'];
+    }
+
+    if (!empty($errors)) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Periksa kembali input kata sandi Anda.',
+            'errors' => $errors,
+        ], 422);
+    }
+
+    // Cek kata sandi saat ini dengan Hash::check (atau plaintext legacy jika belum ter-hash)
+    $currentMatches = Hash::check($current, $user->password) || $current === $user->password;
+    if (!$currentMatches) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Kata sandi saat ini tidak sesuai.',
+            'errors' => [
+                'current_password' => ['Kata sandi saat ini tidak sesuai.'],
+            ],
+        ], 422);
+    }
+
+    // Tolak jika kata sandi baru sama dengan kata sandi lama
+    if (Hash::check($newPass, $user->password) || $newPass === $user->password) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Kata sandi baru tidak boleh sama dengan kata sandi lama.',
+            'errors' => [
+                'new_password' => ['Kata sandi baru tidak boleh sama dengan kata sandi lama.'],
+            ],
+        ], 422);
+    }
+
+    $user->password = Hash::make($newPass);
+    $user->save();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Kata sandi berhasil diperbarui.',
+    ]);
+});
+
 // Endpoint Admin: Reset kata sandi mahasiswa ke default (di-hash di database)
 Route::post('/admin/mahasiswa/{id}/reset-password', function (Request $request, $id) {
     $newPassword = (string) ($request->input('password') ?: '123456789');
@@ -1396,6 +1473,9 @@ Route::get('/proyek', function () {
     }
     if (\Illuminate\Support\Facades\Schema::hasColumn('proyek', 'poster_url')) {
         $selectCols[] = 'p.poster_url';
+    }
+    if (\Illuminate\Support\Facades\Schema::hasColumn('proyek', 'deadline')) {
+        $selectCols[] = 'p.deadline';
     }
 
     $projects = $query->select($selectCols)
@@ -1555,6 +1635,9 @@ Route::get('/proyek/{id}', function ($id) {
     }
     if (\Illuminate\Support\Facades\Schema::hasColumn('proyek', 'poster_url')) {
         $selectCols[] = 'p.poster_url';
+    }
+    if (\Illuminate\Support\Facades\Schema::hasColumn('proyek', 'deadline')) {
+        $selectCols[] = 'p.deadline';
     }
 
     $p = DB::table('proyek as p')

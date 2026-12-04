@@ -105,6 +105,8 @@ class ApiProjectRepository implements ProjectRepository {
         'target_programs': project.targetPrograms,
       if (project.targetPrograms.isNotEmpty)
         'jurusan': project.targetPrograms.join(', '),
+      if (project.deadline != null)
+        'deadline': project.deadline!.toIso8601String().split('T').first,
       if (posterUrl != null && !isLocalFile)
         'poster_url': posterUrl,
     };
@@ -163,6 +165,8 @@ class ApiProjectRepository implements ProjectRepository {
         'target_programs': project.targetPrograms,
       if (project.targetPrograms.isNotEmpty)
         'jurusan': project.targetPrograms.join(', '),
+      if (project.deadline != null)
+        'deadline': project.deadline!.toIso8601String().split('T').first,
       if (posterUrl != null && !isLocalFile)
         'poster_url': posterUrl,
     };

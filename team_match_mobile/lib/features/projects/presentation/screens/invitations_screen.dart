@@ -64,9 +64,24 @@ class _InvitationsScreenState extends State<InvitationsScreen>
             TextField(
               controller: reasonController,
               maxLines: 2,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 hintText: 'Alasan penolakan (opsional)...',
-                border: OutlineInputBorder(),
+                contentPadding: const EdgeInsets.all(12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: AppColors.border),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(color: AppColors.border),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(8),
+                  borderSide: const BorderSide(
+                    color: AppColors.primary,
+                    width: 1.5,
+                  ),
+                ),
               ),
             ),
           ],

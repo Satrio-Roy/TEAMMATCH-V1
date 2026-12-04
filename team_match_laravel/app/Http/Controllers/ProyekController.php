@@ -67,6 +67,12 @@ class ProyekController extends Controller
         if (\Illuminate\Support\Facades\Schema::hasColumn('proyek', 'jurusan') && !empty($selectedProdi)) {
             $insertData['jurusan'] = $selectedProdi;
         }
+        if (\Illuminate\Support\Facades\Schema::hasColumn('proyek', 'deadline') && $request->filled('deadline')) {
+            try {
+                $insertData['deadline'] = \Carbon\Carbon::parse((string) $request->input('deadline'))->format('Y-m-d');
+            } catch (\Throwable $e) {
+            }
+        }
 
         $preset = $request->input('preset_rekomendasi') ?? $request->input('preset') ?? 'Standar Berimbang';
         $presetNorm = match (strtolower(trim((string) $preset))) {

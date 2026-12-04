@@ -741,12 +741,16 @@ class StudentPortal extends Component
             $proj = Project::find($this->editingProjectId);
             if ($proj) {
                 DB::transaction(function () use ($proj, $category, $skills, $criteriaDefs, $normalizedWeights, $posterPath) {
-                    $proj->update([
+                    $updateData = [
                         'nama_proyek' => $this->formTitle,
                         'deskripsi' => $this->formDescription,
                         'kategori_id' => $category->id,
                         'poster_url' => $posterPath,
-                    ]);
+                    ];
+                    if (Schema::hasColumn('proyek', 'deadline') && trim($this->formDeadline) !== '') {
+                        $updateData['deadline'] = $this->formDeadline;
+                    }
+                    $proj->update($updateData);
 
                     MemberCriteria::where('proyek_id', $proj->id)->delete();
                     foreach ($skills as $skill) {
@@ -773,14 +777,18 @@ class StudentPortal extends Component
             }
         } else {
             $newProj = DB::transaction(function () use ($curr, $category, $skills, $criteriaDefs, $normalizedWeights, $posterPath) {
-                $project = Project::create([
+                $createData = [
                     'pembuat_id' => $curr->id,
                     'kategori_id' => $category->id,
                     'nama_proyek' => $this->formTitle,
                     'deskripsi' => $this->formDescription,
                     'status' => 'aktif',
                     'poster_url' => $posterPath,
-                ]);
+                ];
+                if (Schema::hasColumn('proyek', 'deadline') && trim($this->formDeadline) !== '') {
+                    $createData['deadline'] = $this->formDeadline;
+                }
+                $project = Project::create($createData);
 
                 foreach ($skills as $skill) {
                     MemberCriteria::create([

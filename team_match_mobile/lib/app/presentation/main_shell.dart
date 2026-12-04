@@ -844,24 +844,6 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
                       Navigator.of(context).pushNamed(AppRoutes.joinRequests);
                     },
                   ),
-                  const SizedBox(width: 8),
-                  _buildShortcutPill(
-                    context: context,
-                    key: const Key('home_shortcut_saved_projects'),
-                    icon: Icons.bookmark_outline_rounded,
-                    label: 'Proyek Disimpan',
-                    textColor: const Color(0xFF1D4ED8),
-                    bgColor: const Color(0xFFEFF6FF),
-                    borderColor: const Color(0xFFBFDBFE),
-                    iconBgColor: const Color(0xFFDBEAFE),
-                    badgeCount: projectProv.savedProjects.length,
-                    onTap: () {
-                      Navigator.of(context).pushNamed(
-                        AppRoutes.myProjects,
-                        arguments: 2,
-                      );
-                    },
-                  ),
                 ],
               ),
             ),

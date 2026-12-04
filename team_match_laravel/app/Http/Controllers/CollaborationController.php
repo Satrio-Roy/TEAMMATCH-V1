@@ -705,6 +705,8 @@ class CollaborationController extends Controller
                 'member_slots' => (int) $p->member_slots,
                 'filled_slots' => (int) $p->filled_slots,
                 'remaining_slots' => (int) $p->remaining_slots,
+                'deadline' => $p->deadline,
+                'tanggal_buat' => $p->tanggal_buat ? $p->tanggal_buat->toIso8601String() : null,
                 'required_skills' => $p->required_skills ?? [],
                 'target_programs' => $p->target_programs ?? [],
                 'poster_url' => $p->poster_url,

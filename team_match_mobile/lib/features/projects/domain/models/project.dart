@@ -303,6 +303,9 @@ class Project {
       targetCohorts: const [],
       memberSlots: memberSlots,
       filledSlots: filledSlots,
+      deadline: json['deadline'] != null && json['deadline'].toString().trim().isNotEmpty
+          ? DateTime.tryParse(json['deadline'].toString())
+          : null,
       status: projectStatus,
       criteriaWeights: criteriaWeights,
       preset: presetName,

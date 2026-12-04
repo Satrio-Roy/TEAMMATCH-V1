@@ -567,11 +567,9 @@ class ProjectCard extends StatelessWidget {
                                       ),
                                     ),
                                     Text(
-                                      project.deadline != null
-                                          ? DateFormatter.formatShortDate(
-                                              project.deadline!,
-                                            )
-                                          : 'Fleksibel',
+                                      DateFormatter.formatShortDate(
+                                        project.deadline ?? project.createdAt,
+                                      ),
                                       style: const TextStyle(
                                         fontSize: 11.5,
                                         fontWeight: FontWeight.w700,

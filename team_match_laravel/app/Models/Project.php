@@ -24,6 +24,7 @@ class Project extends Model
         'jurusan',
         'preset_rekomendasi',
         'poster_url',
+        'deadline',
     ];
 
     protected $casts = [
@@ -187,7 +188,15 @@ class Project extends Model
 
     public function getDeadlineAttribute(): ?string
     {
-        return null;
+        $raw = $this->attributes['deadline'] ?? null;
+        if (empty($raw)) {
+            return null;
+        }
+        try {
+            return \Carbon\Carbon::parse($raw)->format('Y-m-d');
+        } catch (\Throwable $e) {
+            return (string) $raw;
+        }
     }
 
     public function getPosterUrlAttribute(): ?string

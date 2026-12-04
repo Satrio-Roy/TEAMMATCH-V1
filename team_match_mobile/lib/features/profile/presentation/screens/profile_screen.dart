@@ -12,6 +12,7 @@ import '../../domain/models/portfolio_item.dart';
 import '../../domain/models/student_profile.dart';
 import '../providers/profile_provider.dart';
 import '../widgets/portfolio_card.dart';
+import '../widgets/change_password_dialog.dart';
 import '../widgets/profile_header_card.dart';
 import '../widgets/section_card.dart';
 import '../widgets/submit_portfolio_bottom_sheet.dart';
@@ -200,7 +201,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header: "Profil Saya" + Tombol Logout merah muda
+                // Header: "Profil Saya" + Tombol Ubah Kata Sandi + Tombol Logout merah muda
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -213,23 +214,71 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         letterSpacing: -0.4,
                       ),
                     ),
-                    Material(
-                      color: const Color(0xFFFEE2E2),
-                      borderRadius: BorderRadius.circular(14),
-                      child: InkWell(
-                        onTap: _handleLogout,
-                        borderRadius: BorderRadius.circular(14),
-                        child: Container(
-                          width: 42,
-                          height: 42,
-                          alignment: Alignment.center,
-                          child: const Icon(
-                            Icons.logout_rounded,
-                            color: Color(0xFFEF4444),
-                            size: 20,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Tooltip(
+                          message: 'Ubah Kata Sandi',
+                          child: Material(
+                            color: const Color(0xFFE3EEFF),
+                            borderRadius: BorderRadius.circular(14),
+                            child: InkWell(
+                              onTap: () async {
+                                final messenger = ScaffoldMessenger.of(context);
+                                final changed = await ChangePasswordDialog.show(
+                                  context,
+                                  studentId: student.id,
+                                  email: student.email,
+                                );
+                                if (changed == true && mounted) {
+                                  messenger.showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Kata sandi berhasil diperbarui.',
+                                      ),
+                                      backgroundColor: Color(0xFF16A34A),
+                                      behavior: SnackBarBehavior.floating,
+                                    ),
+                                  );
+                                }
+                              },
+                              borderRadius: BorderRadius.circular(14),
+                              child: Container(
+                                width: 42,
+                                height: 42,
+                                alignment: Alignment.center,
+                                child: const Icon(
+                                  Icons.lock_reset_rounded,
+                                  color: AppColors.primary,
+                                  size: 21,
+                                ),
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                        const SizedBox(width: 8),
+                        Tooltip(
+                          message: 'Keluar Akun',
+                          child: Material(
+                            color: const Color(0xFFFEE2E2),
+                            borderRadius: BorderRadius.circular(14),
+                            child: InkWell(
+                              onTap: _handleLogout,
+                              borderRadius: BorderRadius.circular(14),
+                              child: Container(
+                                width: 42,
+                                height: 42,
+                                alignment: Alignment.center,
+                                child: const Icon(
+                                  Icons.logout_rounded,
+                                  color: Color(0xFFEF4444),
+                                  size: 20,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
