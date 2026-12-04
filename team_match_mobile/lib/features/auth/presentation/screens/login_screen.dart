@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -111,8 +112,9 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
 
     if (success) {
-      if (!_rememberMe) {
-        // Jika "Ingat saya" tidak dicentang, hapus sesi tersimpan agar tidak auto-login saat app dibuka ulang
+      if (kIsWeb && !_rememberMe) {
+        // Di Web, jika "Ingat saya" tidak dicentang, hapus sesi tersimpan.
+        // Di Mobile, sesi selalu dipertahankan sampai pengguna menekan tombol Logout secara manual.
         await SessionVault.clearSession();
       }
       if (!mounted) return;

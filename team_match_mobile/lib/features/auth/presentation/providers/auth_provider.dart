@@ -1,5 +1,8 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import '../../../../core/errors/failures.dart';
+import '../../../../core/services/local_notification_service.dart';
+import '../../../../core/session/session_vault.dart';
 import '../../../profile/domain/models/student_profile.dart';
 import '../../../profile/domain/repositories/profile_repository.dart';
 import '../../domain/models/user_account.dart';
@@ -36,9 +39,26 @@ class AuthProvider extends ChangeNotifier {
     try {
       _currentUser = await _authRepository.getCurrentUser();
       if (_currentUser != null) {
-        _currentProfile = await _profileRepository.getProfileById(
-          _currentUser!.studentProfileId,
-        );
+        // Pulihkan profil tersimpan terlebih dahulu agar langsung masuk tanpa keluar akun walau jaringan lambat
+        try {
+          final cachedProfile = await SessionVault.getProfile();
+          if (cachedProfile != null && cachedProfile.isNotEmpty) {
+            _currentProfile = StudentProfile.fromJson(
+              Map<String, dynamic>.from(jsonDecode(cachedProfile) as Map),
+            );
+          }
+        } catch (_) {}
+
+        try {
+          final freshProfile = await _profileRepository.getProfileById(
+            _currentUser!.studentProfileId,
+          );
+          if (freshProfile != null) {
+            _currentProfile = freshProfile;
+            await SessionVault.saveProfile(jsonEncode(freshProfile.toJson()));
+          }
+        } catch (_) {}
+
         _currentProfile ??= _createFallbackProfile(_currentUser!);
       }
     } catch (e) {
@@ -104,6 +124,9 @@ class AuthProvider extends ChangeNotifier {
         _currentProfile = null;
       }
       _currentProfile ??= _createFallbackProfile(_currentUser!);
+      try {
+        await SessionVault.saveProfile(jsonEncode(_currentProfile!.toJson()));
+      } catch (_) {}
       _isLoading = false;
       notifyListeners();
       return true;
@@ -179,6 +202,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    await LocalNotificationService.stopBackgroundSync();
     await _authRepository.logout();
     _currentUser = null;
     _currentProfile = null;
@@ -187,6 +211,7 @@ class AuthProvider extends ChangeNotifier {
 
   void updateCurrentProfile(StudentProfile profile) {
     _currentProfile = profile;
+    SessionVault.saveProfile(jsonEncode(profile.toJson()));
     notifyListeners();
   }
 }

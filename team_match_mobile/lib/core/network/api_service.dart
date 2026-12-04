@@ -4,12 +4,36 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 class ApiService {
+  /// ==========================================================================
+  /// KONFIGURASI UBUNTU SERVER (DEPLOYMENT)
+  /// ==========================================================================
+  /// Saat backend Laravel & PostgreSQL sudah di-deploy ke Ubuntu Server,
+  /// cukup isi URL/IP Ubuntu Server di bawah ini, contoh:
+  ///   static const String ubuntuServerUrl = 'http://103.150.xx.xx/api';
+  ///   atau 'https://domain-anda.com/api'
+  ///
+  /// Biarkan kosong ('') selama masih menjalankan server lokal di laptop.
+  static const String ubuntuServerUrl = '';
+
+  static String _normalizeApiUrl(String url) {
+    final clean = url.trim();
+    if (clean.endsWith('/api')) return clean;
+    if (clean.endsWith('/api/')) return clean.substring(0, clean.length - 1);
+    if (clean.endsWith('/')) return '${clean}api';
+    return '$clean/api';
+  }
+
   /// Base URL API Laravel.
-  /// Dapat dikonfigurasi melalui `--dart-define=API_BASE_URL=...` saat build/run pada HP fisik,
-  /// atau menggunakan `setBaseUrl(...)` secara dinamis.
+  /// Prioritas:
+  /// 1. `--dart-define=API_BASE_URL=...` saat build/run
+  /// 2. `ubuntuServerUrl` di atas (jika sudah diisi)
+  /// 3. Fallback lokal (`10.0.2.2:8000` untuk Android Emulator, `127.0.0.1:8000` untuk Web/Desktop)
   static String _getDefaultBaseUrl() {
     const fromEnv = String.fromEnvironment('API_BASE_URL');
-    if (fromEnv.isNotEmpty) return fromEnv;
+    if (fromEnv.isNotEmpty) return _normalizeApiUrl(fromEnv);
+    if (ubuntuServerUrl.trim().isNotEmpty) {
+      return _normalizeApiUrl(ubuntuServerUrl);
+    }
     if (!kIsWeb && Platform.isAndroid) {
       return 'http://10.0.2.2:8000/api';
     }
@@ -21,7 +45,7 @@ class ApiService {
   static String get baseUrl => _baseUrl;
 
   static set baseUrl(String url) {
-    _baseUrl = url.endsWith('/') ? '${url.substring(0, url.length - 1)}/api' : (url.endsWith('/api') ? url : '$url/api');
+    _baseUrl = _normalizeApiUrl(url);
   }
 
   static void setBaseUrl(String url) {
@@ -68,6 +92,8 @@ class ApiService {
           var newPath = parsed.path;
           if (newPath.contains('/uploads/') && !newPath.contains('/api/uploads/')) {
             newPath = newPath.replaceFirst('/uploads/', '/api/uploads/');
+          } else if (newPath.contains('/storage/') && !newPath.contains('/api/storage/')) {
+            newPath = newPath.replaceFirst('/storage/', '/api/storage/');
           }
           return parsed.replace(
             scheme: baseUri.scheme,
@@ -83,6 +109,8 @@ class ApiService {
     var cleanPath = trimmed.startsWith('/') ? trimmed : '/$trimmed';
     if (cleanPath.contains('/uploads/') && !cleanPath.contains('/api/uploads/')) {
       cleanPath = cleanPath.replaceFirst('/uploads/', '/api/uploads/');
+    } else if (cleanPath.contains('/storage/') && !cleanPath.contains('/api/storage/')) {
+      cleanPath = cleanPath.replaceFirst('/storage/', '/api/storage/');
     }
     return '$serverOrigin$cleanPath';
   }

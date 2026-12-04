@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_typography.dart';
+import '../../core/network/api_service.dart';
+import '../../core/services/local_notification_service.dart';
 import '../../core/widgets/app_smart_image.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/chat/presentation/screens/inbox_screen.dart';
@@ -25,31 +28,167 @@ class MainShell extends StatefulWidget {
   State<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends State<MainShell> {
+class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   late int _currentIndex;
+  Timer? _realtimePollTimer;
+  bool _pulseInFlight = false;
+  String? _pulseStudentId;
+  int _lastNotifId = -1;
+  int _lastChatId = -1;
+  int _lastPengajuanId = -1;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _currentIndex = widget.initialIndex;
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      LocalNotificationService.init();
       _loadRecommendations();
+      _startRealtimePolling();
     });
   }
 
-  void _loadRecommendations({bool force = false}) {
-    if (!mounted) return;
+  @override
+  void dispose() {
+    _realtimePollTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _pollRealtimePulse();
+    }
+  }
+
+  String? _resolveStudentId() {
+    if (!mounted) return null;
     final authProvider = context.read<AuthProvider>();
-    final studentId =
-        authProvider.currentProfile?.id ??
+    return authProvider.currentProfile?.id ??
         authProvider.currentUser?.studentProfileId ??
         authProvider.currentUser?.id;
+  }
+
+  void _startRealtimePolling() {
+    _realtimePollTimer?.cancel();
+    _pollRealtimePulse();
+    _realtimePollTimer = Timer.periodic(const Duration(milliseconds: 1200), (_) {
+      _pollRealtimePulse();
+    });
+  }
+
+  Future<void> _pollRealtimePulse() async {
+    if (_pulseInFlight || !mounted) return;
+    final studentId = _resolveStudentId();
+    if (studentId == null || studentId.isEmpty) return;
+
+    if (_pulseStudentId != studentId) {
+      _pulseStudentId = studentId;
+      _lastNotifId = -1;
+      _lastChatId = -1;
+      _lastPengajuanId = -1;
+      LocalNotificationService.startBackgroundSync(
+        baseUrl: ApiService.baseUrl,
+        userId: studentId,
+      );
+    }
+
+    _pulseInFlight = true;
+    try {
+      final res = await ApiService.get(
+        '/realtime/pulse?user_id=$studentId&since_notif_id=$_lastNotifId&since_chat_id=$_lastChatId',
+      );
+      if (!mounted || res['success'] != true) return;
+
+      final notifProv = context.read<NotificationProvider>();
+      final chatProv = context.read<ChatProvider>();
+      final invProv = context.read<InvitationProvider>();
+      final projProv = context.read<ProjectProvider>();
+
+      final totalBadge = (res['total_badge'] as num?)?.toInt() ?? 0;
+      notifProv.setUnreadCountInstant(totalBadge);
+
+      // Jika native background service belum aktif, tampilkan popup dari sisi Flutter sebagai cadangan
+      if (!LocalNotificationService.isNativeBackgroundActive) {
+        final newNotifs = res['new_notifications'] as List? ?? const [];
+        for (final raw in newNotifs) {
+          if (raw is Map) {
+            final id = int.tryParse(raw['id']?.toString() ?? '') ?? 1;
+            final title = raw['judul']?.toString() ?? 'Notifikasi TeamMatch';
+            final body = raw['pesan']?.toString() ?? '';
+            final isFromStudent = raw['is_from_student'] == true;
+            final senderName = raw['sender_name']?.toString();
+            final senderAvatar = raw['sender_avatar']?.toString();
+            await LocalNotificationService.show(
+              id: 100000 + (id % 800000),
+              title: title,
+              body: body,
+              isFromStudent: isFromStudent,
+              senderName: senderName,
+              senderAvatarUrl: senderAvatar,
+            );
+          }
+        }
+
+        final newMsgs = res['new_messages'] as List? ?? const [];
+        for (final raw in newMsgs) {
+          if (raw is Map) {
+            final id = int.tryParse(raw['id']?.toString() ?? '') ?? 1;
+            final sender = raw['sender_name']?.toString() ?? 'Rekan Mahasiswa';
+            final senderAvatar = raw['sender_avatar']?.toString();
+            final body = raw['pesan']?.toString() ?? '';
+            await LocalNotificationService.show(
+              id: 900000 + (id % 99000),
+              title: 'Pesan Baru dari $sender',
+              body: body,
+              isFromStudent: true,
+              senderName: sender,
+              senderAvatarUrl: senderAvatar,
+            );
+          }
+        }
+      }
+
+      final latestNotifId = (res['latest_notif_id'] as num?)?.toInt() ?? 0;
+      final latestChatId = (res['latest_chat_id'] as num?)?.toInt() ?? 0;
+      final latestPengajuanId = (res['latest_pengajuan_id'] as num?)?.toInt() ?? 0;
+
+      final notifChanged = _lastNotifId >= 0 && latestNotifId != _lastNotifId;
+      final chatChanged = _lastChatId >= 0 && latestChatId != _lastChatId;
+      final pengajuanChanged = _lastPengajuanId >= 0 && latestPengajuanId != _lastPengajuanId;
+
+      _lastNotifId = latestNotifId;
+      _lastChatId = latestChatId;
+      _lastPengajuanId = latestPengajuanId;
+
+      // Hanya tarik daftar lengkap jika benar-benar ada data baru agar server tidak antre
+      if (notifChanged || pengajuanChanged) {
+        notifProv.fetchNotifications(studentId);
+        invProv.fetchInvitations(studentId, silent: true);
+        projProv.fetchIncomingJoinRequests(studentId);
+      }
+      if (chatChanged) {
+        chatProv.loadConversations(studentId, silent: true);
+      }
+    } catch (_) {
+      // Abaikan gangguan jaringan sesaat
+    } finally {
+      _pulseInFlight = false;
+    }
+  }
+
+  void _loadRecommendations({bool force = false}) {
+    final studentId = _resolveStudentId();
     if (studentId != null && studentId.isNotEmpty) {
       context.read<RecommendationProvider>().fetchRecommendedProjects(
         studentId,
         forceRefresh: force,
       );
-      context.read<NotificationProvider>().refreshUnreadCount(studentId);
+      context.read<NotificationProvider>().fetchNotifications(studentId);
+      context.read<InvitationProvider>().fetchInvitations(studentId, silent: true);
+      context.read<ProjectProvider>().fetchIncomingJoinRequests(studentId);
       context.read<ProjectProvider>().fetchSavedProjects(studentId);
       context.read<ChatProvider>().loadConversations(studentId);
     }

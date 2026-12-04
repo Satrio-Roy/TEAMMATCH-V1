@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import '../../../../core/services/local_notification_service.dart';
 import '../../domain/models/conversation.dart';
 import '../../domain/models/message.dart';
 import '../../domain/repositories/chat_repository.dart';
@@ -12,6 +13,9 @@ class ChatProvider extends ChangeNotifier {
   bool _isLoading = false;
   bool _isDeleting = false;
   String? _errorMessage;
+  String? _trackedStudentId;
+  final Map<String, String> _lastNotifiedMessageByConv = {};
+  bool _isPolling = false;
 
   ChatProvider({required ChatRepository chatRepository})
     : _chatRepository = chatRepository;
@@ -33,18 +37,104 @@ class ChatProvider extends ChangeNotifier {
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
-  Future<void> loadConversations(String studentId) async {
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
+  Future<void> loadConversations(String studentId, {bool silent = false}) async {
+    if (!silent) {
+      _isLoading = true;
+      _errorMessage = null;
+      notifyListeners();
+    }
 
     try {
-      _conversations = await _chatRepository.getConversations(studentId);
+      final results = await _chatRepository.getConversations(studentId);
+      if (_trackedStudentId != studentId) {
+        _trackedStudentId = studentId;
+        _lastNotifiedMessageByConv.clear();
+        for (final c in results) {
+          if (c.lastMessage != null) {
+            _lastNotifiedMessageByConv[c.id] = c.lastMessage!.id;
+          }
+        }
+      }
+      _conversations = results;
+      if (_activeConversation != null) {
+        _activeMessages = await _chatRepository.getMessages(_activeConversation!.id);
+      }
+      if (silent) {
+        notifyListeners();
+      }
     } catch (e) {
-      _errorMessage = e.toString();
+      if (!silent) {
+        _errorMessage = e.toString();
+      }
     } finally {
-      _isLoading = false;
+      if (!silent) {
+        _isLoading = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  /// Polling ringan untuk pesan masuk baru & langsung memunculkan notifikasi popup di HP
+  Future<void> pollIncomingMessages(String studentId) async {
+    if (_isPolling || studentId.isEmpty) return;
+    _isPolling = true;
+    try {
+      final results = await _chatRepository.getConversations(studentId);
+      final normalizedStudentId = studentId.replaceAll(RegExp(r'\D'), '');
+      final isFirstSync = _trackedStudentId != studentId;
+
+      if (isFirstSync) {
+        _trackedStudentId = studentId;
+        _lastNotifiedMessageByConv.clear();
+        for (final c in results) {
+          if (c.lastMessage != null) {
+            _lastNotifiedMessageByConv[c.id] = c.lastMessage!.id;
+          }
+        }
+      } else {
+        for (final c in results) {
+          final lastMsg = c.lastMessage;
+          if (lastMsg == null) continue;
+          final prevMsgId = _lastNotifiedMessageByConv[c.id];
+          if (prevMsgId != lastMsg.id) {
+            _lastNotifiedMessageByConv[c.id] = lastMsg.id;
+            final senderNumeric = lastMsg.senderId.replaceAll(RegExp(r'\D'), '');
+            final isFromOther = senderNumeric.isNotEmpty
+                ? senderNumeric != normalizedStudentId
+                : lastMsg.senderId != studentId;
+
+            if (isFromOther) {
+              final senderName = c.partner?['name']?.toString() ??
+                  c.partner?['nama']?.toString() ??
+                  c.groupName ??
+                  'Rekan Mahasiswa';
+              final senderAvatar = c.partner?['foto_profil']?.toString() ??
+                  c.partner?['avatar_url']?.toString() ??
+                  c.groupAvatar;
+              final convIntId = int.tryParse(c.id) ?? c.id.hashCode.abs();
+              await LocalNotificationService.show(
+                id: 900000 + (convIntId % 99000),
+                title: 'Pesan Baru dari $senderName',
+                body: lastMsg.body,
+                isFromStudent: true,
+                senderName: senderName,
+                senderAvatarUrl: senderAvatar,
+              );
+            }
+
+            if (_activeConversation != null && _activeConversation!.id == c.id) {
+              _activeMessages = await _chatRepository.getMessages(c.id);
+            }
+          }
+        }
+      }
+
+      _conversations = results;
       notifyListeners();
+    } catch (_) {
+      // Abaikan gangguan jaringan sementara saat background polling
+    } finally {
+      _isPolling = false;
     }
   }
 

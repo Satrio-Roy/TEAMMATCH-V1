@@ -49,6 +49,33 @@ Route::options('/uploads/{path}', function () {
     ]);
 })->where('path', '.*');
 
+// Endpoint serve file storage (storage/app/public) dengan header CORS untuk Flutter Web & Mobile
+Route::get('/storage/{path}', function (string $path) {
+    $clean = ltrim($path, '/');
+    $fullPath = storage_path('app/public/' . $clean);
+    if (!file_exists($fullPath) || !is_file($fullPath)) {
+        $fullPath = public_path('storage/' . $clean);
+    }
+    if (!file_exists($fullPath) || !is_file($fullPath)) {
+        abort(404);
+    }
+    $mimeType = File::mimeType($fullPath) ?: 'application/octet-stream';
+    return response()->file($fullPath, [
+        'Content-Type' => $mimeType,
+        'Access-Control-Allow-Origin' => '*',
+        'Access-Control-Allow-Methods' => 'GET, OPTIONS',
+        'Access-Control-Allow-Headers' => '*',
+    ]);
+})->where('path', '.*');
+
+Route::options('/storage/{path}', function () {
+    return response('', 200, [
+        'Access-Control-Allow-Origin' => '*',
+        'Access-Control-Allow-Methods' => 'GET, OPTIONS',
+        'Access-Control-Allow-Headers' => '*',
+    ]);
+})->where('path', '.*');
+
 // Mengirim pesan
 Route::post('/chat', function (Request $request) {
     $request->validate([
@@ -1944,6 +1971,37 @@ Route::get('/notifications', function (Request $request) {
                 'message' => 'user_id wajib disertakan untuk notifikasi mahasiswa.',
             ], 422);
         }
+
+        // Sinkronisasi pengajuan ke tabel notifikasi hanya saat halaman notifikasi dibuka (bukan setiap polling)
+        if ($request->boolean('sync', true)) {
+            try {
+                $pendingInvs = \App\Models\JoinRequest::with('project')
+                    ->where('user_id', $userId)
+                    ->where('jenis_pengajuan', 'undangan')
+                    ->whereIn('status', ['menunggu', 'pending'])
+                    ->limit(15)
+                    ->get();
+                foreach ($pendingInvs as $inv) {
+                    NotificationService::notifyInvitationReceived($inv);
+                }
+
+                $ownedProjIds = \App\Models\Project::where('pembuat_id', $userId)->pluck('id');
+                if ($ownedProjIds->isNotEmpty()) {
+                    $pendingReqs = \App\Models\JoinRequest::with(['project', 'student'])
+                        ->whereIn('proyek_id', $ownedProjIds)
+                        ->where('jenis_pengajuan', 'lamaran')
+                        ->whereIn('status', ['menunggu', 'pending'])
+                        ->limit(15)
+                        ->get();
+                    foreach ($pendingReqs as $req) {
+                        NotificationService::notifyJoinRequestReceived($req);
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Abaikan error sinkronisasi agar endpoint tetap responsif
+            }
+        }
+
         $query->forUser($userId);
     }
 
@@ -2038,4 +2096,152 @@ Route::post('/notifications/{id}/read', function (Request $request, $id) {
 // =========================================================================
 Route::get('/recommendations/projects/{studentId}', [CollaborationController::class, 'getProjectRecommendations']);
 Route::get('/recommendations/candidates/{projectId}', [CollaborationController::class, 'getCandidateRecommendations']);
+
+// =========================================================================
+// REALTIME PULSE RINGAN (~5ms) UNTUK MOBILE PUSH & LONCENG INSTAN
+// =========================================================================
+Route::get('/realtime/pulse', function (Request $request) {
+    $userId = (int) preg_replace('/\D/', '', (string) ($request->query('user_id') ?: ''));
+    if (!$userId) {
+        return response()->json(['success' => false], 422);
+    }
+
+    $sinceNotifId = (int) $request->query('since_notif_id', -1);
+    $sinceChatId = (int) $request->query('since_chat_id', -1);
+
+    $notifBase = DB::table('notifikasi')
+        ->where('user_id', $userId)
+        ->where('is_admin', false);
+
+    $latestNotifId = (int) ((clone $notifBase)->max('id') ?? 0);
+    $unreadNotifCount = (int) (clone $notifBase)
+        ->whereNotIn('status', ['sudah_dibaca', 'dibaca', 'read'])
+        ->count();
+
+    $chatBase = DB::table('chat')->where('penerima_id', $userId);
+    $latestChatId = (int) ((clone $chatBase)->max('id') ?? 0);
+    $unreadChatCount = (int) (clone $chatBase)->where('dibaca', false)->count();
+
+    $pendingInvCount = (int) DB::table('pengajuan')
+        ->where('user_id', $userId)
+        ->where('jenis_pengajuan', 'undangan')
+        ->whereIn('status', ['menunggu', 'pending'])
+        ->count();
+
+    $pendingReqCount = (int) DB::table('pengajuan')
+        ->join('proyek', 'proyek.id', '=', 'pengajuan.proyek_id')
+        ->where('proyek.pembuat_id', $userId)
+        ->where('pengajuan.jenis_pengajuan', 'lamaran')
+        ->whereIn('pengajuan.status', ['menunggu', 'pending'])
+        ->count();
+
+    $latestPengajuanId = (int) (DB::table('pengajuan')
+        ->leftJoin('proyek', 'proyek.id', '=', 'pengajuan.proyek_id')
+        ->where(function ($q) use ($userId) {
+            $q->where('pengajuan.user_id', $userId)
+              ->orWhere('proyek.pembuat_id', $userId);
+        })
+        ->max('pengajuan.id') ?? 0);
+
+    $rawNotifications = collect();
+    if ($sinceNotifId >= 0 && $latestNotifId > $sinceNotifId) {
+        $rawNotifications = (clone $notifBase)
+            ->where('id', '>', $sinceNotifId)
+            ->whereNotIn('status', ['sudah_dibaca', 'dibaca', 'read'])
+            ->orderBy('id')
+            ->limit(5)
+            ->get(['id', 'judul', 'pesan', 'kategori', 'relasi_id', 'data']);
+    } elseif ($sinceNotifId < 0 && $unreadNotifCount > 0) {
+        $top = (clone $notifBase)
+            ->whereNotIn('status', ['sudah_dibaca', 'dibaca', 'read'])
+            ->orderByDesc('id')
+            ->first(['id', 'judul', 'pesan', 'kategori', 'relasi_id', 'data']);
+        if ($top) {
+            $rawNotifications = collect([$top]);
+        }
+    }
+
+    $newNotifications = $rawNotifications->map(function ($row) {
+        $data = is_string($row->data ?? null)
+            ? (json_decode($row->data, true) ?: [])
+            : (is_array($row->data ?? null) ? $row->data : []);
+        $relasi = (string) ($row->relasi_id ?? '');
+
+        $senderUserId = null;
+        $senderName = null;
+
+        if (str_starts_with($relasi, 'join_req_in_')) {
+            $senderUserId = isset($data['student_id']) ? (int) preg_replace('/\D/', '', (string) $data['student_id']) : null;
+            $senderName = $data['student_name'] ?? null;
+        } elseif (str_starts_with($relasi, 'inv_status_')) {
+            $senderUserId = isset($data['invited_student_id']) ? (int) preg_replace('/\D/', '', (string) $data['invited_student_id']) : null;
+            $senderName = $data['invited_name'] ?? null;
+        } elseif (str_starts_with($relasi, 'inv_in_') || str_starts_with($relasi, 'join_req_status_')) {
+            $projId = isset($data['project_id']) ? (int) preg_replace('/\D/', '', (string) $data['project_id']) : null;
+            if ($projId) {
+                $senderUserId = (int) (DB::table('proyek')->where('id', $projId)->value('pembuat_id') ?? 0) ?: null;
+            }
+            $senderName = $data['inviter_name'] ?? null;
+        } elseif (!empty($data['sender_id'])) {
+            $senderUserId = (int) preg_replace('/\D/', '', (string) $data['sender_id']) ?: null;
+            $senderName = $data['sender_name'] ?? null;
+        }
+
+        $senderAvatar = null;
+        $isFromStudent = false;
+
+        if ($senderUserId) {
+            $senderUser = DB::table('users')
+                ->where('id', $senderUserId)
+                ->first(['nama', 'foto_profil']);
+            $isFromStudent = true;
+            if ($senderUser) {
+                $senderName = $senderUser->nama ?: $senderName;
+                $senderAvatar = $senderUser->foto_profil ?: null;
+            }
+        }
+
+        return [
+            'id' => $row->id,
+            'judul' => $row->judul,
+            'pesan' => $row->pesan,
+            'kategori' => $row->kategori,
+            'is_from_student' => $isFromStudent,
+            'sender_name' => $senderName,
+            'sender_avatar' => $senderAvatar,
+        ];
+    })->values();
+
+    $newMessages = [];
+    if ($sinceChatId >= 0 && $latestChatId > $sinceChatId) {
+        $newMessages = DB::table('chat')
+            ->leftJoin('users', 'users.id', '=', 'chat.pengirim_id')
+            ->where('chat.penerima_id', $userId)
+            ->where('chat.id', '>', $sinceChatId)
+            ->orderBy('chat.id')
+            ->limit(5)
+            ->get([
+                'chat.id',
+                'chat.pengirim_id',
+                'chat.pesan',
+                'users.nama as sender_name',
+                'users.foto_profil as sender_avatar',
+            ]);
+    }
+
+    return response()->json([
+        'success' => true,
+        'latest_notif_id' => $latestNotifId,
+        'latest_chat_id' => $latestChatId,
+        'latest_pengajuan_id' => $latestPengajuanId,
+        'unread_notif_count' => $unreadNotifCount,
+        'unread_chat_count' => $unreadChatCount,
+        'pending_inv_count' => $pendingInvCount,
+        'pending_req_count' => $pendingReqCount,
+        'total_badge' => $unreadNotifCount + $unreadChatCount + $pendingInvCount + $pendingReqCount,
+        'new_notifications' => $newNotifications,
+        'new_messages' => $newMessages,
+    ]);
+});
+
 

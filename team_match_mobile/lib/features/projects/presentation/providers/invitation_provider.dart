@@ -20,18 +20,30 @@ class InvitationProvider extends ChangeNotifier {
 
   int get pendingCount => _invitations.where((inv) => inv.isPending).length;
 
-  Future<void> fetchInvitations(String studentId) async {
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
+  Future<void> fetchInvitations(String studentId, {bool silent = false}) async {
+    if (!silent) {
+      _isLoading = true;
+      _errorMessage = null;
+      notifyListeners();
+    }
 
     try {
-      _invitations = await _repository.getInvitationsForStudent(studentId);
+      final results = await _repository.getInvitationsForStudent(studentId);
+      final changed = results.length != _invitations.length ||
+          results.where((i) => i.isPending).length != pendingCount;
+      _invitations = results;
+      if (!silent || changed) {
+        notifyListeners();
+      }
     } catch (e) {
-      _errorMessage = 'Gagal memuat undangan: $e';
+      if (!silent) {
+        _errorMessage = 'Gagal memuat undangan: $e';
+      }
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (!silent) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 

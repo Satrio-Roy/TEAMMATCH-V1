@@ -392,7 +392,7 @@ class StudentPortal extends Component
             return;
         }
 
-        JoinRequest::create([
+        $joinReq = JoinRequest::create([
             'proyek_id' => $projectId,
             'user_id' => $this->currentStudentId,
             'jenis_pengajuan' => 'lamaran',
@@ -400,6 +400,13 @@ class StudentPortal extends Component
             'tanggal' => now(),
             'status' => 'menunggu',
         ]);
+
+        try {
+            \App\Services\NotificationService::notifyJoinRequestReceived($joinReq);
+            \App\Services\NotificationService::notifyJoinRequestSent($joinReq);
+        } catch (\Throwable $e) {
+            // Abaikan gagal notifikasi agar aksi utama tetap jalan
+        }
 
         $this->showToast('Lamaran bergabung berhasil dikirimkan ke Ketua Proyek!');
         $this->closeAllModals();
@@ -419,6 +426,9 @@ class StudentPortal extends Component
         $req = JoinRequest::with('project', 'student')->find($requestId);
         if ($req && $req->project) {
             $req->update(['status' => 'diterima']);
+            try {
+                \App\Services\NotificationService::notifyJoinRequestStatusUpdated($req, 'diterima');
+            } catch (\Throwable $e) {}
 
             $this->showToast("Lamaran {$req->student?->name} diterima. Database saat ini tidak menyimpan daftar anggota tim per mahasiswa.");
         }
@@ -439,6 +449,9 @@ class StudentPortal extends Component
                     'status' => 'ditolak',
                     'deskripsi' => trim(($req->deskripsi ? $req->deskripsi . "\n\n" : '') . 'Catatan: ' . $this->rejectJoinReqReason),
                 ]);
+                try {
+                    \App\Services\NotificationService::notifyJoinRequestStatusUpdated($req, 'ditolak', $this->rejectJoinReqReason);
+                } catch (\Throwable $e) {}
                 $this->showToast("Permintaan bergabung ditolak.");
             }
         }
@@ -469,7 +482,7 @@ class StudentPortal extends Component
             return;
         }
 
-        JoinRequest::create([
+        $inv = JoinRequest::create([
             'proyek_id' => $project->id,
             'user_id' => $this->inviteCandidateTargetId,
             'jenis_pengajuan' => 'undangan',
@@ -477,6 +490,11 @@ class StudentPortal extends Component
             'tanggal' => now(),
             'status' => 'menunggu',
         ]);
+
+        try {
+            \App\Services\NotificationService::notifyInvitationReceived($inv);
+            \App\Services\NotificationService::notifyInvitationSent($inv);
+        } catch (\Throwable $e) {}
 
         $invitedStudent = Student::find($this->inviteCandidateTargetId);
         $this->showToast("Undangan kolaborasi berhasil dikirimkan ke {$invitedStudent?->name}!");
@@ -490,6 +508,9 @@ class StudentPortal extends Component
             ->find($invitationId);
         if ($inv && $inv->project) {
             $inv->update(['status' => 'diterima']);
+            try {
+                \App\Services\NotificationService::notifyInvitationStatusUpdated($inv, 'diterima');
+            } catch (\Throwable $e) {}
             $this->showToast("Undangan untuk '{$inv->project->title}' diterima. Database saat ini tidak menyimpan daftar anggota tim per mahasiswa.");
         }
     }
@@ -509,6 +530,9 @@ class StudentPortal extends Component
                     'status' => 'ditolak',
                     'deskripsi' => trim(($inv->deskripsi ? $inv->deskripsi . "\n\n" : '') . 'Alasan penolakan: ' . $this->declineInvReason),
                 ]);
+                try {
+                    \App\Services\NotificationService::notifyInvitationStatusUpdated($inv, 'ditolak', $this->declineInvReason);
+                } catch (\Throwable $e) {}
                 $this->showToast("Tawaran undangan proyek telah ditolak.");
             }
         }
