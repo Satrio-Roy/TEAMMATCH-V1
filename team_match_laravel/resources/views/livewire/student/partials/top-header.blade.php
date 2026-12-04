@@ -67,17 +67,7 @@
     <!-- Right: Action Icons & Profile Chip -->
     <div style="display: flex; align-items: center; gap: 10px;">
         <!-- Buat Proyek Button -->
-        <button
-            type="button"
-            wire:click="openProjectForm"
-            title="Buat Proyek Baru"
-            style="height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid #E2E8F0; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; color: #0F172A; font-size: 12.5px; font-weight: 600; transition: all 0.15s ease; white-space: nowrap;"
-            onmouseenter="this.style.borderColor='#CBD5E1'; this.style.backgroundColor='#F8FAFC';"
-            onmouseleave="this.style.borderColor='#E2E8F0'; this.style.backgroundColor='#FFFFFF';"
-        >
-            <i data-lucide="plus" style="width: 14px; height: 14px; color: #2563EB; stroke-width: 2.5;"></i>
-            <span>Buat Proyek</span>
-        </button>
+       
 
         <!-- Chat Icon Button -->
         <button

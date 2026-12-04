@@ -13,7 +13,7 @@ class ApiService {
   ///   atau 'https://domain-anda.com/api'
   ///
   /// Biarkan kosong ('') selama masih menjalankan server lokal di laptop.
-  static const String ubuntuServerUrl = '';
+  static const String ubuntuServerUrl = 'https://teamfinder.web.id/api';
 
   static String _normalizeApiUrl(String url) {
     final clean = url.trim();
@@ -88,18 +88,18 @@ class ApiService {
             hostLower == baseUri.host.toLowerCase();
 
         if (isLocalServer) {
-          final targetPort = baseUri.hasPort ? baseUri.port : null;
           var newPath = parsed.path;
           if (newPath.contains('/uploads/') && !newPath.contains('/api/uploads/')) {
             newPath = newPath.replaceFirst('/uploads/', '/api/uploads/');
           } else if (newPath.contains('/storage/') && !newPath.contains('/api/storage/')) {
             newPath = newPath.replaceFirst('/storage/', '/api/storage/');
           }
-          return parsed.replace(
+          return Uri(
             scheme: baseUri.scheme,
             host: baseUri.host,
-            port: targetPort,
+            port: baseUri.hasPort ? baseUri.port : null,
             path: newPath,
+            query: parsed.hasQuery ? parsed.query : null,
           ).toString();
         }
       }

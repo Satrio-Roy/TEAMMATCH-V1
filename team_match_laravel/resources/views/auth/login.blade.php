@@ -400,8 +400,8 @@
             <!-- Dapatkan Aplikasi -->
             <div style="margin-top: 12px; text-align: center; position: relative; z-index: 1;">
                 <a
-                    href="{{ asset('downloads/teammatch-mobile.apk') }}"
-                    download
+                    href="{{ route('download.apk') }}"
+                    download="TeamMatch-Mobile.apk"
                     style="color: #2563EB; font-size: 12px; font-weight: 600; text-decoration: none;"
                     onmouseover="this.style.textDecoration='underline';"
                     onmouseout="this.style.textDecoration='none';"

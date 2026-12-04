@@ -97,8 +97,8 @@ object NotificationHelper {
         } catch (_: Throwable) {
             return null
         }
-        val scheme = baseUri.scheme ?: "http"
-        val host = baseUri.host ?: "127.0.0.1"
+        val scheme = baseUri.scheme ?: "https"
+        val host = baseUri.host ?: "teamfinder.web.id"
         val portPart = if (baseUri.port != -1) ":${baseUri.port}" else ""
         val origin = "$scheme://$host$portPart"
 

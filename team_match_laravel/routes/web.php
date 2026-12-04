@@ -44,3 +44,14 @@ Route::get('/register', function () {
 Route::view('/ketentuan-layanan', 'legal.terms')->name('terms');
 Route::view('/kebijakan-privasi', 'legal.privacy')->name('privacy');
 
+Route::get('/download-aplikasi', function () {
+    $path = public_path('downloads/teammatch-mobile.apk');
+    if (!file_exists($path)) {
+        abort(404, 'File aplikasi belum tersedia.');
+    }
+
+    return response()->download($path, 'TeamMatch-Mobile.apk', [
+        'Content-Type' => 'application/vnd.android.package-archive',
+    ]);
+})->name('download.apk');
+

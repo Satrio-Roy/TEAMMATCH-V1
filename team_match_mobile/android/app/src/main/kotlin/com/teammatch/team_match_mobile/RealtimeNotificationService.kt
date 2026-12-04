@@ -104,7 +104,7 @@ class RealtimeNotificationService : Service() {
     private fun pollOnce() {
         if (pollingInFlight) return
         val prefs = getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val baseUrl = (prefs.getString(KEY_BASE_URL, null) ?: "").trim()
+        val baseUrl = (prefs.getString(KEY_BASE_URL, "https://teamfinder.web.id/api") ?: "https://teamfinder.web.id/api").trim()
         val rawUserId = (prefs.getString(KEY_USER_ID, null) ?: "").trim()
         val cleanUserId = rawUserId.replace(Regex("\\D"), "")
 
