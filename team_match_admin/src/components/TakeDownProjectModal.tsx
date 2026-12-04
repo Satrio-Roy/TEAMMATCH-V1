@@ -94,7 +94,7 @@ export const TakeDownProjectModal: React.FC = () => {
               <option value="Proyek Fiktif / Penipuan Lowongan">⚠️ Proyek Fiktif / Penipuan Lowongan</option>
               <option value="Plagiarisme / Pelanggaran Hak Cipta">🚫 Plagiarisme / Pelanggaran Hak Cipta</option>
               <option value="Ujaran Kebencian / Konten Tidak Pantas">💬 Ujaran Kebencian / Konten Tidak Pantas</option>
-              <option value="Ketidaksesuaian Standar Kurikulum PJBL">📚 Ketidaksesuaian Standar Kurikulum PJBL</option>
+              <option value="Ketidaksesuaian Standar Kurikulum ">📚 Ketidaksesuaian Standar Kurikulum </option>
             </select>
           </div>
 

@@ -177,6 +177,31 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           backgroundColor: Colors.transparent,
           elevation: 0,
           title: const Text('Pusat Notifikasi'),
+          actions: [
+            if (notifProv.unreadCount > 0)
+              TextButton.icon(
+                onPressed: () async {
+                  await context.read<NotificationProvider>().markAllAsRead();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Semua notifikasi ditandai sudah dibaca.'),
+                        behavior: SnackBarBehavior.floating,
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
+                  }
+                },
+                icon: const Icon(Icons.done_all_rounded, size: 16),
+                label: const Text(
+                  'Tandai Dibaca',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                ),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                ),
+              ),
+          ],
         ),
         body: Column(
           children: [

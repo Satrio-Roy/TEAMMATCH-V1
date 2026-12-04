@@ -197,7 +197,7 @@
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border);">
                 <div>
                     <h3 style="font-size: 18px; font-weight: 900; color: var(--color-text-primary);">
-                        {{ $editingProjectId ? 'Edit Informasi Proyek PJBL' : 'Inisiasi Lowongan Proyek PJBL Baru' }}
+                        {{ $editingProjectId ? 'Edit Informasi Proyek ' : 'Inisiasi Lowongan Proyek  Baru' }}
                     </h3>
                     <p style="font-size: 12px; color: var(--color-text-secondary); margin-top: 2px;">
                         Tentukan target kuota tim, keahlian yang dicari, dan kriteria kecocokan SPK SAW.
@@ -1075,7 +1075,9 @@
      ========================================== -->
 @if($selectedCompetitionId)
     @php
-        $comp = \App\Models\Competition::with('teams')->find($selectedCompetitionId);
+        $comp = \Illuminate\Support\Facades\Schema::hasTable('competition_teams')
+            ? \App\Models\Competition::with('teams')->find($selectedCompetitionId)
+            : \App\Models\Competition::find($selectedCompetitionId);
     @endphp
     @if($comp)
         @php
@@ -1127,7 +1129,7 @@
                         <span style="color: var(--color-primary);">{{ $comp->registered_teams }}/{{ $comp->target_teams }} Tim</span>
                     </div>
                     <div style="font-size: 11.5px; color: var(--color-text-muted);">
-                        Delegasi resmi difasilitasi oleh Koordinator PJBL Kampus.
+                        Delegasi resmi difasilitasi oleh Koordinator  Kampus.
                     </div>
                 </div>
 

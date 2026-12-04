@@ -457,7 +457,7 @@ const DEFAULT_STUDENTS: StudentProfile[] = [
         link: 'https://github.com/dummy-budi/laravel-rest-api',
         date: '2025-10-05',
         verificationStatus: 'pending',
-        reviewerNotes: 'Menunggu review dari Dosen Koordinator PJBL.',
+        reviewerNotes: 'Menunggu review dari Dosen Koordinator .',
       },
     ],
   },
@@ -609,7 +609,7 @@ const DEFAULT_PROJECTS: ProjectItem[] = [
   },
   {
     id: 'proj-2',
-    title: 'Aplikasi Manajemen PJBL & Matching Tim Kampus',
+    title: 'Aplikasi Manajemen  & Matching Tim Kampus',
     description: 'Solusi mobile terpadu bagi mahasiswa untuk membentuk tim proyek mata kuliah berbasis kecocokan kriteria kompetensi dan minat studi.',
     category: 'EdTech',
     ownerId: 'student-2',
@@ -797,7 +797,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return localStorage.getItem('tm_auth_admin') === 'true';
   });
   const [currentUserEmail, setCurrentUserEmail] = useState<string>(() => {
-    return localStorage.getItem('tm_admin_email') || 'admin.pjbl@kampus.ac.id';
+    return localStorage.getItem('tm_admin_email') || 'admin.@kampus.ac.id';
   });
 
   const [activeTab, setActiveTab] = useState<AdminTab>('dashboard');
@@ -877,10 +877,48 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
 
 
-  const [competitions, setCompetitions] = useState<CompetitionItem[]>(() => {
-    const saved = localStorage.getItem(STORAGE_KEYS.COMPETITIONS);
-    return saved ? JSON.parse(saved) : DEFAULT_COMPETITIONS;
+  const [competitions, setCompetitions] = useState<CompetitionItem[]>([]);
+
+  const mapApiCompetition = (raw: any): CompetitionItem => ({
+    id: String(raw.id),
+    title: String(raw.title || ''),
+    category: String(raw.category || 'Software Development'),
+    organizer: String(raw.organizer || 'Kemahasiswaan'),
+    deadline: String(raw.deadline || ''),
+    status: (raw.status === 'Mendesak' ? 'Mendesak' : (raw.status === 'Mendatang' ? 'Mendatang' : 'Aktif')),
+    targetTeams: Number(raw.target_teams ?? raw.targetTeams ?? 5),
+    registeredTeams: Number(raw.registered_teams ?? raw.registeredTeams ?? (Array.isArray(raw.teams) ? raw.teams.length : 0)),
+    posterUrl: raw.poster_url ?? raw.posterUrl ?? '',
+    guidebookUrl: raw.guidebook_url ?? raw.guidebookUrl ?? '',
+    description: String(raw.description || ''),
+    registeredTeamsList: Array.isArray(raw.teams)
+      ? raw.teams.map((t: any) => ({
+          id: String(t.id),
+          name: String(t.name || ''),
+          leader: String(t.leader || ''),
+          prodi: String(t.prodi || '-'),
+        }))
+      : [],
   });
+
+  const fetchCompetitionsFromApi = async () => {
+    try {
+      const res = await fetch('http://127.0.0.1:8000/api/competitions', {
+        headers: { Accept: 'application/json' },
+      });
+      if (!res.ok) return;
+      const json = await res.json();
+      if (json.success && Array.isArray(json.data)) {
+        setCompetitions(json.data.map(mapApiCompetition));
+      }
+    } catch (err) {
+      console.error('Gagal memuat katalog lomba dari API:', err);
+    }
+  };
+
+  useEffect(() => {
+    fetchCompetitionsFromApi();
+  }, []);
 
   const [sawWeights, setSawWeights] = useState<SawWeights>(() => {
     const saved = localStorage.getItem(STORAGE_KEYS.SAW_WEIGHTS);
@@ -930,11 +968,28 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const resetStudentPassword = async (student: StudentProfile): Promise<string | null> => {
     try {
       const tempPass = '123456789';
+      const numericId = String(student.id).replace(/\D/g, '') || student.id;
+      const res = await fetch(`http://127.0.0.1:8000/api/admin/mahasiswa/${numericId}/reset-password`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          password: tempPass,
+          nim: student.nim,
+          email: student.email,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || 'Gagal mereset kata sandi di server.');
+      }
       addLog('Reset Password Mahasiswa', `Kata sandi akun ${student.name} (NIM ${student.nim}) direset`, 'warning');
       showToast('Kata sandi berhasil direset', 'success');
-      return tempPass;
-    } catch {
-      showToast('Gagal mereset kata sandi mahasiswa.', 'error');
+      return json.temp_password || tempPass;
+    } catch (err: any) {
+      showToast(err?.message || 'Gagal mereset kata sandi mahasiswa.', 'error');
       return null;
     }
   };
@@ -972,7 +1027,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     localStorage.setItem('tm_auth_admin', 'true');
     localStorage.setItem('tm_admin_email', trimmed);
 
-    showToast('Selamat datang di Portal Tata Kelola PJBL Kampus!', 'success');
+    showToast('Selamat datang di Portal Tata Kelola  Kampus!', 'success');
     return { success: true, role: 'admin' as const };
   };
 
@@ -1071,39 +1126,91 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return false;
   };
 
-  const addCompetition = (compData: Omit<CompetitionItem, 'id' | 'registeredTeams' | 'registeredTeamsList'>) => {
-    const newComp: CompetitionItem = {
-      ...compData,
-      id: 'comp-' + Date.now(),
-      registeredTeams: 0,
-      registeredTeamsList: [],
-    };
-    setCompetitions((prev) => [newComp, ...prev]);
-    addLog('Katalog Lomba Ditambah', `Lomba "${compData.title}" berhasil dipublikasikan ke mahasiswa`, 'success');
-    showToast('Kompetisi baru berhasil dipublikasikan!', 'success');
-  };
-
-  const updateCompetition = (id: string, updated: Partial<CompetitionItem>) => {
-    setCompetitions((prev) =>
-      prev.map((c) => {
-        if (c.id === id) {
-          const res = { ...c, ...updated };
-          addLog('Lomba Diperbarui', `Informasi kompetisi "${res.title}" berhasil diperbarui`, 'info');
-          return res;
-        }
-        return c;
-      })
-    );
-    showToast('Kompetisi berhasil diperbarui!', 'success');
-  };
-
-  const deleteCompetition = (id: string) => {
-    const compToDelete = competitions.find((c) => c.id === id);
-    setCompetitions((prev) => prev.filter((c) => c.id !== id));
-    if (compToDelete) {
-      addLog('Lomba Dihapus', `Kompetisi "${compToDelete.title}" telah dihapus dari katalog`, 'warning');
+  const addCompetition = async (compData: Omit<CompetitionItem, 'id' | 'registeredTeams' | 'registeredTeamsList'>) => {
+    try {
+      const res = await fetch('http://127.0.0.1:8000/api/competitions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          title: compData.title,
+          category: compData.category,
+          organizer: compData.organizer,
+          deadline: compData.deadline,
+          status: compData.status || 'open',
+          target_teams: compData.targetTeams ?? 5,
+          poster_url: compData.posterUrl || null,
+          guidebook_url: compData.guidebookUrl || null,
+          description: compData.description || '',
+          total_prize: (compData as any).totalPrize ?? (compData as any).total_prize ?? null,
+          registration_fee: (compData as any).registrationFee ?? (compData as any).registration_fee ?? null,
+          source_url: (compData as any).sourceUrl ?? (compData as any).source_url ?? null,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || 'Gagal memublikasikan lomba ke server');
+      }
+      const created = mapApiCompetition(json.data);
+      setCompetitions((prev) => [created, ...prev]);
+      addLog('Katalog Lomba Ditambah', `Lomba "${created.title}" berhasil dipublikasikan ke mahasiswa`, 'success');
+      showToast('Kompetisi baru berhasil dipublikasikan!', 'success');
+    } catch (err: any) {
+      showToast(err?.message || 'Gagal memublikasikan lomba ke server.', 'error');
     }
-    showToast('Kompetisi berhasil dihapus dari katalog', 'warning');
+  };
+
+  const updateCompetition = async (id: string, updated: Partial<CompetitionItem>) => {
+    try {
+      const res = await fetch(`http://127.0.0.1:8000/api/competitions/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          ...(updated.title !== undefined ? { title: updated.title } : {}),
+          ...(updated.category !== undefined ? { category: updated.category } : {}),
+          ...(updated.organizer !== undefined ? { organizer: updated.organizer } : {}),
+          ...(updated.deadline !== undefined ? { deadline: updated.deadline } : {}),
+          ...(updated.status !== undefined ? { status: updated.status } : {}),
+          ...(updated.targetTeams !== undefined ? { target_teams: updated.targetTeams } : {}),
+          ...(updated.posterUrl !== undefined ? { poster_url: updated.posterUrl } : {}),
+          ...(updated.guidebookUrl !== undefined ? { guidebook_url: updated.guidebookUrl } : {}),
+          ...(updated.description !== undefined ? { description: updated.description } : {}),
+          ...((updated as any).totalPrize !== undefined ? { total_prize: (updated as any).totalPrize } : {}),
+          ...((updated as any).registrationFee !== undefined ? { registration_fee: (updated as any).registrationFee } : {}),
+          ...((updated as any).sourceUrl !== undefined ? { source_url: (updated as any).sourceUrl } : {}),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || 'Gagal memperbarui lomba di server');
+      }
+      const saved = mapApiCompetition(json.data);
+      setCompetitions((prev) => prev.map((c) => (c.id === id ? saved : c)));
+      addLog('Lomba Diperbarui', `Informasi kompetisi "${saved.title}" berhasil diperbarui`, 'info');
+      showToast('Kompetisi berhasil diperbarui!', 'success');
+    } catch (err: any) {
+      showToast(err?.message || 'Gagal memperbarui lomba di server.', 'error');
+    }
+  };
+
+  const deleteCompetition = async (id: string) => {
+    const compToDelete = competitions.find((c) => c.id === id);
+    try {
+      const res = await fetch(`http://127.0.0.1:8000/api/competitions/${id}`, {
+        method: 'DELETE',
+        headers: { Accept: 'application/json' },
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.message || 'Gagal menghapus lomba di server');
+      }
+      setCompetitions((prev) => prev.filter((c) => c.id !== id));
+      if (compToDelete) {
+        addLog('Lomba Dihapus', `Kompetisi "${compToDelete.title}" telah dihapus dari katalog`, 'warning');
+      }
+      showToast('Kompetisi berhasil dihapus dari katalog', 'warning');
+    } catch (err: any) {
+      showToast(err?.message || 'Gagal menghapus lomba di server.', 'error');
+    }
   };
 
   const saveSawWeights = (newWeights: SawWeights) => {
@@ -1229,7 +1336,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.setAttribute('href', url);
-    link.setAttribute('download', `Laporan_PJBL_TeamMatch_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute('download', `Laporan_TeamMatch_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -1257,7 +1364,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           student_id: studentId,
           portfolio_id: portfolioId,
           status: 'terverifikasi',
-          reviewer_notes: 'Portofolio telah disetujui (ACC) dan divalidasi resmi oleh Administrator PJBL.',
+          reviewer_notes: 'Portofolio telah disetujui (ACC) dan divalidasi resmi oleh Administrator .',
         }),
       });
 
@@ -1275,7 +1382,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
               ? {
                 ...p,
                 verificationStatus: 'verified' as const,
-                reviewerNotes: 'Portofolio telah disetujui (ACC) dan divalidasi resmi oleh Administrator PJBL.',
+                reviewerNotes: 'Portofolio telah disetujui (ACC) dan divalidasi resmi oleh Administrator .',
                 verifiedAt: new Date().toISOString(),
               }
               : p

@@ -8,11 +8,13 @@ import '../../../../core/widgets/state_views.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../projects/presentation/providers/project_provider.dart';
 import '../../../projects/presentation/screens/saved_projects_screen.dart';
-import '../../../projects/presentation/widgets/project_card.dart';
+import '../../domain/models/portfolio_item.dart';
 import '../../domain/models/student_profile.dart';
+import '../providers/profile_provider.dart';
 import '../widgets/portfolio_card.dart';
 import '../widgets/profile_header_card.dart';
 import '../widgets/section_card.dart';
+import '../widgets/submit_portfolio_bottom_sheet.dart';
 import 'edit_profile_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -53,6 +55,61 @@ class _ProfileScreenState extends State<ProfileScreen> {
           isEmbeddedInTab: false,
         ),
       ),
+    );
+  }
+
+  void _openRevisionPortfolio(StudentProfile student, PortfolioItem item) {
+    SubmitPortfolioBottomSheet.show(
+      context,
+      title: 'Unggah Revisi Berkas',
+      submitLabel: 'Kirim Revisi Berkas',
+      isRevision: true,
+      initialItem: item,
+      onSubmit: (revisedItem) async {
+        final updatedItems = student.portfolioItems.map((p) {
+          if (p.id == item.id) {
+            return PortfolioItem(
+              id: item.id,
+              title: revisedItem.title,
+              description: revisedItem.description,
+              link: revisedItem.link ?? item.link,
+              imageUrl: revisedItem.imageUrl ?? item.imageUrl,
+              date: DateTime.now(),
+              verificationStatus: 'pending',
+              reviewerNotes: null,
+              verifiedAt: null,
+            );
+          }
+          return p;
+        }).toList();
+
+        final updatedProfile = student.copyWith(portfolioItems: updatedItems);
+        final profileProv = context.read<ProfileProvider>();
+        final authProv = context.read<AuthProvider>();
+
+        final saved = await profileProv.updateProfile(updatedProfile);
+        if (!mounted) return;
+        if (saved != null) {
+          authProv.updateCurrentProfile(saved);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Revisi berkas berhasil dikirim dan menunggu verifikasi Admin!',
+              ),
+              backgroundColor: AppColors.primary,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Gagal mengirim revisi berkas. Silakan coba lagi.'),
+              backgroundColor: AppColors.error,
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      },
     );
   }
 
@@ -217,7 +274,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         child: _buildTabItem(
                           index: 1,
                           icon: Icons.folder_copy_outlined,
-                          label: 'Portofolio & Simpanan',
+                          label: 'Portofolio Tersimpan',
                         ),
                       ),
                     ],
@@ -229,7 +286,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 if (_selectedSubTab == 0)
                   _buildAboutTab(student)
                 else
-                  _buildPortfolioAndSavedTab(student, projectProv),
+                  _buildPortfolioTab(student),
               ],
             ),
           ),
@@ -452,120 +509,54 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildPortfolioAndSavedTab(
-    StudentProfile student,
-    ProjectProvider projectProv,
-  ) {
-    final savedProjects = projectProv.savedProjects;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildPortfolioTab(StudentProfile student) {
+    return SectionCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Portofolio & Sertifikat (${student.portfolioItems.length})',
-                    style: const TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  TextButton.icon(
-                    onPressed: () => _openEditProfile(student),
-                    icon: const Icon(Icons.add_rounded, size: 16),
-                    label: const Text('Kelola'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      visualDensity: VisualDensity.compact,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              if (student.portfolioItems.isEmpty)
-                const Text(
-                  'Belum ada sertifikat atau portofolio yang diunggah.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                  ),
-                )
-              else
-                ...student.portfolioItems.map(
-                  (item) => Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: PortfolioCard(item: item),
-                  ),
+              Text(
+                'Portofolio & Sertifikat (${student.portfolioItems.length})',
+                style: const TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
                 ),
+              ),
+              TextButton.icon(
+                onPressed: () => _openEditProfile(student),
+                icon: const Icon(Icons.add_rounded, size: 16),
+                label: const Text('Kelola'),
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  visualDensity: VisualDensity.compact,
+                ),
+              ),
             ],
           ),
-        ),
-        SectionCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Proyek Tersimpan (${savedProjects.length})',
-                    style: const TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary,
-                    ),
-                  ),
-                  if (savedProjects.isNotEmpty)
-                    TextButton(
-                      onPressed: () {
-                        Navigator.of(context).pushNamed(
-                          AppRoutes.myProjects,
-                          arguments: 2,
-                        );
-                      },
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColors.primary,
-                        visualDensity: VisualDensity.compact,
-                      ),
-                      child: const Text('Lihat Semua'),
-                    ),
-                ],
+          const SizedBox(height: 8),
+          if (student.portfolioItems.isEmpty)
+            const Text(
+              'Belum ada sertifikat atau portofolio yang diunggah.',
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
               ),
-              const SizedBox(height: 8),
-              if (savedProjects.isEmpty)
-                const Text(
-                  'Belum ada proyek yang disimpan. Tandai proyek favorit Anda di Beranda atau Jelajah.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                  ),
-                )
-              else
-                ...savedProjects.map(
-                  (project) => Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: ProjectCard(
-                      project: project,
-                      isBookmarked: true,
-                      onTap: () {
-                        Navigator.of(context).pushNamed(
-                          AppRoutes.projectDetail,
-                          arguments: project,
-                        );
-                      },
-                    ),
-                  ),
+            )
+          else
+            ...student.portfolioItems.map(
+              (item) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: PortfolioCard(
+                  item: item,
+                  onEdit: () => _openRevisionPortfolio(student, item),
                 ),
-            ],
-          ),
-        ),
-      ],
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

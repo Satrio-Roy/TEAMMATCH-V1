@@ -62,4 +62,23 @@ class NotificationProvider extends ChangeNotifier {
       await _repository.markAsRead(notificationId);
     }
   }
+
+  /// Menandai SELURUH notifikasi belum dibaca menjadi sudah dibaca
+  Future<void> markAllAsRead() async {
+    final unreadIds = _notifications
+        .where((n) => !n.isRead)
+        .map((n) => n.id)
+        .toList();
+    if (unreadIds.isEmpty) return;
+
+    _notifications = _notifications
+        .map((n) => n.isRead ? n : n.copyWith(isRead: true, status: 'sudah_dibaca'))
+        .toList();
+    _unreadCount = 0;
+    notifyListeners();
+
+    for (final id in unreadIds) {
+      await _repository.markAsRead(id);
+    }
+  }
 }

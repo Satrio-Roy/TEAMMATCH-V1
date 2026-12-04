@@ -28,7 +28,7 @@ import '../features/recommendations/presentation/providers/recommendation_provid
 import '../features/recommendations/presentation/screens/candidate_profile_screen.dart';
 import '../features/recommendations/presentation/screens/recommendations_screen.dart';
 import '../features/chat/presentation/screens/chat_room_screen.dart';
-import '../features/competitions/data/repositories/mock_competition_repository.dart';
+import '../features/competitions/data/repositories/api_competition_repository.dart';
 import '../features/competitions/domain/models/competition.dart';
 import '../features/competitions/domain/repositories/competition_repository.dart';
 import '../features/competitions/presentation/providers/competition_provider.dart';
@@ -89,7 +89,7 @@ class TeamMatchApp extends StatelessWidget {
     final effectiveRecRepo =
         recommendationRepository ?? ApiRecommendationRepository();
     final effectiveCompetitionRepo =
-        competitionRepository ?? MockCompetitionRepository();
+        competitionRepository ?? ApiCompetitionRepository();
 
     return MultiProvider(
       providers: [

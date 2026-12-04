@@ -270,7 +270,11 @@ class AdminPortal extends Component
 
     public function openCompetitionDetailModal(string $id)
     {
-        $this->showToast('Tabel kompetisi tidak tersedia pada database ini.', 'warning');
+        if (!\Illuminate\Support\Facades\Schema::hasTable('competitions')) {
+            $this->showToast('Tabel kompetisi tidak tersedia pada database ini.', 'warning');
+            return;
+        }
+        $this->selectedCompetitionId = $id;
     }
 
     public function closeAllModals()
@@ -367,7 +371,11 @@ class AdminPortal extends Component
             return true;
         })->values();
 
-        $competitions = collect();
+        $competitions = \Illuminate\Support\Facades\Schema::hasTable('competitions')
+            ? (\Illuminate\Support\Facades\Schema::hasTable('competition_teams')
+                ? \App\Models\Competition::with('teams')->orderByDesc('created_at')->get()
+                : \App\Models\Competition::orderByDesc('created_at')->get())
+            : collect();
         $activityLogs = ActivityLog::query()->orderByDesc('tanggal')->take(6)->get();
         $sawProject = $allProjects->firstWhere('id', $this->selectedSawProjectId) ?? $allProjects->first();
         $sawRankResults = $sawProject

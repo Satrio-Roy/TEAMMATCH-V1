@@ -384,7 +384,7 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                   {adminName}
                 </div>
                 <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                  Koordinator PJBL Kampus
+                  Koordinator  Kampus
                 </div>
               </div>
             </div>

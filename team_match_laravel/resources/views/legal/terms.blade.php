@@ -23,7 +23,7 @@
     <section class="doc-section">
         <h2>1. Pendahuluan & Penerimaan Ketentuan</h2>
         <p>
-            Selamat datang di <strong>TeamMatch</strong>, platform cerdas kolaborasi dan tata kelola Proyek Berbasis Pembelajaran (<em>Project-Based Learning / PJBL</em>) bagi civitas akademika di lingkungan <strong>[Nama Perguruan Tinggi / Kampus]</strong>.
+            Selamat datang di <strong>TeamMatch</strong>, platform cerdas kolaborasi dan tata kelola Proyek Berbasis Pembelajaran (<em>Project-Based Learning / </em>) bagi civitas akademika di lingkungan <strong>[Nama Perguruan Tinggi / Kampus]</strong>.
         </p>
         <p>
             Dengan mengakses, mendaftarkan diri, atau masuk ke dalam platform TeamMatch, Anda menyatakan telah membaca, memahami, dan menyetujui untuk terikat secara sah oleh seluruh Ketentuan Layanan ini, serta <a href="{{ route('privacy') }}" class="cross-link">Kebijakan Privasi</a> kami. Jika Anda tidak menyetujui bagian mana pun dari ketentuan ini, Anda tidak diperkenankan untuk menggunakan layanan platform TeamMatch.
@@ -37,9 +37,9 @@
         <ul>
             <li><strong>Platform:</strong> Seluruh sistem web, aplikasi, basis data, dan antarmuka pemrograman (API) yang dikelola di bawah merek dan domain TeamMatch.</li>
             <li><strong>Pengguna:</strong> Setiap individu terdaftar yang memiliki hak akses resmi ke dalam platform, baik Mahasiswa maupun Dosen/Administrator.</li>
-            <li><strong>Mahasiswa:</strong> Pengguna terdaftar dengan Nomor Induk Mahasiswa (NIM) resmi yang berpartisipasi dalam pembentukan tim, pengunggahan portofolio, dan pengerjaan proyek PJBL.</li>
-            <li><strong>Dosen / Administrator:</strong> Pendidik atau staf resmi yang ditunjuk oleh Unit Koordinator PJBL Kampus untuk melakukan supervisi proyek, moderasi konten, penilaian, serta verifikasi portofolio.</li>
-            <li><strong>Proyek PJBL:</strong> Inisiatif tugas, riset terapan, atau proyek lomba mandiri/kelompok yang diunggah dan dijalankan dalam kerangka pembelajaran kolaboratif.</li>
+            <li><strong>Mahasiswa:</strong> Pengguna terdaftar dengan Nomor Induk Mahasiswa (NIM) resmi yang berpartisipasi dalam pembentukan tim, pengunggahan portofolio, dan pengerjaan proyek .</li>
+            <li><strong>Dosen / Administrator:</strong> Pendidik atau staf resmi yang ditunjuk oleh Unit Koordinator  Kampus untuk melakukan supervisi proyek, moderasi konten, penilaian, serta verifikasi portofolio.</li>
+            <li><strong>Proyek :</strong> Inisiatif tugas, riset terapan, atau proyek lomba mandiri/kelompok yang diunggah dan dijalankan dalam kerangka pembelajaran kolaboratif.</li>
             <li><strong>Sistem SPK SAW:</strong> Sistem Pendukung Keputusan menggunakan algoritma <em>Simple Additive Weighting</em> baku untuk menyajikan rekomendasi kecocokan anggota tim berdasarkan kriteria kompetensi, keahlian, minat, komitmen waktu, dan portofolio.</li>
         </ul>
     </section>
@@ -53,7 +53,7 @@
         <ul>
             <li>Pengguna wajib memberikan informasi yang akurat, mutakhir, dan benar, termasuk data profil, program studi, angkatan, IPK, serta riwayat keahlian.</li>
             <li>Dilarang keras memindahtangankan, menjual, atau meminjamkan akun kepada pihak lain mana pun di luar pemilik NIM/NIP terdaftar.</li>
-            <li>Pengguna wajib segera memberitahukan Unit Koordinator PJBL apabila mencurigai adanya akses tanpa izin atau insiden keamanan pada akunnya.</li>
+            <li>Pengguna wajib segera memberitahukan Unit Koordinator  apabila mencurigai adanya akses tanpa izin atau insiden keamanan pada akunnya.</li>
         </ul>
     </section>
 
@@ -76,7 +76,7 @@
         </p>
         <ul>
             <li>Pengguna menjamin bahwa berkas dan sertifikat yang diunggah adalah otentik, milik sendiri, dan bukan hasil fabrikasi data atau pemalsuan prestasi.</li>
-            <li>Setiap portofolio yang diajukan untuk meningkatkan skor bobot rekomendasi (Kriteria C5 SAW) tunduk pada proses <strong>Verifikasi & ACC</strong> oleh Administrator dan Dosen Pembina PJBL.</li>
+            <li>Setiap portofolio yang diajukan untuk meningkatkan skor bobot rekomendasi (Kriteria C5 SAW) tunduk pada proses <strong>Verifikasi & ACC</strong> oleh Administrator dan Dosen Pembina .</li>
             <li>Administrator berhak menolak, menandai revisi, atau menghapus portofolio yang dinilai tidak sah, meragukan, atau melanggar etika akademik.</li>
         </ul>
     </section>
@@ -90,10 +90,10 @@
             <li>Melakukan tindakan peretasan, manipulasi request (seperti SQL injection, XSS), pemalsuan identitas (<em>identity spoofing</em>), atau upaya pembobolan sistem lainnya.</li>
             <li>Mengunggah materi pornografi, ujaran kebencian, perjudian, materi SARA, atau konten yang melanggar peraturan perundang-undangan di Republik Indonesia.</li>
             <li>Melakukan plagiarisme karya proyek milik mahasiswa atau pihak lain tanpa atribusi hak cipta yang sah.</li>
-            <li>Menyalahgunakan fitur platform untuk tujuan komersial pribadi yang tidak berkaitan dengan proyek PJBL akademik.</li>
+            <li>Menyalahgunakan fitur platform untuk tujuan komersial pribadi yang tidak berkaitan dengan proyek  akademik.</li>
         </ul>
         <div class="callout-box">
-            <strong>Peringatan Pelanggaran:</strong> Pelanggaran terhadap poin larangan dapat mengakibatkan pembekuan akun seketika, pembatalan nilai proyek PJBL, hingga pelaporan ke Komisi Etik dan Disiplin Kemahasiswaan <strong>[Nama Perguruan Tinggi / Kampus]</strong>.
+            <strong>Peringatan Pelanggaran:</strong> Pelanggaran terhadap poin larangan dapat mengakibatkan pembekuan akun seketika, pembatalan nilai proyek , hingga pelaporan ke Komisi Etik dan Disiplin Kemahasiswaan <strong>[Nama Perguruan Tinggi / Kampus]</strong>.
         </div>
     </section>
 
@@ -101,7 +101,7 @@
     <section class="doc-section">
         <h2>7. Hak Kekayaan Intelektual (HAKI)</h2>
         <p>
-            Hak cipta atas produk, kode sumber, laporan luaran, dan inovasi yang dihasilkan dalam Proyek PJBL tetap menjadi milik Mahasiswa pembuat karya, dengan atribusi pembimbingan kepada Dosen Pembina sesuai pedoman akademik kampus.
+            Hak cipta atas produk, kode sumber, laporan luaran, dan inovasi yang dihasilkan dalam Proyek  tetap menjadi milik Mahasiswa pembuat karya, dengan atribusi pembimbingan kepada Dosen Pembina sesuai pedoman akademik kampus.
         </p>
         <p>
             Dengan mengunggah konten ke platform TeamMatch, Pengguna memberikan lisensi non-eksklusif dan bebas royalti kepada institusi kampus untuk mendokumentasikan, menampilkan, dan mengekspor rekapitulasi data proyek demi kebutuhan akreditasi program studi dan pemenuhan pelaporan IKU Kemendiktisaintek.
@@ -139,8 +139,8 @@
             Apabila Anda memiliki pertanyaan, keberatan, atau membutuhkan informasi lebih lanjut mengenai Ketentuan Layanan ini, silakan menghubungi kami melalui:
         </p>
         <ul>
-            <li><strong>Unit Pengelola:</strong> Unit Koordinator PJBL Kampus — <strong>[Nama Perguruan Tinggi / Kampus]</strong></li>
-            <li><strong>Surat Elektronik:</strong> <a href="mailto:pjbl-support@kampus.ac.id" class="cross-link">pjbl-support@kampus.ac.id</a></li>
+            <li><strong>Unit Pengelola:</strong> Unit Koordinator  Kampus — <strong>[Nama Perguruan Tinggi / Kampus]</strong></li>
+            <li><strong>Surat Elektronik:</strong> <a href="mailto:pjbl-support@kampus.ac.id" class="cross-link">support@kampus.ac.id</a></li>
             <li><strong>Lokasi Kantor:</strong> Gedung Layanan Akademik & Kemahasiswaan Terpadu Lantai 2, Kampus Terpadu.</li>
         </ul>
     </section>

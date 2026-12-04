@@ -13,6 +13,10 @@ class CompetitionTeam extends Model
         'prodi',
     ];
 
+    protected $casts = [
+        'competition_id' => 'string',
+    ];
+
     public function competition()
     {
         return $this->belongsTo(Competition::class, 'competition_id');

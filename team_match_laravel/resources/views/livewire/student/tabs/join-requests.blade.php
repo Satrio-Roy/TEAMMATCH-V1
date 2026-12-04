@@ -182,7 +182,7 @@
                         Belum Ada Lamaran Terkirim
                     </h3>
                     <p style="font-size: 13px; color: var(--color-text-secondary); max-width: 400px; margin: 0 auto 16px;">
-                        Jelajahi lowongan proyek PJBL menarik dan ajukan lamaran untuk posisi yang cocok dengan keahlian Anda.
+                        Jelajahi lowongan proyek  menarik dan ajukan lamaran untuk posisi yang cocok dengan keahlian Anda.
                     </p>
                     <button wire:click="setTab('discovery')" class="btn btn-primary btn-sm">
                         <i data-lucide="compass" style="width: 15px; height: 15px;"></i>

@@ -1,12 +1,29 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { useAdmin } from '../context/AdminContext';
-import { Check, Award, Clock, AlertTriangle } from 'lucide-react';
+import { Check, Award, Clock, AlertTriangle, Download } from 'lucide-react';
 
 export const StudentsView: React.FC = () => {
-  const { students, globalSearch, openStudentDetailModal, openPortfolioReviewModal } = useAdmin();
+  const { students, globalSearch, openStudentDetailModal, openPortfolioReviewModal, showToast } = useAdmin();
 
   const [prodiFilter, setProdiFilter] = useState('all');
+  const [cohortFilter, setCohortFilter] = useState('all');
   const [verificationFilter, setVerificationFilter] = useState<'all' | 'pending' | 'verified' | 'revision'>('all');
+
+  const prodiOptions = useMemo(() => {
+    const set = new Set<string>();
+    students.forEach((s) => {
+      if (s.prodi) set.add(s.prodi);
+    });
+    return Array.from(set).sort();
+  }, [students]);
+
+  const cohortOptions = useMemo(() => {
+    const set = new Set<number>();
+    students.forEach((s) => {
+      if (s.cohort) set.add(s.cohort);
+    });
+    return Array.from(set).sort((a, b) => b - a);
+  }, [students]);
 
   const pendingCount = students.filter((s) => s.portfolioVerificationStatus === 'pending').length;
   const verifiedCount = students.filter((s) => s.portfolioVerificationStatus === 'verified').length;
@@ -14,6 +31,7 @@ export const StudentsView: React.FC = () => {
 
   const filteredStudents = students.filter((s) => {
     const matchProdi = prodiFilter === 'all' || s.prodi === prodiFilter;
+    const matchCohort = cohortFilter === 'all' || String(s.cohort) === cohortFilter;
     const matchVerification =
       verificationFilter === 'all' || s.portfolioVerificationStatus === verificationFilter;
 
@@ -25,8 +43,36 @@ export const StudentsView: React.FC = () => {
       s.prodi.toLowerCase().includes(q) ||
       s.skills.some((sk) => sk.toLowerCase().includes(q));
 
-    return matchProdi && matchVerification && matchSearch;
+    return matchProdi && matchCohort && matchVerification && matchSearch;
   });
+
+  const handleExportCsv = () => {
+    const headers = ['Nama', 'NIM', 'Email', 'Program Studi', 'Angkatan', 'IPK', 'Keahlian Utama', 'Status Portofolio', 'Status Tim'];
+    const escapeCell = (val: string | number) => `"${String(val).replace(/"/g, '""')}"`;
+    const rows = filteredStudents.map((s) => [
+      escapeCell(s.name),
+      escapeCell(s.nim),
+      escapeCell(s.email),
+      escapeCell(s.prodi),
+      escapeCell(s.cohort),
+      escapeCell(s.gpa.toFixed(2)),
+      escapeCell((s.skills || []).join('; ')),
+      escapeCell(s.portfolioVerificationStatus || 'unsubmitted'),
+      escapeCell(s.statusTeam || 'Belum Ada Tim'),
+    ].join(','));
+
+    const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `data_mahasiswa_teammatch_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    showToast(`Berhasil mengekspor ${filteredStudents.length} data mahasiswa ke CSV!`, 'success');
+  };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -41,20 +87,53 @@ export const StudentsView: React.FC = () => {
           </p>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <select
             className="input-field"
-            style={{ width: 'auto', minWidth: '190px', height: '38px', fontSize: '12.5px' }}
+            style={{ width: 'auto', minWidth: '175px', height: '38px', fontSize: '12.5px', borderRadius: '999px' }}
             value={prodiFilter}
             onChange={(e) => setProdiFilter(e.target.value)}
           >
             <option value="all">Semua Program Studi</option>
-            <option value="Teknik Informatika">Teknik Informatika</option>
-            <option value="Sistem Informasi">Sistem Informasi</option>
-            <option value="Teknik Komputer">Teknik Komputer</option>
-            <option value="Desain Komunikasi Visual">Desain Komunikasi Visual</option>
-            <option value="Teknik Elektronika">Teknik Elektronika</option>
+            {prodiOptions.map((p) => (
+              <option key={p} value={p}>{p}</option>
+            ))}
           </select>
+
+          <select
+            className="input-field"
+            style={{ width: 'auto', minWidth: '145px', height: '38px', fontSize: '12.5px', borderRadius: '999px' }}
+            value={cohortFilter}
+            onChange={(e) => setCohortFilter(e.target.value)}
+          >
+            <option value="all">Semua Periode</option>
+            {cohortOptions.map((year) => (
+              <option key={year} value={String(year)}>Angkatan {year}</option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '7px',
+              height: '38px',
+              padding: '0 16px',
+              borderRadius: '999px',
+              border: 'none',
+              backgroundColor: '#16A34A',
+              color: '#FFFFFF',
+              fontSize: '12.5px',
+              fontWeight: 700,
+              cursor: 'pointer',
+              boxShadow: '0 2px 8px rgba(22, 163, 74, 0.25)',
+            }}
+          >
+            <Download size={14} />
+            <span>Export CSV</span>
+          </button>
         </div>
       </div>
 
@@ -122,7 +201,7 @@ export const StudentsView: React.FC = () => {
               <th>IPK</th>
               <th>Keahlian Utama</th>
               <th>Portofolio & Verifikasi</th>
-              <th>Status Tim PJBL</th>
+              <th>Status Tim</th>
               <th style={{ textAlign: 'right' }}>Aksi</th>
             </tr>
           </thead>

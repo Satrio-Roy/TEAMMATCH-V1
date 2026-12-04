@@ -13,7 +13,7 @@
         'notifications' => ['title' => 'Pusat Notifikasi', 'breadcrumb' => 'AKUN / NOTIFIKASI'],
     ];
     $currentInfo = $pageTitles[$activeTab] ?? ['title' => 'Portal Mahasiswa', 'breadcrumb' => 'TEAMMATCH'];
-    $totalNotifs = $urgentCompCount + $pendingInvitationCount + $incomingJoinRequestCount;
+    $totalNotifs = ($unreadNotificationCount ?? 0) + $urgentCompCount + $pendingInvitationCount + $incomingJoinRequestCount;
 @endphp
 
 <style>

@@ -396,6 +396,19 @@
             <div style="margin-top: 22px; text-align: center; font-size: 11px; font-weight: 400; color: #94A3B8; line-height: 1.5; position: relative; z-index: 1;">
                 Dengan masuk, Anda menyetujui <a href="{{ route('terms') }}" target="_blank" rel="noopener noreferrer" class="legal-link">Ketentuan Layanan</a> dan <a href="{{ route('privacy') }}" target="_blank" rel="noopener noreferrer" class="legal-link">Kebijakan Privasi</a> Portal TeamMatch Kampus.
             </div>
+
+            <!-- Dapatkan Aplikasi -->
+            <div style="margin-top: 12px; text-align: center; position: relative; z-index: 1;">
+                <a
+                    href="{{ asset('downloads/teammatch-mobile.apk') }}"
+                    download
+                    style="color: #2563EB; font-size: 12px; font-weight: 600; text-decoration: none;"
+                    onmouseover="this.style.textDecoration='underline';"
+                    onmouseout="this.style.textDecoration='none';"
+                >
+                    Dapatkan Aplikasi
+                </a>
+            </div>
         </div>
     </div>
 
@@ -416,6 +429,28 @@
                 }
             });
         }
+        // Logika Ingat Saya (simpan & muat email otomatis)
+        document.addEventListener('DOMContentLoaded', function () {
+            const emailInput = document.querySelector('input[name="email"]');
+            const rememberBox = document.querySelector('input[name="remember"]');
+            const loginForm = document.querySelector('form');
+            const savedEmail = localStorage.getItem('tm_remember_email');
+
+            if (savedEmail && emailInput && !emailInput.value) {
+                emailInput.value = savedEmail;
+                if (rememberBox) rememberBox.checked = true;
+            }
+
+            if (loginForm) {
+                loginForm.addEventListener('submit', function () {
+                    if (rememberBox && rememberBox.checked && emailInput && emailInput.value.trim()) {
+                        localStorage.setItem('tm_remember_email', emailInput.value.trim());
+                    } else {
+                        localStorage.removeItem('tm_remember_email');
+                    }
+                });
+            }
+        });
     </script>
 </body>
 </html>

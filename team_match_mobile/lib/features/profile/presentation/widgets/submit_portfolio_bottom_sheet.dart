@@ -8,17 +8,26 @@ import '../../domain/models/portfolio_item.dart';
 
 class SubmitPortfolioBottomSheet extends StatefulWidget {
   final String title;
+  final String? submitLabel;
+  final bool isRevision;
+  final PortfolioItem? initialItem;
   final FutureOr<void> Function(PortfolioItem item) onSubmit;
 
   const SubmitPortfolioBottomSheet({
     super.key,
     this.title = 'Upload Sertifikat (PDF)',
+    this.submitLabel,
+    this.isRevision = false,
+    this.initialItem,
     required this.onSubmit,
   });
 
   static Future<void> show(
     BuildContext context, {
     String title = 'Upload Sertifikat (PDF)',
+    String? submitLabel,
+    bool isRevision = false,
+    PortfolioItem? initialItem,
     required FutureOr<void> Function(PortfolioItem item) onSubmit,
   }) {
     return showModalBottomSheet(
@@ -27,6 +36,9 @@ class SubmitPortfolioBottomSheet extends StatefulWidget {
       backgroundColor: Colors.transparent,
       builder: (ctx) => SubmitPortfolioBottomSheet(
         title: title,
+        submitLabel: submitLabel,
+        isRevision: isRevision,
+        initialItem: initialItem,
         onSubmit: onSubmit,
       ),
     );
@@ -48,6 +60,23 @@ class _SubmitPortfolioBottomSheetState
   String? _selectedFileName;
   int? _selectedFileSize;
   bool _isSubmitting = false;
+  String? _validationError;
+
+  @override
+  void initState() {
+    super.initState();
+    final init = widget.initialItem;
+    if (init != null) {
+      _titleController.text = init.title;
+      _descController.text = init.description;
+      if (init.link != null) {
+        _linkController.text = init.link!;
+      }
+      if (init.date != null) {
+        _selectedDate = init.date!;
+      }
+    }
+  }
 
   static const int _maxFileSizeBytes = 10 * 1024 * 1024; // 10 MB
 
@@ -150,42 +179,29 @@ class _SubmitPortfolioBottomSheetState
   }
 
   Future<void> _handleSubmit() async {
+    setState(() => _validationError = null);
     final title = _titleController.text.trim();
     final desc = _descController.text.trim();
     final link = _linkController.text.trim();
 
     if (title.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Judul sertifikat / portofolio wajib diisi'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      setState(() => _validationError = 'Judul sertifikat / portofolio wajib diisi.');
       return;
     }
 
     if (desc.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Keterangan / deskripsi sertifikat wajib diisi'),
-          backgroundColor: AppColors.error,
-        ),
-      );
+      setState(() => _validationError = 'Keterangan / deskripsi sertifikat wajib diisi.');
       return;
     }
 
     final effectivePdf = _selectedPdfPath ??
-        (link.toLowerCase().endsWith('.pdf') ? link : null);
+        (link.isNotEmpty ? link : widget.initialItem?.link);
 
-    if (effectivePdf == null || effectivePdf.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Silakan pilih dokumen sertifikat berformat PDF (.pdf) terlebih dahulu.',
-          ),
-          backgroundColor: AppColors.error,
-        ),
-      );
+    if (!widget.isRevision && (effectivePdf == null || effectivePdf.isEmpty)) {
+      setState(() {
+        _validationError =
+            'Silakan pilih dokumen sertifikat berformat PDF (.pdf) terlebih dahulu.';
+      });
       return;
     }
 
@@ -199,9 +215,9 @@ class _SubmitPortfolioBottomSheetState
         imageUrl: null,
         link: effectivePdf,
         date: _selectedDate,
-        verificationStatus: 'verified',
-        reviewerNotes: 'Dokumen sertifikat PDF resmi berhasil disimpan.',
-        verifiedAt: DateTime.now(),
+        verificationStatus: 'pending',
+        reviewerNotes: null,
+        verifiedAt: null,
       );
 
       final result = widget.onSubmit(newItem);
@@ -671,11 +687,38 @@ class _SubmitPortfolioBottomSheetState
                     ),
                   ],
 
-                  // Bottom Button Submit: "Simpan Perubahan Profil"
-                  const SizedBox(height: 24),
+                  // Pesan error validasi langsung terlihat di atas tombol submit
+                  if (_validationError != null) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFEF2F2),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFFECACA)),
+                      ),
+                      child: Text(
+                        _validationError!,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFFDC2626),
+                        ),
+                      ),
+                    ),
+                  ],
+
+                  // Bottom Button Submit
+                  const SizedBox(height: 20),
                   AppButton(
-                    label: 'Simpan Perubahan Profil',
-                    icon: Icons.save_rounded,
+                    label: widget.submitLabel ??
+                        (widget.isRevision
+                            ? 'Kirim Revisi Berkas'
+                            : 'Simpan Perubahan Profil'),
+                    icon: widget.isRevision
+                        ? Icons.send_rounded
+                        : Icons.save_rounded,
                     isLoading: _isSubmitting,
                     onPressed: _handleSubmit,
                   ),

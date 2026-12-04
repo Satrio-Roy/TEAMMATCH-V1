@@ -4,8 +4,13 @@
         <!-- Brand Header -->
         <div style="padding: 16px 14px 12px; display: flex; align-items: center; justify-content: space-between;">
             <div wire:click="setTab('home')" style="display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none;">
-                <div style="width: 34px; height: 34px; border-radius: 9px; background: #E8F0FE; display: flex; align-items: center; justify-content: center; color: #2563EB; flex-shrink: 0;">
-                    <i data-lucide="user" style="width: 18px; height: 18px; stroke-width: 2.2;"></i>
+                <div style="width: 36px; height: 36px; border-radius: 10px; background: #EFF6FF; border: 1px solid #DBEAFE; display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; padding: 3px;">
+                    <img
+                        src="{{ asset('logorv.png') }}"
+                        alt="TeamMatch Logo"
+                        onerror="this.onerror=null;this.src='{{ asset('logon.png') }}';"
+                        style="width: 100%; height: 100%; object-fit: contain;"
+                    />
                 </div>
                 <div style="min-width: 0;">
                     <div style="font-size: 14.5px; font-weight: 800; color: #0F172A; letter-spacing: -0.3px; line-height: 1.2;">

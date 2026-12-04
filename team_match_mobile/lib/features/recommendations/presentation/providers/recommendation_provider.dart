@@ -40,8 +40,11 @@ class RecommendationProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _recommendedProjects = await _recommendationRepository
+      final results = await _recommendationRepository
           .getProjectRecommendationsForStudent(studentId: studentId);
+      _recommendedProjects = results
+          .where((rec) => rec.project.status != ProjectStatus.closed)
+          .toList();
     } catch (e) {
       _projectErrorMessage = e.toString();
     } finally {

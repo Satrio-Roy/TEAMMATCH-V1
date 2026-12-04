@@ -292,18 +292,60 @@
                                 @endif
 
                                 <div style="padding: 16px;">
-                                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
-                                        <span style="font-size: 10px; font-weight: 700; background: #EAF1FF; color: #2563EB; padding: 2px 6px; border-radius: 4px;">
-                                            Sertifikat Prestasi
+                                    @php
+                                        $vStatus = strtolower($item['verification_status'] ?? $item['verificationStatus'] ?? $item['status'] ?? 'pending');
+                                        $revNotes = trim((string) ($item['reviewer_notes'] ?? $item['revisionNotes'] ?? $item['revision_notes'] ?? ''));
+                                        $isRevision = in_array($vStatus, ['revision_required', 'needs_revision', 'revisi', 'perlu_revisi'], true);
+                                        $isVerified = in_array($vStatus, ['verified', 'terverifikasi', 'approved'], true);
+                                        $statusLabel = $isRevision ? 'Perlu Revisi' : ($isVerified ? 'Terverifikasi' : 'Sedang Ditinjau');
+                                        $statusBg = $isRevision ? '#FEF2F2' : ($isVerified ? '#DCFCE7' : '#FFF7ED');
+                                        $statusColor = $isRevision ? '#DC2626' : ($isVerified ? '#16A34A' : '#EA580C');
+                                        $statusBorder = $isRevision ? '#FECACA' : ($isVerified ? '#BBF7D0' : '#FED7AA');
+                                    @endphp
+                                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                                        <span style="font-size: 11px; font-weight: 700; background: {{ $statusBg }}; color: {{ $statusColor }}; border: 1px solid {{ $statusBorder }}; padding: 3px 10px; border-radius: 999px;">
+                                            {{ $statusLabel }}
                                         </span>
                                         <span style="font-size: 10.5px; color: #94A3B8;">{{ $item['date'] ?? '' }}</span>
                                     </div>
-                                    <h4 style="font-size: 14px; font-weight: 700; color: #0F172A; margin: 0 0 6px 0; line-height: 1.35;">
+                                    <h4 style="font-size: 14.5px; font-weight: 700; color: #0F172A; margin: 0 0 6px 0; line-height: 1.35;">
                                         {{ $item['title'] }}
                                     </h4>
                                     <p style="font-size: 12px; color: #64748B; line-height: 1.45; margin: 0;">
                                         {{ $item['description'] ?? '' }}
                                     </p>
+
+                                    @if($isRevision)
+                                        <div style="margin-top: 12px; padding: 12px; border-radius: 10px; background-color: #FEF2F2; border: 1px solid #FECACA; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+                                            <div style="min-width: 0; flex: 1;">
+                                                <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #DC2626;">
+                                                    <i data-lucide="alert-triangle" style="width: 14px; height: 14px;"></i>
+                                                    <span>Catatan Revisi Admin:</span>
+                                                </div>
+                                                <div style="font-size: 12px; color: #B91C1C; margin-top: 4px;">
+                                                    {{ $revNotes !== '' ? $revNotes : 'Silakan perbaiki dan unggah ulang berkas portofolio Anda.' }}
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                wire:click="openRevisionPortfolioModal('{{ $item['id'] }}')"
+                                                style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 8px; border: none; background-color: #EF4444; color: #FFFFFF; font-size: 12px; font-weight: 700; cursor: pointer; flex-shrink: 0;"
+                                            >
+                                                <i data-lucide="upload" style="width: 13px; height: 13px;"></i>
+                                                <span>Unggah Revisi</span>
+                                            </button>
+                                        </div>
+                                    @elseif(!$isVerified)
+                                        <div style="margin-top: 12px; padding: 12px 14px; border-radius: 10px; background-color: #FFF7ED; border: 1px solid #FED7AA;">
+                                            <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #EA580C;">
+                                                <i data-lucide="clock" style="width: 14px; height: 14px;"></i>
+                                                <span>Catatan Admin:</span>
+                                            </div>
+                                            <div style="font-size: 12px; color: #EA580C; margin-top: 6px;">
+                                                Sedang Dalam Peninjauan
+                                            </div>
+                                        </div>
+                                    @endif
                                 </div>
                             </div>
 
@@ -371,6 +413,187 @@
                     @endforeach
                 </div>
             @endif
+        </div>
+    @endif
+
+    <!-- Modal Unggah Revisi Portofolio -->
+    @if($revisionPortfolioId)
+        <div class="modal-overlay" style="z-index: 1050; padding: 16px;" wire:click.self="closeRevisionPortfolioModal">
+            <div class="modal-content" style="max-width: 580px; width: 100%; padding: 0; border-radius: 20px; overflow: hidden; max-height: 92vh; display: flex; flex-direction: column;">
+                <!-- Header Modal -->
+                <div style="padding: 20px 24px 16px; border-bottom: 1px solid #F1F5F9; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; background: #FFFFFF; flex-shrink: 0;">
+                    <div style="display: flex; align-items: flex-start; gap: 14px;">
+                        <div style="width: 44px; height: 44px; border-radius: 12px; background-color: #EFF6FF; border: 1px solid #DBEAFE; color: #2563EB; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i data-lucide="external-link" style="width: 20px; height: 20px;"></i>
+                        </div>
+                        <div>
+                            <span style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background-color: #FEF2F2; border: 1px solid #FECACA; color: #DC2626; font-size: 11px; font-weight: 700; margin-bottom: 6px;">
+                                <i data-lucide="alert-triangle" style="width: 12px; height: 12px;"></i>
+                                <span>Revisi Berkas Mahasiswa</span>
+                            </span>
+                            <h3 style="font-size: 18px; font-weight: 800; color: #0F172A; margin: 0; line-height: 1.25;">
+                                Unggah Revisi Berkas
+                            </h3>
+                            <p style="font-size: 12.5px; color: #64748B; margin: 4px 0 0 0;">
+                                Perbarui berkas sertifikat atau dokumen portofolio Anda sesuai catatan evaluasi admin.
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" wire:click="closeRevisionPortfolioModal" style="background: transparent; border: none; color: #94A3B8; cursor: pointer; padding: 4px; border-radius: 8px;">
+                        <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+                    </button>
+                </div>
+
+                <!-- Body Form (Scrollable) -->
+                <form wire:submit.prevent="submitPortfolioRevision" style="display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden;">
+                    <div style="padding: 20px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px;">
+                        <!-- Kotak Catatan Revisi dari Admin -->
+                        <div style="padding: 16px; border-radius: 14px; background-color: #FEF2F2; border: 1px solid #FECACA;">
+                            <div style="display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 700; color: #DC2626; margin-bottom: 10px;">
+                                <i data-lucide="alert-circle" style="width: 16px; height: 16px;"></i>
+                                <span>Catatan Revisi dari Admin:</span>
+                            </div>
+                            <div style="padding: 10px 14px; border-radius: 10px; background-color: #FFFFFF; border: 1px solid #FECACA; color: #DC2626; font-size: 13px; font-weight: 600;">
+                                “{{ $revisionAdminNotes !== '' ? $revisionAdminNotes : 'Berkas perlu diperbaiki dan diunggah ulang.' }}”
+                            </div>
+                            <p style="font-size: 12px; color: #EF4444; margin: 10px 0 0 0; line-height: 1.45;">
+                                Pastikan berkas pengganti yang Anda unggah sudah sesuai dengan nama, keabsahan tanda tangan/cap lembaga, dan terbaca dengan jelas.
+                            </p>
+                        </div>
+
+                        <!-- Judul Berkas / Sertifikat -->
+                        <div>
+                            <label style="font-size: 13px; font-weight: 700; color: #0F172A; display: block; margin-bottom: 6px;">
+                                Judul Berkas / Sertifikat <span style="color: #EF4444;">*</span>
+                            </label>
+                            <input
+                                type="text"
+                                wire:model="revisionPortfolioTitle"
+                                required
+                                placeholder="Contoh: Sertifikat Juara 1 Gemastik"
+                                class="input-field"
+                                style="height: 42px; border-radius: 12px; font-size: 13.5px; border: 1px solid #E2E8F0;"
+                            />
+                            @error('revisionPortfolioTitle')
+                                <span style="font-size: 11.5px; color: #DC2626; margin-top: 4px; display: block;">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <!-- Tautan Bukti Online (Opsional) -->
+                        <div>
+                            <label style="font-size: 13px; font-weight: 700; color: #0F172A; display: block; margin-bottom: 6px;">
+                                Tautan Bukti Online (Opsional)
+                            </label>
+                            <input
+                                type="url"
+                                wire:model="revisionPortfolioUrl"
+                                placeholder="https://gemastik.kemdikbud.go.id/..."
+                                class="input-field"
+                                style="height: 42px; border-radius: 12px; font-size: 13.5px; border: 1px solid #E2E8F0;"
+                            />
+                            @error('revisionPortfolioUrl')
+                                <span style="font-size: 11.5px; color: #DC2626; margin-top: 4px; display: block;">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <!-- Unggah File Dokumen Pengganti -->
+                        <div>
+                            <label style="font-size: 13px; font-weight: 700; color: #0F172A; display: block; margin-bottom: 6px;">
+                                Unggah File Dokumen Pengganti (PDF / JPG / PNG) <span style="color: #EF4444;">*</span>
+                            </label>
+                            <label
+                                style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; border-radius: 14px; border: 1.5px dashed #93C5FD; background-color: #F8FBFF; cursor: pointer; text-align: center; transition: background-color 0.15s;"
+                            >
+                                <input
+                                    type="file"
+                                    wire:model="revisionPortfolioFile"
+                                    accept=".pdf,.jpg,.jpeg,.png"
+                                    style="display: none;"
+                                />
+                                <div style="width: 44px; height: 44px; border-radius: 12px; background-color: #FFFFFF; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12); color: #2563EB; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">
+                                    <i data-lucide="upload-cloud" style="width: 22px; height: 22px;"></i>
+                                </div>
+                                <div style="font-size: 13px; color: #475569;">
+                                    <strong style="color: #0F172A;">Klik untuk memilih berkas</strong> atau seret &amp; lepas berkas ke sini
+                                </div>
+                                <div style="font-size: 11.5px; color: #94A3B8; margin-top: 4px;">
+                                    Mendukung format PDF, PNG, atau JPG (Maks. 5 MB)
+                                </div>
+                            </label>
+                            @error('revisionPortfolioFile')
+                                <span style="font-size: 11.5px; color: #DC2626; margin-top: 4px; display: block;">{{ $message }}</span>
+                            @enderror
+
+                            <!-- Preview File Terpilih -->
+                            @if($revisionPortfolioFile)
+                                @php
+                                    $fileSizeMb = number_format($revisionPortfolioFile->getSize() / 1048576, 1);
+                                @endphp
+                                <div style="margin-top: 10px; padding: 12px 14px; border-radius: 12px; background-color: #F8FAFC; border: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; gap: 10px;">
+                                    <div style="display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1;">
+                                        <div style="width: 38px; height: 38px; border-radius: 10px; background-color: #FEE2E2; color: #DC2626; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                            <i data-lucide="file-text" style="width: 18px; height: 18px;"></i>
+                                        </div>
+                                        <div style="min-width: 0; flex: 1;">
+                                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                                <span style="font-size: 13px; font-weight: 700; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px;">
+                                                    {{ $revisionPortfolioFile->getClientOriginalName() }}
+                                                </span>
+                                                <span style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background-color: #DCFCE7; border: 1px solid #BBF7D0; color: #16A34A; font-size: 11px; font-weight: 700;">
+                                                    ✓ Siap diunggah
+                                                </span>
+                                            </div>
+                                            <div style="font-size: 11.5px; color: #64748B; margin-top: 2px;">
+                                                {{ $fileSizeMb }} MB • Baru saja dipilih
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        wire:click="clearRevisionFile"
+                                        title="Hapus berkas"
+                                        style="background: transparent; border: none; color: #94A3B8; cursor: pointer; padding: 6px; border-radius: 8px;"
+                                    >
+                                        <i data-lucide="trash-2" style="width: 16px; height: 16px;"></i>
+                                    </button>
+                                </div>
+                            @endif
+                        </div>
+
+                        <!-- Catatan Penjelasan Perbaikan untuk Admin -->
+                        <div>
+                            <label style="font-size: 13px; font-weight: 700; color: #0F172A; display: block; margin-bottom: 6px;">
+                                Catatan Penjelasan Perbaikan untuk Admin (Opsional)
+                            </label>
+                            <textarea
+                                wire:model="revisionStudentNote"
+                                rows="3"
+                                placeholder="Tuliskan keterangan perbaikan berkas untuk memudahkan verifikasi admin... (contoh: Dokumen sertifikat resmi dengan cap stempel basah dan nama yang telah diperbaiki)"
+                                class="textarea-field"
+                                style="border-radius: 12px; font-size: 13px; border: 1px solid #E2E8F0; padding: 10px 14px;"
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Footer Modal -->
+                    <div style="padding: 14px 24px; border-top: 1px solid #F1F5F9; background-color: #FFFFFF; display: flex; justify-content: flex-end; gap: 10px; flex-shrink: 0;">
+                        <button
+                            type="button"
+                            wire:click="closeRevisionPortfolioModal"
+                            style="padding: 9px 18px; border-radius: 10px; border: 1px solid #E2E8F0; background-color: #FFFFFF; color: #334155; font-size: 13px; font-weight: 600; cursor: pointer;"
+                        >
+                            Batal
+                        </button>
+                        <button
+                            type="submit"
+                            style="display: inline-flex; align-items: center; gap: 7px; padding: 9px 20px; border-radius: 10px; border: none; background-color: #2563EB; color: #FFFFFF; font-size: 13px; font-weight: 700; cursor: pointer; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);"
+                        >
+                            <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                            <span>Kirim Revisi Berkas</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     @endif
 </div>

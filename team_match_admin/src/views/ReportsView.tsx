@@ -129,7 +129,7 @@ export const ReportsView: React.FC = () => {
           <div style={{ textAlign: 'center', width: '240px', display: 'flex', flexDirection: 'column', gap: '50px' }}>
             <p style={{ fontSize: '12.5px', color: 'var(--color-text-secondary)' }}>
               Mengetahui,<br />
-              <strong style={{ color: 'var(--color-text-primary)' }}>Koordinator PJBL Kampus</strong>
+              <strong style={{ color: 'var(--color-text-primary)' }}>Koordinator  Kampus</strong>
             </p>
             <div>
               <p style={{ fontSize: '13.5px', fontWeight: 800, textDecoration: 'underline', color: 'var(--color-text-primary)' }}>

@@ -16,7 +16,7 @@ export const LoginView: React.FC = () => {
   const emailInputId = useId();
   const passwordInputId = useId();
 
-  const [email, setEmail] = useState('admin.pjbl@kampus.ac.id');
+  const [email, setEmail] = useState('admin.@kampus.ac.id');
   const [password, setPassword] = useState('admin123');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
@@ -442,7 +442,7 @@ export const LoginView: React.FC = () => {
                     setErrorMsg(null);
                     setPortalNotice(null);
                   }}
-                  placeholder="admin.pjbl@kampus.ac.id atau nama@student.ac.id"
+                  placeholder="admin.@kampus.ac.id atau nama@student.ac.id"
                   style={{
                     width: '100%',
                     padding: '11px 12px 11px 38px',

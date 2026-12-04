@@ -140,6 +140,14 @@ class StudentPortal extends Component
     public string $newPortfolioUrl = '';
     public string $newPortfolioDesc = '';
 
+    // Portfolio Revision
+    public ?string $revisionPortfolioId = null;
+    public $revisionPortfolioFile = null;
+    public string $revisionPortfolioTitle = '';
+    public string $revisionPortfolioUrl = '';
+    public string $revisionAdminNotes = '';
+    public string $revisionStudentNote = '';
+
     public array $officialSkillsList = [
         'Backend',
         'Frontend',
@@ -1085,6 +1093,186 @@ class StudentPortal extends Component
         $this->showToast('Tautan lowongan proyek disalin ke clipboard!');
     }
 
+    public function openRevisionPortfolioModal(string $portfolioId)
+    {
+        $this->revisionPortfolioId = $portfolioId;
+        $this->revisionPortfolioFile = null;
+        $this->revisionPortfolioTitle = '';
+        $this->revisionPortfolioUrl = '';
+        $this->revisionAdminNotes = '';
+        $this->revisionStudentNote = '';
+
+        $studentId = (int) ($this->currentStudentId ?: auth()->id());
+        $curr = Student::find($studentId);
+        foreach ($curr?->portfolio_items ?? [] as $item) {
+            if ((string) ($item['id'] ?? '') === (string) $portfolioId) {
+                $this->revisionPortfolioTitle = (string) ($item['title'] ?? '');
+                $this->revisionPortfolioUrl = (string) ($item['link'] ?? '');
+                $this->revisionAdminNotes = trim((string) ($item['reviewer_notes'] ?? $item['revisionNotes'] ?? $item['revision_notes'] ?? ''));
+                break;
+            }
+        }
+        $this->resetValidation();
+    }
+
+    public function clearRevisionFile()
+    {
+        $this->revisionPortfolioFile = null;
+    }
+
+    public function closeRevisionPortfolioModal()
+    {
+        $this->revisionPortfolioId = null;
+        $this->revisionPortfolioFile = null;
+        $this->revisionPortfolioTitle = '';
+        $this->revisionPortfolioUrl = '';
+        $this->revisionAdminNotes = '';
+        $this->revisionStudentNote = '';
+        $this->resetValidation();
+    }
+
+    public function submitPortfolioRevision()
+    {
+        if (!$this->revisionPortfolioId) {
+            return;
+        }
+
+        $this->validate([
+            'revisionPortfolioTitle' => 'required|string|max:150',
+            'revisionPortfolioFile' => 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120',
+            'revisionPortfolioUrl' => 'nullable|url|max:500',
+        ], [
+            'revisionPortfolioTitle.required' => 'Judul berkas / sertifikat wajib diisi.',
+            'revisionPortfolioFile.max' => 'Ukuran berkas revisi maksimal 5 MB.',
+            'revisionPortfolioFile.mimes' => 'Format berkas harus PDF, JPG, atau PNG.',
+            'revisionPortfolioUrl.url' => 'Format tautan bukti online tidak valid.',
+        ]);
+
+        if (!$this->revisionPortfolioFile && empty(trim($this->revisionPortfolioUrl))) {
+            $this->showToast('Unggah berkas pengganti atau masukkan tautan bukti online terlebih dahulu.', 'warning');
+            return;
+        }
+
+        $studentId = (int) ($this->currentStudentId ?: auth()->id());
+        $profil = Profile::where('user_id', $studentId)->first();
+        if (!$profil) {
+            $this->showToast('Profil mahasiswa tidak ditemukan.', 'error');
+            return;
+        }
+
+        $items = [];
+        if (!empty($profil->portofolio)) {
+            $decoded = json_decode($profil->portofolio, true);
+            if (is_array($decoded)) {
+                $items = $decoded;
+            }
+        }
+
+        $newUrl = trim($this->revisionPortfolioUrl);
+        $uploadedIsImage = false;
+        if ($this->revisionPortfolioFile) {
+            $ext = strtolower($this->revisionPortfolioFile->getClientOriginalExtension() ?: 'pdf');
+            $uploadedIsImage = in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true);
+            $filename = 'porto_rev_' . $studentId . '_' . time() . '.' . $ext;
+            $dest = public_path('uploads/portfolios');
+            $this->saveUploadedFile($this->revisionPortfolioFile, $dest, $filename);
+            $newUrl = 'uploads/portfolios/' . $filename;
+        }
+
+        $updated = false;
+        foreach ($items as &$item) {
+            if ((string) ($item['id'] ?? '') === (string) $this->revisionPortfolioId) {
+                $item['title'] = trim($this->revisionPortfolioTitle);
+                if ($newUrl !== '') {
+                    $item['link'] = $newUrl;
+                    $item['file_url'] = $newUrl;
+                    if ($uploadedIsImage) {
+                        $item['imageUrl'] = asset($newUrl);
+                    }
+                }
+                if (trim($this->revisionStudentNote) !== '') {
+                    $item['student_revision_note'] = trim($this->revisionStudentNote);
+                }
+                $item['verification_status'] = 'menunggu';
+                $item['status'] = 'menunggu';
+                $item['reviewer_notes'] = null;
+                $item['verified_at'] = null;
+                $item['verified_by'] = null;
+                $updated = true;
+                break;
+            }
+        }
+        unset($item);
+
+        if ($updated) {
+            $profil->portofolio = json_encode(array_values($items), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+            $profil->save();
+            $this->showToast('Revisi berkas berhasil dikirim dan menunggu verifikasi Admin!');
+        } else {
+            $this->showToast('Item portofolio tidak ditemukan di database.', 'error');
+        }
+
+        $this->closeRevisionPortfolioModal();
+    }
+
+    // Notifications Logic
+    public function markNotificationAsRead(int $notificationId)
+    {
+        $userId = (int) ($this->currentStudentId ?: auth()->id());
+        Notification::where('id', $notificationId)
+            ->where('user_id', $userId)
+            ->update(['status' => 'dibaca']);
+    }
+
+    public function markAllNotificationsAsRead()
+    {
+        $userId = (int) ($this->currentStudentId ?: auth()->id());
+        if (!$userId) {
+            return;
+        }
+        Notification::where('user_id', $userId)
+            ->where('status', 'belum_dibaca')
+            ->update(['status' => 'dibaca']);
+        $this->showToast('Semua notifikasi ditandai sudah dibaca.');
+    }
+
+    public function openNotification(int $notificationId)
+    {
+        $userId = (int) ($this->currentStudentId ?: auth()->id());
+        $notif = Notification::where('id', $notificationId)
+            ->where('user_id', $userId)
+            ->first();
+
+        if (!$notif) {
+            return;
+        }
+
+        if ($notif->status === 'belum_dibaca') {
+            $notif->status = 'dibaca';
+            $notif->save();
+        }
+
+        $data = is_array($notif->data) ? $notif->data : [];
+        $targetTab = $data['target_tab'] ?? null;
+
+        if (!$targetTab) {
+            $kategori = strtolower((string) ($notif->kategori ?? ''));
+            $targetTab = match ($kategori) {
+                'join_request' => 'join-requests',
+                'invitation', 'undangan' => 'invitations',
+                'portfolio', 'portofolio' => 'profile',
+                'chat', 'pesan' => 'chat',
+                'competition', 'lomba' => 'competitions',
+                default => 'home',
+            };
+        }
+
+        if ($targetTab === 'profile') {
+            $this->profileSubTab = 'portfolio';
+        }
+        $this->activeTab = $targetTab;
+    }
+
     public function toggleProjectBookmark(string $projectId)
     {
         $userId = (int) ($this->currentStudentId ?: auth()->id());
@@ -1121,7 +1309,11 @@ class StudentPortal extends Component
 
     public function openCompetitionDetail(string $id)
     {
-        $this->showToast('Database saat ini belum menyediakan tabel kompetisi.', 'warning');
+        if (!Schema::hasTable('competitions')) {
+            $this->showToast('Database saat ini belum menyediakan tabel kompetisi.', 'warning');
+            return;
+        }
+        $this->selectedCompetitionId = $id;
     }
 
     public function closeAllModals()
@@ -1152,6 +1344,9 @@ class StudentPortal extends Component
         $projects = Project::with(['owner.student', 'category', 'team', 'memberCriteria', 'projectCriteria.criterion'])->get();
 
         $discoveryProjects = $projects->filter(function (Project $project) {
+            if ($project->status !== 'open') {
+                return false;
+            }
             if ($this->selectedCategory !== 'Semua' && $project->category !== $this->selectedCategory) {
                 return false;
             }
@@ -1183,7 +1378,11 @@ class StudentPortal extends Component
             return true;
         })->values();
 
-        $competitions = collect();
+        $competitions = Schema::hasTable('competitions')
+            ? (Schema::hasTable('competition_teams')
+                ? \App\Models\Competition::with('teams')->orderBy('deadline')->get()
+                : \App\Models\Competition::orderBy('deadline')->get())
+            : collect();
         $urgentCompetitions = collect();
         $sawProject = $projects->firstWhere('id', $this->sawProjectId) ?? $projects->first();
         $candidates = $allStudents
@@ -1374,8 +1573,11 @@ class StudentPortal extends Component
             ? Message::where('penerima_id', (int) $studentId)->where('dibaca', false)->count()
             : 0;
         $notifications = $studentId
-            ? Notification::where('user_id', $studentId)->orderByDesc('waktu')->take(10)->get()
+            ? Notification::where('user_id', (int) $studentId)->orderByDesc('waktu')->take(25)->get()
             : collect();
+        $unreadNotificationCount = $studentId
+            ? Notification::where('user_id', (int) $studentId)->where('status', 'belum_dibaca')->count()
+            : 0;
 
         return view('livewire.student.student-portal', [
             'currentStudent' => $currentStudent,
@@ -1406,6 +1608,7 @@ class StudentPortal extends Component
             'urgentCompCount' => $urgentCompCount,
             'unreadMessageCount' => $unreadMessageCount,
             'notifications' => $notifications,
+            'unreadNotificationCount' => $unreadNotificationCount,
         ]);
     }
 }

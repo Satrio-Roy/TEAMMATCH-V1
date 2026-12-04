@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../../app/router.dart';
+import '../../../../core/session/session_vault.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/constellation_background.dart';
 
@@ -110,6 +111,11 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
 
     if (success) {
+      if (!_rememberMe) {
+        // Jika "Ingat saya" tidak dicentang, hapus sesi tersimpan agar tidak auto-login saat app dibuka ulang
+        await SessionVault.clearSession();
+      }
+      if (!mounted) return;
       Navigator.of(context).pushReplacementNamed(AppRoutes.mainShell);
     } else {
       final msg = authProvider.errorMessage ??

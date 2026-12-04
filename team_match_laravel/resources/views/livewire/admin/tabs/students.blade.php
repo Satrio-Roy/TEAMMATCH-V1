@@ -44,7 +44,7 @@
                     <th>Program Studi</th>
                     <th>IPK</th>
                     <th>Keahlian Utama</th>
-                    <th>Status Tim PJBL</th>
+                    <th>Status Tim </th>
                     <th style="text-align: right;">Aksi</th>
                 </tr>
             </thead>

@@ -142,7 +142,7 @@
         <div class="tm-card tm-card-interactive tm-card-blue-stroke" style="padding: 20px 22px;">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
                 <span style="font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-secondary);">
-                    Total Proyek PJBL
+                    Total Proyek 
                 </span>
                 <div style="width: 40px; height: 40px; border-radius: 12px; background-color: var(--color-primary-pale); color: var(--color-primary); display: flex; align-items: center; justify-content: center;">
                     <i data-lucide="folder-git-2" style="width: 20px; height: 20px;"></i>
@@ -284,7 +284,7 @@
                             <div style="height: 100px; background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%); display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #BFDBFE;">
                                 <div style="display: flex; align-items: center; gap: 8px; color: var(--color-primary);">
                                     <i data-lucide="folder-kanban" style="width: 24px; height: 24px;"></i>
-                                    <span style="font-size: 13px; font-weight: 800;">Proposal Proyek PJBL</span>
+                                    <span style="font-size: 13px; font-weight: 800;">Proposal Proyek </span>
                                 </div>
                                 <span class="badge {{ $isPending ? 'badge-warning' : 'badge-danger' }}" style="font-size: 11px;">
                                     {{ $isPending ? 'Menunggu Approval' : 'Kekurangan Anggota' }}
@@ -368,7 +368,7 @@
                     </span>
                 </div>
                 <p style="font-size: 13px; color: var(--color-text-secondary); margin-top: 2px;">
-                    Daftar mahasiswa yang belum memiliki kelompok PJBL dan siap diintervensi oleh koordinator
+                    Daftar mahasiswa yang belum memiliki kelompok  dan siap diintervensi oleh koordinator
                 </p>
             </div>
 
@@ -385,7 +385,7 @@
                 </div>
                 <h4 style="font-size: 15.5px; font-weight: 800; color: var(--color-text-primary);">Semua Mahasiswa Telah Terdistribusi</h4>
                 <p style="font-size: 12.5px; color: var(--color-text-secondary); margin-top: 4px;">
-                    Seluruh mahasiswa aktif telah tergabung dalam kelompok proyek PJBL semester ini.
+                    Seluruh mahasiswa aktif telah tergabung dalam kelompok proyek  semester ini.
                 </p>
             </div>
         @else
@@ -505,7 +505,7 @@
                         Distribusi Tim per Program Studi
                     </h3>
                     <p style="font-size: 12px; color: var(--color-text-muted); margin-top: 2px;">
-                        Persentase sebaran inisiasi proyek PJBL
+                        Persentase sebaran inisiasi proyek 
                     </p>
                 </div>
                 <div style="width: 38px; height: 38px; border-radius: 12px; background-color: var(--color-primary-pale); color: var(--color-primary); display: flex; align-items: center; justify-content: center;">

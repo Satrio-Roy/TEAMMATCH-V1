@@ -1190,6 +1190,147 @@ Route::get('/mahasiswa/{id}/bookmarks', function ($id) {
     ]);
 });
 
+// =========================================================================
+// KATALOG LOMBA (PostgreSQL: competitions & competition_teams)
+// =========================================================================
+Route::get('/competitions', function () {
+    if (!Schema::hasTable('competitions')) {
+        return response()->json(['success' => true, 'data' => []]);
+    }
+    $items = Schema::hasTable('competition_teams')
+        ? \App\Models\Competition::with('teams')->orderByDesc('created_at')->get()
+        : \App\Models\Competition::orderByDesc('created_at')->get();
+    return response()->json(['success' => true, 'data' => $items]);
+});
+
+Route::post('/competitions', function (Request $request) {
+    $validated = $request->validate([
+        'title' => 'required|string|max:255',
+        'category' => 'nullable|string|max:120',
+        'organizer' => 'nullable|string|max:255',
+        'deadline' => 'nullable|string|max:50',
+        'status' => 'nullable|string|max:50',
+        'target_teams' => 'nullable|integer|min:1',
+        'poster_url' => 'nullable|string',
+        'guidebook_url' => 'nullable|string',
+        'description' => 'nullable|string',
+        'total_prize' => 'nullable|string|max:255',
+        'registration_fee' => 'nullable|string|max:255',
+        'source_url' => 'nullable|string|max:500',
+    ]);
+
+    $rawFee = $request->input('biaya_pendaftaran') ?? $request->input('registration_fee') ?? 0;
+    $feeInt = is_numeric($rawFee) ? (int) $rawFee : (int) preg_replace('/\D/', '', (string) $rawFee);
+
+    $comp = \App\Models\Competition::create([
+        'title' => $validated['title'],
+        'category' => $validated['category'] ?? 'Software Development',
+        'organizer' => $validated['organizer'] ?? 'Kemahasiswaan',
+        'level' => $request->input('level', 'Nasional'),
+        'deadline' => $validated['deadline'] ?? now()->addDays(30)->toDateString(),
+        'status' => $validated['status'] ?? 'Aktif',
+        'registered_teams' => 0,
+        'poster_url' => $validated['poster_url'] ?? null,
+        'guidebook_url' => $validated['guidebook_url'] ?? null,
+        'description' => $validated['description'] ?? '',
+        'total_hadiah' => $request->input('total_hadiah') ?? $request->input('total_prize'),
+        'biaya_pendaftaran' => $feeInt,
+        'registration_url' => $request->input('registration_url') ?? $request->input('source_url'),
+    ]);
+
+    return response()->json(['success' => true, 'data' => $comp->load('teams')], 201);
+});
+
+Route::put('/competitions/{id}', function (Request $request, string $id) {
+    $comp = \App\Models\Competition::find($id);
+    if (!$comp) {
+        return response()->json(['success' => false, 'message' => 'Lomba tidak ditemukan.'], 404);
+    }
+    $payload = $request->only([
+        'title', 'category', 'organizer', 'level', 'deadline', 'status',
+        'poster_url', 'guidebook_url', 'description',
+        'total_hadiah', 'biaya_pendaftaran', 'registration_url',
+    ]);
+    if ($request->has('total_prize') && !isset($payload['total_hadiah'])) {
+        $payload['total_hadiah'] = $request->input('total_prize');
+    }
+    if ($request->has('registration_fee') && !isset($payload['biaya_pendaftaran'])) {
+        $payload['biaya_pendaftaran'] = $request->input('registration_fee');
+    }
+    if ($request->has('source_url') && !isset($payload['registration_url'])) {
+        $payload['registration_url'] = $request->input('source_url');
+    }
+    $comp->fill($payload);
+    $comp->save();
+    return response()->json(['success' => true, 'data' => $comp->load('teams')]);
+});
+
+Route::delete('/competitions/{id}', function (string $id) {
+    $comp = \App\Models\Competition::find($id);
+    if (!$comp) {
+        return response()->json(['success' => false, 'message' => 'Lomba tidak ditemukan.'], 404);
+    }
+    $comp->delete();
+    return response()->json(['success' => true, 'message' => 'Lomba berhasil dihapus.']);
+});
+
+Route::post('/competitions/{id}/register-team', function (Request $request, string $id) {
+    $comp = \App\Models\Competition::find($id);
+    if (!$comp) {
+        return response()->json(['success' => false, 'message' => 'Lomba tidak ditemukan.'], 404);
+    }
+    $validated = $request->validate([
+        'name' => 'required|string|max:255',
+        'leader' => 'required|string|max:255',
+        'prodi' => 'nullable|string|max:120',
+    ]);
+
+    $team = \App\Models\CompetitionTeam::create([
+        'competition_id' => (string) $comp->id,
+        'name' => $validated['name'],
+        'leader' => $validated['leader'],
+        'prodi' => $validated['prodi'] ?? '-',
+    ]);
+
+    $comp->registered_teams = $comp->teams()->count();
+    $comp->save();
+
+    return response()->json(['success' => true, 'data' => $team, 'competition' => $comp->load('teams')], 201);
+});
+
+// Endpoint Admin: Reset kata sandi mahasiswa ke default (di-hash di database)
+Route::post('/admin/mahasiswa/{id}/reset-password', function (Request $request, $id) {
+    $newPassword = (string) ($request->input('password') ?: '123456789');
+    $numericId = (int) preg_replace('/\D/', '', (string) $id);
+
+    $user = $numericId ? User::find($numericId) : null;
+    if (!$user && $request->filled('email')) {
+        $user = User::where('email', $request->input('email'))->first();
+    }
+    if (!$user && $request->filled('nim')) {
+        $mhs = DB::table('mahasiswa')->where('nim', $request->input('nim'))->first();
+        if ($mhs) {
+            $user = User::find($mhs->id);
+        }
+    }
+
+    if (!$user) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Akun mahasiswa tidak ditemukan di database.',
+        ], 404);
+    }
+
+    $user->password = Hash::make($newPassword);
+    $user->save();
+
+    return response()->json([
+        'success' => true,
+        'message' => 'Kata sandi mahasiswa berhasil direset di database.',
+        'temp_password' => $newPassword,
+    ]);
+});
+
 // Endpoint untuk mengambil data proyek beserta profil lengkap pembuatnya, kapasitas, dan anggota
 Route::get('/proyek', function () {
     $hasMemberSlots = Schema::hasColumn('proyek', 'member_slots');

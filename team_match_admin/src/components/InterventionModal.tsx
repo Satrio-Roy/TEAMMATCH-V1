@@ -46,7 +46,7 @@ export const InterventionModal: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '14px', borderBottom: '1px solid var(--color-border)', marginBottom: '18px' }}>
           <div>
             <h3 style={{ fontSize: '16px', fontWeight: 800, color: 'var(--color-text-primary)' }}>
-              Intervensi Tim PJBL
+              Intervensi Tim 
             </h3>
             <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
               Pasangkan mahasiswa ke proyek "{proj.title}"
@@ -104,7 +104,7 @@ export const InterventionModal: React.FC = () => {
           >
             <Info size={16} style={{ flexShrink: 0, marginTop: '2px' }} />
             <div>
-              <strong>Catatan Koordinator PJBL:</strong>
+              <strong>Catatan Koordinator :</strong>
               <div>
                 Tindakan ini akan memasukkan mahasiswa secara resmi ke dalam tim proyek di aplikasi mobile tanpa menunggu verifikasi inisiator.
               </div>

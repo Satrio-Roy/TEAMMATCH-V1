@@ -222,7 +222,7 @@ class PortfolioCard extends StatelessWidget {
         border = const Color(0xFFA7F3D0);
         text = const Color(0xFF059669);
         icon = Icons.check_circle_rounded;
-        label = '✓ Terverifikasi Dosen';
+        label = '✓ Terverifikasi Admin';
         break;
       case 'pending':
       case 'menunggu':
@@ -230,7 +230,7 @@ class PortfolioCard extends StatelessWidget {
         border = const Color(0xFFFDE68A);
         text = const Color(0xFFD97706);
         icon = Icons.schedule_rounded;
-        label = '⏳ Menunggu Verifikasi Dosen';
+        label = '⏳ Menunggu Verifikasi Admin';
         break;
       case 'revision':
       case 'revisi':
@@ -659,7 +659,7 @@ class PortfolioCard extends StatelessWidget {
                                 size: 14, color: Color(0xFFE11D48)),
                             SizedBox(width: 6),
                             Text(
-                              'Catatan Reviewer Dosen:',
+                              'Catatan Reviewer Admin:',
                               style: TextStyle(
                                 fontSize: 11.5,
                                 fontWeight: FontWeight.w700,
@@ -677,6 +677,35 @@ class PortfolioCard extends StatelessWidget {
                             height: 1.35,
                           ),
                         ),
+                        if (onEdit != null) ...[
+                          const SizedBox(height: 10),
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: onEdit,
+                              icon: const Icon(Icons.upload_rounded, size: 15),
+                              label: const Text(
+                                'Unggah Revisi',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFFEF4444),
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                  vertical: 8,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),

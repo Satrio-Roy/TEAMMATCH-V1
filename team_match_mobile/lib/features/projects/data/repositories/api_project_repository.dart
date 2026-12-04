@@ -24,6 +24,9 @@ class ApiProjectRepository implements ProjectRepository {
   }) async {
     var projects = await _fetchProjects();
 
+    // Jangan tampilkan proyek yang sudah ditutup di halaman Jelajah
+    projects = projects.where((p) => p.status != ProjectStatus.closed).toList();
+
     if (query != null && query.trim().isNotEmpty) {
       final q = query.toLowerCase().trim();
 

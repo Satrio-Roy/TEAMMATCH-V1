@@ -864,7 +864,7 @@ export const PortfolioVerificationView: React.FC = () => {
                       >
                         <CheckCircle2 size={14} color="#059669" style={{ flexShrink: 0 }} />
                         <span style={{ fontSize: '11.5px', color: '#047857', fontWeight: 600 }}>
-                          Disetujui Dosen Pembina PJBL • SAW C5 Max (1.00)
+                          Disetujui Dosen Pembina 
                         </span>
                       </div>
                     )}

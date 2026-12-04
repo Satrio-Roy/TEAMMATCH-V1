@@ -132,7 +132,7 @@
                         {{ auth()->user()->name }}
                     </div>
                     <div style="font-size: 11px; color: var(--color-text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                        Koordinator PJBL Kampus
+                        Koordinator  Kampus
                     </div>
                 </div>
             </div>

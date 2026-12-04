@@ -256,7 +256,7 @@
                 <img src="{{ asset('logon.png') }}" alt="Logo TeamMatch" class="brand-logo" onerror="this.src='{{ asset('logo.png') }}'">
                 <div>
                     <div class="brand-title">TeamMatch</div>
-                    <div class="brand-subtitle">Portal Kolaborasi Proyek PJBL</div>
+                    <div class="brand-subtitle">Portal Kolaborasi Proyek </div>
                 </div>
             </a>
 
@@ -273,7 +273,7 @@
             <!-- Document Footer with Cross-Links -->
             <footer class="legal-footer">
                 <div>
-                    &copy; {{ date('Y') }} TeamMatch • Platform Kolaborasi PJBL Kampus.
+                    &copy; {{ date('Y') }} TeamMatch • Platform Kolaborasi  Kampus.
                 </div>
                 <div>
                     @yield('cross_link')

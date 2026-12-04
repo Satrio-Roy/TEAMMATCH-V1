@@ -6,25 +6,23 @@ use Illuminate\Database\Eloquent\Model;
 
 class Competition extends Model
 {
-    public $incrementing = false;
-    protected $keyType = 'string';
-
     protected $fillable = [
-        'id',
         'title',
-        'category',
         'organizer',
+        'category',
+        'level',
         'deadline',
-        'status',
-        'target_teams',
-        'registered_teams',
+        'description',
         'poster_url',
         'guidebook_url',
-        'description',
+        'registration_url',
+        'total_hadiah',
+        'biaya_pendaftaran',
+        'status',
+        'registered_teams',
     ];
 
     protected $casts = [
-        'target_teams' => 'integer',
         'registered_teams' => 'integer',
     ];
 

@@ -310,7 +310,9 @@
 <!-- 5. Competition Detail Modal -->
 @if($selectedCompetitionId)
     @php
-        $comp = \App\Models\Competition::with('teams')->find($selectedCompetitionId);
+        $comp = \Illuminate\Support\Facades\Schema::hasTable('competition_teams')
+            ? \App\Models\Competition::with('teams')->find($selectedCompetitionId)
+            : \App\Models\Competition::find($selectedCompetitionId);
     @endphp
     @if($comp)
         <div class="modal-overlay" wire:click.self="closeAllModals">

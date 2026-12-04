@@ -122,7 +122,7 @@
                                 @endif
                             </div>
                             <div style="width: 80px; height: 4px; background: #F1F5F9; border-radius: 2px; overflow: hidden; margin-top: 4px;">
-                                <div style="width: {{ ($p->filled_slots / $p->member_slots) * 100 }}%; height: 100%; background: {{ $missingMembers > 0 ? '#D97706' : 'var(--color-success)' }};"></div>
+                                <div style="width: {{ $p->member_slots > 0 ? min(100, ($p->filled_slots / $p->member_slots) * 100) : 0 }}%; height: 100%; background: {{ $missingMembers > 0 ? '#D97706' : 'var(--color-success)' }};"></div>
                             </div>
                         </td>
 

@@ -430,7 +430,7 @@ export const ProjectDetailModal: React.FC = () => {
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--color-success)' }}>
                 <CheckCircle2 size={16} />
-                <span>Proyek telah diverifikasi dan aktif dalam sistem PJBL</span>
+                <span>Proyek telah diverifikasi dan aktif dalam sistem </span>
               </div>
 
               <div style={{ display: 'flex', gap: '8px' }}>

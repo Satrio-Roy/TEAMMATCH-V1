@@ -23,7 +23,7 @@
     <section class="doc-section">
         <h2>1. Pendahuluan</h2>
         <p>
-            Unit Koordinator PJBL di lingkungan <strong>[Nama Perguruan Tinggi / Kampus]</strong> berkomitmen penuh untuk melindungi dan menghormati hak privasi serta kerahasiaan data pribadi seluruh civitas akademika yang menggunakan platform <strong>TeamMatch</strong>.
+            Unit Koordinator  di lingkungan <strong>[Nama Perguruan Tinggi / Kampus]</strong> berkomitmen penuh untuk melindungi dan menghormati hak privasi serta kerahasiaan data pribadi seluruh civitas akademika yang menggunakan platform <strong>TeamMatch</strong>.
         </p>
         <p>
             Kebijakan Privasi ini menjelaskan bagaimana kami mengumpulkan, memproses, menyimpan, dan menjaga informasi pribadi Anda sesuai dengan prinsip tata kelola data yang bertanggung jawab serta ketentuan hukum yang berlaku di Indonesia, khususnya <strong>Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP)</strong>.
@@ -50,7 +50,7 @@
         <h2>3. Tujuan Pemrosesan Data Pribadi</h2>
         <p>Data pribadi Anda diproses secara terbatas untuk kepentingan tridarma perguruan tinggi, meliputi:</p>
         <ol>
-            <li><strong>Verifikasi & Autentikasi Pengguna:</strong> Memastikan hanya mahasiswa dan dosen aktif yang memiliki akses resmi ke lingkungan PJBL kampus.</li>
+            <li><strong>Verifikasi & Autentikasi Pengguna:</strong> Memastikan hanya mahasiswa dan dosen aktif yang memiliki akses resmi ke lingkungan  kampus.</li>
             <li><strong>Rekomendasi Pencocokan Tim Berbasis SPK SAW:</strong> Menghitung matriks normalisasi kriteria kompetensi (r1–r6) secara transparan dan objektif guna mencocokkan profil keahlian mahasiswa dengan kebutuhan lowongan proyek.</li>
             <li><strong>Verifikasi Kelayakan Portofolio:</strong> Memvalidasi rekam jejak prestasi mahasiswa oleh dosen pembina dan admin sistem sebelum dijadikan dasar pembobotan seleksi tim.</li>
             <li><strong>Pelaporan IKU & Akreditasi:</strong> Mengompilasi rekapitulasi keikutsertaan proyek mahasiswa untuk pemenuhan Indikator Kinerja Utama (IKU Perguruan Tinggi) dan akreditasi program studi ke kementerian.</li>
@@ -65,7 +65,7 @@
         </p>
         <ul>
             <li><strong>Persetujuan Eksplisit Pengguna:</strong> Persetujuan yang Anda berikan saat masuk (login) dan menggunakan layanan portal.</li>
-            <li><strong>Kewajiban Akademik & Kontraktual:</strong> Pelaksanaan kurikulum pembelajaran berbasis proyek (PJBL) yang menjadi bagian wajib dari capaian pembelajaran mata kuliah.</li>
+            <li><strong>Kewajiban Akademik & Kontraktual:</strong> Pelaksanaan kurikulum pembelajaran berbasis proyek yang menjadi bagian wajib dari capaian pembelajaran mata kuliah.</li>
             <li><strong>Kepentingan Sah Institusi:</strong> Menjaga integritas akademik dan pelaporan resmi institusi ke pangkalan data perguruan tinggi.</li>
         </ul>
     </section>
@@ -79,7 +79,7 @@
         <p>Data Anda hanya dapat dilihat secara internal oleh:</p>
         <ul>
             <li><strong>Rekan Mahasiswa:</strong> Dalam batasan profil publik (nama, prodi, keahlian, status ketersediaan) untuk keperluan inisiasi dan komunikasi tim proyek.</li>
-            <li><strong>Dosen Pembina & Koordinator PJBL:</strong> Untuk keperluan evaluasi tim, bimbingan proyek, dan verifikasi berkas portofolio.</li>
+            <li><strong>Dosen Pembina & Koordinator :</strong> Untuk keperluan evaluasi tim, bimbingan proyek, dan verifikasi berkas portofolio.</li>
             <li><strong>Pimpinan Akademik Kampus:</strong> Dalam bentuk data agregat (rekapitulasi angka tanpa mengekspos kredensial privat) untuk evaluasi IKU institusi.</li>
         </ul>
     </section>
@@ -141,9 +141,9 @@
             Untuk mengajukan pertanyaan, permintaan hak akses data, atau masukan mengenai Kebijakan Privasi ini, silakan menghubungi:
         </p>
         <ul>
-            <li><strong>Koordinator:</strong> Unit Pengelola & Pelindungan Data PJBL Kampus</li>
+            <li><strong>Koordinator:</strong> Unit Pengelola & Pelindungan Data  Kampus</li>
             <li><strong>Institusi:</strong> <strong>[Nama Perguruan Tinggi / Kampus]</strong></li>
-            <li><strong>Surat Elektronik:</strong> <a href="mailto:privacy-pjbl@kampus.ac.id" class="cross-link">privacy-pjbl@kampus.ac.id</a></li>
+            <li><strong>Surat Elektronik:</strong> <a href="mailto:privacy-pjbl@kampus.ac.id" class="cross-link">privacy-@kampus.ac.id</a></li>
         </ul>
     </section>
 @endsection

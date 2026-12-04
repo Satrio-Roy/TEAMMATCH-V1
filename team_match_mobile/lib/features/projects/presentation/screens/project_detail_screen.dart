@@ -1168,15 +1168,8 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
       return const AppButton(label: 'Kuota Tim Telah Penuh', onPressed: null);
     }
 
-    if (project.availableRoles.isEmpty) {
-      return const AppButton(
-        label: 'Posisi Role Belum Tersedia',
-        onPressed: null,
-      );
-    }
-
     return AppButton(
-      label: 'Ajukan Minat Bergabung',
+      label: 'Kirim Pengajuan Lamaran',
       icon: Icons.send_rounded,
       onPressed: () {
         if (currentStudentId != null) {
