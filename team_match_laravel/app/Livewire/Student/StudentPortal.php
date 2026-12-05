@@ -17,6 +17,7 @@ use App\Models\Notification;
 use App\Models\Profile;
 use App\Models\StudentBookmark;
 use App\Services\SawCalculationService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
@@ -1386,173 +1387,300 @@ class StudentPortal extends Component
     public function render()
     {
         $studentId = $this->currentStudentId !== '' ? $this->currentStudentId : null;
-        $currentStudent = $studentId
-            ? Student::with(['user', 'profile'])->find($studentId)
-            : null;
-        $allStudents = Student::with(['user', 'profile'])->get();
-        $projects = Project::with(['owner.student', 'category', 'team', 'memberCriteria', 'projectCriteria.criterion'])->get();
+        $sidInt = $studentId ? (int) $studentId : null;
+        $tab = $this->activeTab;
 
-        $discoveryProjects = $projects->filter(function (Project $project) {
-            if ($project->status !== 'open') {
-                return false;
-            }
-            if ($this->selectedCategory !== 'Semua' && $project->category !== $this->selectedCategory) {
-                return false;
-            }
-            if ($this->filterProgram !== 'Semua' && $project->prodi !== $this->filterProgram) {
-                return false;
-            }
-            if ($this->filterCohort !== 'Semua' && (string) $project->owner?->student?->cohort !== $this->filterCohort) {
-                return false;
-            }
-            if ($this->filterStatus === 'Buka' && $project->status !== 'open') {
-                return false;
-            }
-            if ($this->filterStatus === 'Penuh' && $project->filled_slots < $project->member_slots) {
-                return false;
-            }
-            if ($this->searchQuery !== '') {
-                $query = mb_strtolower($this->searchQuery);
-                $haystack = mb_strtolower(implode(' ', [
-                    $project->title,
-                    $project->description,
-                    $project->owner_name,
-                    $project->category ?? '',
-                ]));
-                if (!str_contains($haystack, $query)) {
+        $needsAllStudents = in_array($tab, ['recommendations', 'chat'], true) || (bool) $this->breakdownCandidateId;
+        $needsRecommendations = $tab === 'recommendations' || (bool) $this->breakdownCandidateId;
+        $needsHome = $tab === 'home';
+        $needsDiscovery = $tab === 'discovery';
+        $needsCompetitionsFull = $tab === 'competitions';
+        $needsMyProjects = $tab === 'my-projects';
+        $needsJoinRequestLists = $tab === 'join-requests';
+        $needsOutgoingJoinRequests = $needsJoinRequestLists || (bool) $this->selectedProjectId;
+        $needsInvitationLists = $tab === 'invitations';
+        $needsSentInvitations = $needsInvitationLists
+            || $tab === 'recommendations'
+            || (bool) $this->inviteCandidateTargetId
+            || (bool) $this->selectedCandidateId;
+        $needsBookmarks = in_array($tab, ['home', 'discovery', 'my-projects', 'profile'], true)
+            || (bool) $this->selectedProjectId;
+        $needsNotifications = $tab === 'notifications';
+
+        $filledSlotsCount = [
+            'joinRequests as filled_slots_count' => fn ($q) => $q->whereIn('status', ['diterima', 'accepted']),
+        ];
+
+        // 1. Students: hanya muat seluruh mahasiswa jika tab benar-benar membutuhkannya (SAW / Chat)
+        if ($needsAllStudents) {
+            $allStudents = Student::with(['user', 'profile'])->get();
+            $currentStudent = $sidInt ? $allStudents->firstWhere('id', $sidInt) : null;
+        } else {
+            $allStudents = collect();
+            $currentStudent = $sidInt
+                ? Student::with(['user', 'profile'])->find($sidInt)
+                : null;
+        }
+
+        // 2. Projects: muat hanya proyek & relasi yang dibutuhkan tab aktif + eager withCount filled_slots_count
+        $projects = collect();
+        $discoveryProjects = collect();
+        $myInitiated = collect();
+        $myJoined = collect();
+        $recommendedProjects = collect();
+        $sawProject = null;
+        $recommendations = [];
+        $breakdownData = null;
+
+        if ($needsRecommendations) {
+            $projects = Project::with(['owner.student', 'category', 'memberCriteria', 'projectCriteria.criterion'])
+                ->withCount($filledSlotsCount)
+                ->get();
+        } elseif ($needsHome) {
+            $projects = Project::with(['owner.student', 'category', 'memberCriteria', 'projectCriteria.criterion'])
+                ->withCount($filledSlotsCount)
+                ->where('status', 'open')
+                ->get();
+        } elseif ($needsDiscovery) {
+            $projects = Project::with(['owner.student', 'category', 'memberCriteria'])
+                ->withCount($filledSlotsCount)
+                ->where('status', 'open')
+                ->get();
+        } elseif ($this->selectedCandidateId && $this->sawProjectId !== '') {
+            $sawProject = Project::with(['category', 'memberCriteria'])
+                ->withCount($filledSlotsCount)
+                ->find($this->sawProjectId);
+        }
+
+        if ($needsDiscovery) {
+            $discoveryProjects = $projects->filter(function (Project $project) {
+                if ($project->status !== 'open') {
                     return false;
                 }
-            }
+                if ($this->selectedCategory !== 'Semua' && $project->category !== $this->selectedCategory) {
+                    return false;
+                }
+                if ($this->filterProgram !== 'Semua' && $project->prodi !== $this->filterProgram) {
+                    return false;
+                }
+                if ($this->filterCohort !== 'Semua' && (string) $project->owner?->student?->cohort !== $this->filterCohort) {
+                    return false;
+                }
+                if ($this->filterStatus === 'Buka' && $project->status !== 'open') {
+                    return false;
+                }
+                if ($this->filterStatus === 'Penuh' && $project->filled_slots < $project->member_slots) {
+                    return false;
+                }
+                if ($this->searchQuery !== '') {
+                    $query = mb_strtolower($this->searchQuery);
+                    $haystack = mb_strtolower(implode(' ', [
+                        $project->title,
+                        $project->description,
+                        $project->owner_name,
+                        $project->category ?? '',
+                    ]));
+                    if (!str_contains($haystack, $query)) {
+                        return false;
+                    }
+                }
 
-            return true;
-        })->values();
-
-        $competitions = Schema::hasTable('competitions')
-            ? (Schema::hasTable('competition_teams')
-                ? \App\Models\Competition::with('teams')->orderBy('deadline')->get()
-                : \App\Models\Competition::orderBy('deadline')->get())
-            : collect();
-        $urgentCompetitions = collect();
-        $sawProject = $projects->firstWhere('id', $this->sawProjectId) ?? $projects->first();
-        $candidates = $allStudents
-            ->reject(fn (Student $student) => $student->id === (int) $studentId)
-            ->values();
-
-        // Calculate SAW only when needed (recommendations tab or breakdown modal)
-        $allRanked = (($this->activeTab === 'recommendations' || $this->breakdownCandidateId) && $sawProject)
-            ? SawCalculationService::rankCandidates($candidates, $sawProject, $this->customSawWeights)
-            : [];
-        $breakdownData = null;
-        if ($this->breakdownCandidateId && $sawProject) {
-            $breakdownData = collect($allRanked)->first(
-                fn (array $item) => (string) $item['student']->id === $this->breakdownCandidateId,
-            );
+                return true;
+            })->values();
         }
-        // Batasi kandidat yang dirender agar performa DOM browser tetap ringan
-        $recommendations = array_slice($allRanked, 0, 15);
 
-        $myInitiated = $studentId
-            ? $projects->where('pembuat_id', (int) $studentId)->values()
-            : collect();
-        $myJoinedIds = $studentId
-            ? JoinRequest::where('user_id', $studentId)
+        // 3. Competitions: cache pengecekan tabel & jangan tarik kolom base64 poster di tab selain competitions
+        $competitions = collect();
+        $urgentCompetitions = collect();
+        if ($needsCompetitionsFull || $needsHome) {
+            $hasCompetitionsTable = Cache::remember('tm_schema_has_competitions', 300, fn () => Schema::hasTable('competitions'));
+            if ($hasCompetitionsTable) {
+                if ($needsCompetitionsFull) {
+                    $hasCompTeamsTable = Cache::remember('tm_schema_has_competition_teams', 300, fn () => Schema::hasTable('competition_teams'));
+                    $competitions = $hasCompTeamsTable
+                        ? \App\Models\Competition::with('teams')->orderBy('deadline')->get()
+                        : \App\Models\Competition::orderBy('deadline')->get();
+                } else {
+                    // Beranda hanya menampilkan jumlah lomba tersedia ($competitions->count())
+                    $competitions = \App\Models\Competition::select('id')->get();
+                }
+            }
+        }
+
+        // 4. SAW Kandidat: hanya dihitung saat tab Rekomendasi atau modal breakdown kandidat terbuka
+        if ($needsRecommendations) {
+            $sawProject = $projects->firstWhere('id', $this->sawProjectId) ?? $projects->first();
+            $candidates = $allStudents
+                ->reject(fn (Student $student) => $student->id === (int) $studentId)
+                ->values();
+
+            $allRanked = $sawProject
+                ? SawCalculationService::rankCandidates($candidates, $sawProject, $this->customSawWeights)
+                : [];
+            if ($this->breakdownCandidateId && $sawProject) {
+                $breakdownData = collect($allRanked)->first(
+                    fn (array $item) => (string) $item['student']->id === $this->breakdownCandidateId,
+                );
+            }
+            // Batasi kandidat yang dirender agar performa DOM browser tetap ringan
+            $recommendations = array_slice($allRanked, 0, 15);
+        }
+
+        // 5. Proyek Saya & Proyek yang Diikuti: hanya dimuat jika dibutuhkan
+        $myInitiatedIds = null;
+        if ($needsMyProjects && $sidInt) {
+            $myInitiated = Project::with(['owner.student', 'category', 'members', 'memberCriteria'])
+                ->withCount([
+                    'joinRequests as filled_slots_count' => fn ($q) => $q->whereIn('status', ['diterima', 'accepted']),
+                    'joinRequests as pending_join_requests_count' => fn ($q) => $q->where('jenis_pengajuan', 'lamaran')->whereIn('status', ['menunggu', 'pending']),
+                ])
+                ->where('pembuat_id', $sidInt)
+                ->get();
+            $myInitiatedIds = $myInitiated->pluck('id');
+
+            $myJoinedIds = JoinRequest::where('user_id', $sidInt)
                 ->where('jenis_pengajuan', 'lamaran')
                 ->where('status', 'diterima')
                 ->pluck('proyek_id')
-                ->map(fn($id) => (int) $id)
-            : collect();
-        $myJoined = $projects
-            ->whereIn('id', $myJoinedIds)
-            ->where('pembuat_id', '!=', (int) $studentId)
-            ->values();
+                ->map(fn ($id) => (int) $id);
 
-        // Rekomendasi Proyek untuk Beranda Mahasiswa:
-        // WAJIB tidak menyertakan proyek buatan mahasiswa sendiri dan proyek yang sudah ia ikuti
-        $eligibleForRecommendation = $projects->filter(function (Project $p) use ($studentId, $myJoinedIds) {
-            if ($studentId && (int) $p->pembuat_id === (int) $studentId) {
-                return false;
-            }
-            if ($myJoinedIds->contains((int) $p->id)) {
-                return false;
-            }
-            if ($p->status !== 'open') {
-                return false;
-            }
-            if ($p->member_slots > 0 && $p->filled_slots >= $p->member_slots) {
-                return false;
-            }
-            return true;
-        })->values();
-
-        // Hitung SAW untuk proyek jika currentStudent tersedia, fallback ke koleksi yang sudah difilter
-        $rankedProjectList = [];
-        if ($currentStudent && $eligibleForRecommendation->isNotEmpty()) {
-            $rankedProjectList = SawCalculationService::rankProjectsForStudent($currentStudent, $eligibleForRecommendation);
+            $myJoined = $myJoinedIds->isNotEmpty()
+                ? Project::with(['owner.student', 'category', 'memberCriteria'])
+                    ->withCount($filledSlotsCount)
+                    ->whereIn('id', $myJoinedIds)
+                    ->where('pembuat_id', '!=', $sidInt)
+                    ->get()
+                : collect();
         }
 
-        $recommendedProjects = !empty($rankedProjectList)
-            ? collect($rankedProjectList)->pluck('project')->values()
-            : $eligibleForRecommendation;
+        // 6. Rekomendasi Proyek Beranda (SAW): hanya dihitung pada tab Beranda
+        if ($needsHome) {
+            $myJoinedIds = $sidInt
+                ? JoinRequest::where('user_id', $sidInt)
+                    ->where('jenis_pengajuan', 'lamaran')
+                    ->where('status', 'diterima')
+                    ->pluck('proyek_id')
+                    ->map(fn ($id) => (int) $id)
+                : collect();
 
-        $incomingJoinRequests = $studentId
-            ? JoinRequest::with(['project', 'student.user'])
-                ->whereIn('proyek_id', $myInitiated->pluck('id'))
+            // WAJIB tidak menyertakan proyek buatan mahasiswa sendiri dan proyek yang sudah ia ikuti
+            $eligibleForRecommendation = $projects->filter(function (Project $p) use ($sidInt, $myJoinedIds) {
+                if ($sidInt && (int) $p->pembuat_id === $sidInt) {
+                    return false;
+                }
+                if ($myJoinedIds->contains((int) $p->id)) {
+                    return false;
+                }
+                if ($p->status !== 'open') {
+                    return false;
+                }
+                if ($p->member_slots > 0 && $p->filled_slots >= $p->member_slots) {
+                    return false;
+                }
+                return true;
+            })->values();
+
+            $rankedProjectList = [];
+            if ($currentStudent && $eligibleForRecommendation->isNotEmpty()) {
+                $rankedProjectList = SawCalculationService::rankProjectsForStudent($currentStudent, $eligibleForRecommendation);
+            }
+
+            $recommendedProjects = !empty($rankedProjectList)
+                ? collect($rankedProjectList)->pluck('project')->values()
+                : $eligibleForRecommendation;
+        }
+
+        // Helper ambil daftar ID proyek inisiasi hanya saat benar-benar diperlukan list pengajuan/undangan
+        $getMyInitiatedIds = function () use (&$myInitiatedIds, $sidInt, $needsRecommendations, $projects) {
+            if ($myInitiatedIds !== null) {
+                return $myInitiatedIds;
+            }
+            if (!$sidInt) {
+                return $myInitiatedIds = collect();
+            }
+            if ($needsRecommendations) {
+                return $myInitiatedIds = $projects->where('pembuat_id', $sidInt)->pluck('id');
+            }
+            return $myInitiatedIds = Project::where('pembuat_id', $sidInt)->pluck('id');
+        };
+
+        // 7. Pengajuan & Undangan: hanya muat daftar penuh di tab/modal terkait; tab lain cukup COUNT(*) ringan untuk badge
+        $incomingJoinRequests = collect();
+        if ($needsJoinRequestLists && $sidInt) {
+            $ownedIds = $getMyInitiatedIds();
+            if ($ownedIds->isNotEmpty()) {
+                $incomingJoinRequests = JoinRequest::with(['project.category', 'project.owner.student', 'student.user', 'student.profile'])
+                    ->whereIn('proyek_id', $ownedIds)
+                    ->where('jenis_pengajuan', 'lamaran')
+                    ->orderByDesc('tanggal')
+                    ->get();
+            }
+        }
+
+        $outgoingJoinRequests = collect();
+        if ($needsOutgoingJoinRequests && $sidInt) {
+            $outgoingJoinRequests = JoinRequest::with(['project.category', 'project.owner.student', 'student.user'])
+                ->where('user_id', $sidInt)
                 ->where('jenis_pengajuan', 'lamaran')
                 ->orderByDesc('tanggal')
-                ->get()
-            : collect();
-        $outgoingJoinRequests = $studentId
-            ? JoinRequest::with(['project', 'student.user'])
-                ->where('user_id', $studentId)
-                ->where('jenis_pengajuan', 'lamaran')
-                ->orderByDesc('tanggal')
-                ->get()
-            : collect();
-        $incomingInvitations = $studentId
-            ? JoinRequest::with('project')
-                ->where('user_id', $studentId)
-                ->where('jenis_pengajuan', 'undangan')
-                ->orderByDesc('tanggal')
-                ->get()
-            : collect();
-        $sentInvitations = $studentId
-            ? JoinRequest::with('project')
-                ->whereIn('proyek_id', $myInitiated->pluck('id'))
-                ->where('jenis_pengajuan', 'undangan')
-                ->orderByDesc('tanggal')
-                ->get()
-            : collect();
+                ->get();
+        }
 
+        $incomingInvitations = collect();
+        if ($needsInvitationLists && $sidInt) {
+            $incomingInvitations = JoinRequest::with(['project.category', 'project.owner', 'student.user'])
+                ->where('user_id', $sidInt)
+                ->where('jenis_pengajuan', 'undangan')
+                ->orderByDesc('tanggal')
+                ->get();
+        }
+
+        $sentInvitations = collect();
+        if ($needsSentInvitations && $sidInt) {
+            $ownedIds = $getMyInitiatedIds();
+            if ($ownedIds->isNotEmpty()) {
+                $sentInvitations = JoinRequest::with(['project.category', 'project.owner', 'student.user'])
+                    ->whereIn('proyek_id', $ownedIds)
+                    ->where('jenis_pengajuan', 'undangan')
+                    ->orderByDesc('tanggal')
+                    ->get();
+            }
+        }
+
+        // 8. Bookmarks: hanya dimuat pada tab yang menampilkan kartu proyek / profil
         $userId = (int) ($studentId ?: auth()->id());
-        $bookmarkedProjectIds = $userId
+        $bookmarkedProjectIds = ($needsBookmarks && $userId)
             ? StudentBookmark::where('user_id', $userId)
                 ->pluck('proyek_id')
-                ->map(fn($id) => (int) $id)
+                ->map(fn ($id) => (int) $id)
                 ->toArray()
             : [];
         $bookmarkedCompIds = [];
         $reminderCompIds = [];
-        $bookmarkedProjects = !empty($bookmarkedProjectIds)
-            ? $projects->whereIn('id', $bookmarkedProjectIds)->values()
-            : collect();
+        $bookmarkedProjects = collect();
+        if (!empty($bookmarkedProjectIds) && ($tab === 'profile' || ($tab === 'my-projects' && $this->myProjectsSubTab === 'saved'))) {
+            $bookmarkedProjects = Project::with(['owner.student', 'category', 'memberCriteria'])
+                ->withCount($filledSlotsCount)
+                ->whereIn('id', $bookmarkedProjectIds)
+                ->get();
+        }
 
-        // Query chat messages only when chat tab is active to eliminate 50+ N+1 queries
+        // 9. Chat: hanya dimuat saat tab chat aktif
         $chatPartners = collect();
         $activeChatPartner = null;
         $currentChatMessages = collect();
 
-        if ($this->activeTab === 'chat') {
+        if ($tab === 'chat') {
             $lastMessageByPartner = [];
             $unreadCountByPartner = [];
-            if ($studentId) {
-                $sid = (int) $studentId;
-                $allMyMessages = Message::where('pengirim_id', $sid)
-                    ->orWhere('penerima_id', $sid)
+            if ($sidInt) {
+                $allMyMessages = Message::where('pengirim_id', $sidInt)
+                    ->orWhere('penerima_id', $sidInt)
                     ->orderByDesc('waktu')
                     ->get();
 
                 foreach ($allMyMessages as $msg) {
-                    $partnerId = ((int) $msg->pengirim_id === $sid)
+                    $partnerId = ((int) $msg->pengirim_id === $sidInt)
                         ? (int) $msg->penerima_id
                         : (int) $msg->pengirim_id;
 
@@ -1560,14 +1688,14 @@ class StudentPortal extends Component
                         $lastMessageByPartner[$partnerId] = $msg;
                     }
 
-                    if ((int) $msg->penerima_id === $sid && !(bool)$msg->dibaca) {
+                    if ((int) $msg->penerima_id === $sidInt && !(bool) $msg->dibaca) {
                         $unreadCountByPartner[$partnerId] = ($unreadCountByPartner[$partnerId] ?? 0) + 1;
                     }
                 }
             }
 
             $chatPartners = $allStudents
-                ->reject(fn (Student $student) => $studentId !== null && $student->id === (int) $studentId)
+                ->reject(fn (Student $student) => $sidInt !== null && $student->id === $sidInt)
                 ->map(function (Student $student) use ($lastMessageByPartner, $unreadCountByPartner) {
                     $pid = (int) $student->id;
                     return [
@@ -1601,31 +1729,55 @@ class StudentPortal extends Component
                 ? $allStudents->firstWhere('id', (int) $this->activeChatPartnerId)
                 : null;
 
-            if ($activeChatPartner && $studentId) {
-                Message::where('pengirim_id', (int) $activeChatPartner->id)
-                    ->where('penerima_id', (int) $studentId)
-                    ->where('dibaca', false)
-                    ->update(['dibaca' => true]);
+            if ($activeChatPartner && $sidInt) {
+                if (($unreadCountByPartner[(int) $activeChatPartner->id] ?? 0) > 0) {
+                    Message::where('pengirim_id', (int) $activeChatPartner->id)
+                        ->where('penerima_id', $sidInt)
+                        ->where('dibaca', false)
+                        ->update(['dibaca' => true]);
+                }
 
-                $currentChatMessages = Message::where(function ($query) use ($activeChatPartner, $studentId) {
-                    $query->where('pengirim_id', $studentId)->where('penerima_id', $activeChatPartner->id);
-                })->orWhere(function ($query) use ($activeChatPartner, $studentId) {
-                    $query->where('pengirim_id', $activeChatPartner->id)->where('penerima_id', $studentId);
+                $currentChatMessages = Message::where(function ($query) use ($activeChatPartner, $sidInt) {
+                    $query->where('pengirim_id', $sidInt)->where('penerima_id', $activeChatPartner->id);
+                })->orWhere(function ($query) use ($activeChatPartner, $sidInt) {
+                    $query->where('pengirim_id', $activeChatPartner->id)->where('penerima_id', $sidInt);
                 })->orderBy('waktu')->get();
             }
         }
 
-        $pendingInvitationCount = $incomingInvitations->where('status', 'pending')->count();
-        $incomingJoinRequestCount = $incomingJoinRequests->where('status', 'pending')->count();
+        // 10. Sidebar & Header Badge Counts (query scalar ringan)
+        $pendingInvitationCount = $needsInvitationLists
+            ? $incomingInvitations->where('status', 'pending')->count()
+            : ($sidInt
+                ? JoinRequest::where('user_id', $sidInt)
+                    ->where('jenis_pengajuan', 'undangan')
+                    ->whereIn('status', ['menunggu', 'pending'])
+                    ->count()
+                : 0);
+
+        $incomingJoinRequestCount = $needsJoinRequestLists
+            ? $incomingJoinRequests->where('status', 'pending')->count()
+            : ($sidInt
+                ? JoinRequest::where('pengajuan.jenis_pengajuan', 'lamaran')
+                    ->whereIn('pengajuan.status', ['menunggu', 'pending'])
+                    ->whereExists(function ($q) use ($sidInt) {
+                        $q->select(DB::raw(1))
+                            ->from('proyek')
+                            ->whereColumn('proyek.id', 'pengajuan.proyek_id')
+                            ->where('proyek.pembuat_id', $sidInt);
+                    })
+                    ->count()
+                : 0);
+
         $urgentCompCount = 0;
-        $unreadMessageCount = $studentId
-            ? Message::where('penerima_id', (int) $studentId)->where('dibaca', false)->count()
+        $unreadMessageCount = $sidInt
+            ? Message::where('penerima_id', $sidInt)->where('dibaca', false)->count()
             : 0;
-        $notifications = $studentId
-            ? Notification::where('user_id', (int) $studentId)->orderByDesc('waktu')->take(25)->get()
+        $notifications = ($needsNotifications && $sidInt)
+            ? Notification::where('user_id', $sidInt)->orderByDesc('waktu')->take(25)->get()
             : collect();
-        $unreadNotificationCount = $studentId
-            ? Notification::where('user_id', (int) $studentId)->where('status', 'belum_dibaca')->count()
+        $unreadNotificationCount = $sidInt
+            ? Notification::where('user_id', $sidInt)->where('status', 'belum_dibaca')->count()
             : 0;
 
         return view('livewire.student.student-portal', [

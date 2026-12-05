@@ -7,9 +7,9 @@
         || !empty($breakdownCandidateId)
         || ($isAvatarModalOpen ?? false)
         || ($isPortfolioModalOpen ?? false)
-        || in_array($activeTab, ['recommendations', 'profile', 'settings'], true);
+        || in_array($activeTab, ['recommendations', 'profile', 'settings', 'chat'], true);
 @endphp
-<div @if(!$hasOpenModal) wire:poll.15s.visible @endif>
+<div @if(!$hasOpenModal) wire:poll.30s.visible @endif>
 @if($currentStudent)
 <div class="app-layout" x-data="{ mobileSidebarOpen: false }">
     <!-- Mobile Sidebar Overlay -->

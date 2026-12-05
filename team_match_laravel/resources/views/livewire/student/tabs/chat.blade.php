@@ -65,7 +65,7 @@
     </div>
 
     <!-- 2. LAYOUT: 2 PANEL DALAM SATU CARD PUTIH -->
-    <div class="chat-container-layout" wire:poll.3s>
+    <div class="chat-container-layout" wire:poll.5s.visible>
         <!-- 3. PANEL KIRI: DAFTAR PERCAKAPAN -->
         <div class="chat-sidebar-col" style="border-right: 1px solid #E2E8F0; display: flex; flex-direction: column; background-color: #FFFFFF; height: 100%; min-height: 0; overflow: hidden;">
             <!-- Header & Search Bar -->

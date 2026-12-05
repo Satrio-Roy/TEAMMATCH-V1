@@ -3,7 +3,9 @@
      ========================================== -->
 @if($selectedProjectId)
     @php
-        $selectedProj = \App\Models\Project::with('members', 'owner')->find($selectedProjectId);
+        $selectedProj = \App\Models\Project::with(['members', 'owner.student', 'category', 'memberCriteria'])
+            ->withCount(['joinRequests as filled_slots_count' => fn ($q) => $q->whereIn('status', ['diterima', 'accepted'])])
+            ->find($selectedProjectId);
     @endphp
     @if($selectedProj)
         @php

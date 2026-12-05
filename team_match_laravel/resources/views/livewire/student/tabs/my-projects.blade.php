@@ -53,10 +53,12 @@
         <div style="display: flex; flex-direction: column; gap: 18px;">
             @forelse($myInitiated as $p)
                 @php
-                    $reqCount = \App\Models\JoinRequest::where('proyek_id', $p->id)
-                        ->where('jenis_pengajuan', 'lamaran')
-                        ->where('status', 'menunggu')
-                        ->count();
+                    $reqCount = isset($p->pending_join_requests_count)
+                        ? (int) $p->pending_join_requests_count
+                        : \App\Models\JoinRequest::where('proyek_id', $p->id)
+                            ->where('jenis_pengajuan', 'lamaran')
+                            ->whereIn('status', ['menunggu', 'pending'])
+                            ->count();
                 @endphp
                 <div class="tm-card" style="padding: 24px; background-color: #FFFFFF; border: 1px solid var(--color-border); border-radius: 16px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);">
                     <!-- Category & Status Badge Row -->

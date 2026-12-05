@@ -11,7 +11,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     
     <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="https://unpkg.com/lucide@latest"></script>
     
     <!-- Styles -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -22,30 +22,28 @@
 
     @livewireScripts
     <script>
-        let iconTimeout = null;
+        let iconRaf = null;
         let retryCount = 0;
         function refreshIcons() {
-            if (iconTimeout) clearTimeout(iconTimeout);
-            iconTimeout = setTimeout(() => {
+            if (iconRaf) cancelAnimationFrame(iconRaf);
+            iconRaf = requestAnimationFrame(() => {
+                iconRaf = null;
+                if (!document.querySelector('i[data-lucide]')) {
+                    return;
+                }
                 if (window.lucide && typeof window.lucide.createIcons === 'function') {
                     retryCount = 0;
                     window.lucide.createIcons();
-                } else if (retryCount < 10) {
+                } else if (retryCount < 15) {
                     retryCount++;
                     setTimeout(refreshIcons, 100);
                 }
-            }, 30);
+            });
         }
         document.addEventListener('DOMContentLoaded', refreshIcons);
         document.addEventListener('livewire:navigated', refreshIcons);
         document.addEventListener('livewire:initialized', () => {
             refreshIcons();
-            Livewire.hook('morph.updated', () => {
-                refreshIcons();
-            });
-            Livewire.hook('morph.added', () => {
-                refreshIcons();
-            });
             Livewire.hook('commit', ({ succeed }) => {
                 if (typeof succeed === 'function') {
                     succeed(() => {

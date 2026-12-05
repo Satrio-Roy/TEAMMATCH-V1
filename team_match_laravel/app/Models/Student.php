@@ -26,6 +26,10 @@ class Student extends Model
         'angkatan' => 'integer',
     ];
 
+    private bool $activeProjectResolved = false;
+    private ?array $activeProjectCache = null;
+    private ?int $projectCountCache = null;
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'id', 'id');
@@ -171,12 +175,19 @@ class Student extends Model
 
     public function getActiveProjectAttribute(): ?array
     {
+        if ($this->activeProjectResolved) {
+            return $this->activeProjectCache;
+        }
+
+        $this->activeProjectResolved = true;
+
         // 1. Cek jika pembuat proyek aktif
         $owned = Project::where('pembuat_id', $this->id)
             ->whereIn('status', ['open', 'aktif', 'berjalan'])
+            ->select(['id', 'nama_proyek'])
             ->first();
         if ($owned) {
-            return [
+            return $this->activeProjectCache = [
                 'id' => (string) $owned->id,
                 'name' => $owned->title ?: ($owned->nama_proyek ?? 'Proyek #' . $owned->id),
                 'role' => 'Ketua Tim',
@@ -191,14 +202,14 @@ class Student extends Model
             ->select('pr.id', 'pr.nama_proyek', 'p.jenis_pengajuan')
             ->first();
         if ($accepted) {
-            return [
+            return $this->activeProjectCache = [
                 'id' => (string) $accepted->id,
                 'name' => $accepted->nama_proyek ?? 'Proyek #' . $accepted->id,
                 'role' => 'Anggota Tim',
             ];
         }
 
-        return null;
+        return $this->activeProjectCache = null;
     }
 
     public function getStatusTeamAttribute(): string
@@ -244,7 +255,11 @@ class Student extends Model
 
     public function getProjectCountAttribute(): int
     {
-        return Project::where('pembuat_id', $this->id)->count();
+        if ($this->projectCountCache !== null) {
+            return $this->projectCountCache;
+        }
+
+        return $this->projectCountCache = Project::where('pembuat_id', $this->id)->count();
     }
 
     private function asList(?string $value): array
