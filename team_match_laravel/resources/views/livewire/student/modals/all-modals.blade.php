@@ -846,16 +846,10 @@
                     <div>
                         <label style="font-size: 13px; font-weight: 700; color: #0F172A; display: block; margin-bottom: 6px;">Program Studi:</label>
                         <select wire:model="editProdi" class="input-field" style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 9px 12px; width: 100%; height: 42px; background: #FFFFFF; font-size: 13px; color: #1E293B; box-sizing: border-box;">
-                            <option value="TRI">TRI</option>
-                            <option value="TRPL">TRPL</option>
-                            <option value="Teknik Informatika">Teknik Informatika</option>
-                            <option value="Sistem Informasi">Sistem Informasi</option>
-                            <option value="Teknik Komputer">Teknik Komputer</option>
-                            <option value="Manajemen Informatika">Manajemen Informatika</option>
-                            <option value="Agribisnis">Agribisnis</option>
-                            <option value="Teknologi Pangan">Teknologi Pangan</option>
-                            <option value="Budidaya Tanaman Perkebunan">Budidaya Tanaman Perkebunan</option>
-                            <option value="Pengelolaan Perkebunan">Pengelolaan Perkebunan</option>
+                            <option value="TRPL">Teknologi Rekayasa Perangkat Lunak (TRPL)</option>
+                            <option value="TRI">Teknologi Rekayasa Internet (TRI)</option>
+                            <option value="TRE">Teknologi Rekayasa Elektronik (TRE)</option>
+                            <option value="MI">Manajemen Informatika (MI)</option>
                         </select>
                     </div>
 
@@ -994,10 +988,10 @@
                     </label>
                     <select wire:model.live="filterProgram" class="input-field" style="height: 40px; font-size: 13px;">
                         <option value="Semua">Semua Program Studi</option>
-                        <option value="Teknik Informatika">Teknik Informatika</option>
-                        <option value="Sistem Informasi">Sistem Informasi</option>
-                        <option value="Teknik Komputer">Teknik Komputer</option>
-                        <option value="Desain Komunikasi Visual">Desain Komunikasi Visual</option>
+                        <option value="TRPL">Teknologi Rekayasa Perangkat Lunak (TRPL)</option>
+                        <option value="TRI">Teknologi Rekayasa Internet (TRI)</option>
+                        <option value="TRE">Teknologi Rekayasa Elektronik (TRE)</option>
+                        <option value="MI">Manajemen Informatika (MI)</option>
                     </select>
                 </div>
 

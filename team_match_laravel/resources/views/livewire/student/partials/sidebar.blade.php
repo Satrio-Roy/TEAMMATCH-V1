@@ -160,7 +160,7 @@
     </div>
 
     <!-- Bottom User Profile Card (Sidebar Footer) -->
-    <div style="flex-shrink: 0; border-top: 1px solid #E5E9F2; padding: 10px 10px; background-color: #FFFFFF;">
+    <div style="flex-shrink: 0; border-top: 1px solid #E5E9F2; padding: 10px 10px max(12px, env(safe-area-inset-bottom)); background-color: #FFFFFF;">
         <div style="padding: 6px 8px 6px 6px; border-radius: 14px; background-color: #F8FAFC; border: 1px solid #E5E9F2; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
             <div
                 wire:click="setTab('profile')"

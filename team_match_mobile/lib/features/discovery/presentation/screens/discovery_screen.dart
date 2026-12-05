@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../../app/router.dart';
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
@@ -41,12 +42,9 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
     int? tempCohort = projectProv.selectedCohort;
     ProjectStatus? tempStatus = projectProv.selectedStatus;
 
-    final programs = const [
+    final programs = [
       'Semua',
-      'TRPL',
-      'MI',
-      'TRO',
-      'TRI',
+      ...AppConstants.studyPrograms,
     ];
     if (!programs.contains(tempProgram)) {
       tempProgram = 'Semua';
@@ -137,9 +135,12 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                       isExpanded: true,
                       initialValue: tempProgram,
                       items: programs.map((p) {
+                        final label = p == 'Semua'
+                            ? 'Semua'
+                            : AppConstants.getStudyProgramLabel(p);
                         return DropdownMenuItem(
                           value: p,
-                          child: Text(p, overflow: TextOverflow.ellipsis),
+                          child: Text(label, overflow: TextOverflow.ellipsis),
                         );
                       }).toList(),
                       onChanged: (val) {

@@ -411,28 +411,6 @@ export const DashboardView: React.FC = () => {
             )}
           </div>
 
-          {/* Pill 2: Sinkron SIAKAD */}
-          <div
-            onClick={simulateSiakadSync}
-            style={{
-              padding: '9px 20px',
-              backgroundColor: '#FFFFFF',
-              border: '1.5px solid #BFDBFE',
-              borderRadius: '9999px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '8px',
-              cursor: 'pointer',
-              boxShadow: '0 2px 8px rgba(37, 99, 235, 0.05)',
-              transition: 'all 0.18s ease',
-            }}
-            className="tm-card-interactive"
-          >
-            <RefreshCw size={17} color="var(--color-primary)" />
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#1E3A8A' }}>
-              Sinkron SIAKAD
-            </span>
-          </div>
 
           {/* Pill 4: Katalog Lomba */}
           <div

@@ -22,7 +22,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
 
-  String _selectedProgram = 'Teknik Informatika';
+  String _selectedProgram = AppConstants.studyPrograms.first;
   int _selectedCohort = 2022;
   bool _obscurePassword = true;
 
@@ -158,7 +158,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   DropdownButtonFormField<String>(
                     initialValue: _selectedProgram,
                     items: _studyPrograms.map((prog) {
-                      return DropdownMenuItem(value: prog, child: Text(prog));
+                      return DropdownMenuItem(
+                        value: prog,
+                        child: Text(
+                          AppConstants.getStudyProgramLabel(prog),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      );
                     }).toList(),
                     onChanged: (val) {
                       if (val != null) setState(() => _selectedProgram = val);

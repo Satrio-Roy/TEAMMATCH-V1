@@ -110,11 +110,6 @@
                 @endif
             </div>
 
-            <!-- Pill 2: Sinkron SIAKAD -->
-            <div wire:click="simulateSiakadSync" style="padding: 9px 20px; background-color: #FFFFFF; border: 1.5px solid #BFDBFE; border-radius: 9999px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.05);" class="tm-card-interactive">
-                <i data-lucide="refresh-cw" style="width: 17px; height: 17px; color: var(--color-primary);"></i>
-                <span style="font-size: 13px; font-weight: 700; color: #1E3A8A;">Sinkron SIAKAD</span>
-            </div>
 
             <!-- Pill 3: Konfigurasi SAW -->
             <div wire:click="setTab('saw')" style="padding: 9px 20px; background-color: #FFFFFF; border: 1.5px solid #BFDBFE; border-radius: 9999px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.05);" class="tm-card-interactive">

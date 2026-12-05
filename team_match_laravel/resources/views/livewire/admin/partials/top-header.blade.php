@@ -22,16 +22,7 @@
             <span>Ganjil 2026/2027</span>
         </div>
 
-        <!-- Sync SIAKAD Button -->
-        <button
-            wire:click="simulateSiakadSync"
-            class="btn btn-outline btn-sm"
-            style="height: 38px; gap: 6px;"
-            title="Sinkronisasi SIAKAD"
-        >
-            <i data-lucide="refresh-cw" style="width: 14px; height: 14px; color: var(--color-primary);"></i>
-            <span>Sinkron SIAKAD</span>
-        </button>
+        
 
         <!-- Tambah Lomba Button -->
         <button

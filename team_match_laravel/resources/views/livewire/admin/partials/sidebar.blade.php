@@ -117,7 +117,7 @@
     </div>
 
     <!-- Bottom User Profile Card (Unified with Logout) -->
-    <div style="flex-shrink: 0; border-top: 1px solid var(--color-border); padding: 12px 14px; background-color: #FFFFFF;">
+    <div style="flex-shrink: 0; border-top: 1px solid var(--color-border); padding: 12px 14px max(12px, env(safe-area-inset-bottom)); background-color: #FFFFFF;">
         <div
             style="display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 14px; background-color: var(--color-surface-variant); border: 1px solid var(--color-border);"
         >

@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/constants/app_colors.dart';
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/network/api_service.dart';
 import '../../../../core/widgets/app_button.dart';
 
@@ -1818,7 +1819,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
 
                       key: Key('prog_chip_$prog'),
 
-                      label: Text(prog),
+                      label: Text(AppConstants.getStudyProgramLabel(prog)),
 
                       selected: isSelected,
 

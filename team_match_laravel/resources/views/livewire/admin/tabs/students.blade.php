@@ -17,11 +17,10 @@
                 style="width: auto; min-width: 190px; height: 38px; font-size: 12.5px;"
             >
                 <option value="all">Semua Program Studi</option>
-                <option value="Teknik Informatika">Teknik Informatika</option>
-                <option value="Sistem Informasi">Sistem Informasi</option>
-                <option value="Teknik Komputer">Teknik Komputer</option>
-                <option value="Desain Komunikasi Visual">Desain Komunikasi Visual</option>
-                <option value="Teknik Elektronika">Teknik Elektronika</option>
+                <option value="TRPL">Teknologi Rekayasa Perangkat Lunak (TRPL)</option>
+                <option value="TRI">Teknologi Rekayasa Internet (TRI)</option>
+                <option value="TRE">Teknologi Rekayasa Elektronik (TRE)</option>
+                <option value="MI">Manajemen Informatika (MI)</option>
             </select>
 
             <button

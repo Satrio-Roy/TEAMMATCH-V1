@@ -90,7 +90,7 @@ class StudentPortal extends Component
     public string $formPosterUrl = '';
     public $formPosterFile = null;
     public string $formRequiredSkillsInput = '';
-    public array $formTargetPrograms = ['Teknik Informatika'];
+    public array $formTargetPrograms = ['TRPL'];
     public array $formTargetCohorts = [2022];
     public string $formSawPreset = 'Standar Berimbang';
     public array $formSawPercentages = [

@@ -784,9 +784,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       items: AppConstants.studyPrograms.map((prog) {
                         return DropdownMenuItem<String>(
                           value: prog,
-                          child: Text(prog,
-                              style: const TextStyle(
-                                  fontSize: 13, color: Color(0xFF0F172A))),
+                          child: Text(
+                            AppConstants.getStudyProgramLabel(prog),
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Color(0xFF0F172A),
+                            ),
+                          ),
                         );
                       }).toList(),
                       onChanged: (val) {
