@@ -114,40 +114,68 @@
 
                 <!-- Application Form (Only if not owner and not member and open) -->
                 @if(!$isOwner && !$isMember && $remainingSlots > 0 && $selectedProj->status === 'open')
-                    <div style="background-color: var(--color-primary-pale); border: 1.5px solid var(--color-primary-light); border-radius: 14px; padding: 18px; margin-bottom: 20px;">
-                        <h4 style="font-size: 14.5px; font-weight: 800; color: var(--color-primary-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
-                            <i data-lucide="user-plus" style="width: 16px; height: 16px;"></i>
-                            <span>Tertarik Bergabung? Ajukan Lamaran ke Inisiator</span>
-                        </h4>
+                    @php
+                        $pendingApply = $outgoingJoinRequests->first(fn ($r) =>
+                            (string) $r->proyek_id === (string) $selectedProj->id
+                            && in_array($r->status, ['pending', 'menunggu'], true)
+                        );
+                    @endphp
+                    @if($pendingApply)
+                        <div style="background-color: #F8FAFC; border: 1.5px solid #E2E8F0; border-radius: 14px; padding: 18px; margin-bottom: 20px; text-align: center;">
+                            <button
+                                type="button"
+                                disabled
+                                class="btn"
+                                style="width: 100%; justify-content: center; font-size: 13px; font-weight: 700; height: 42px; background-color: #E2E8F0; color: #64748B; border: none; border-radius: 999px; cursor: not-allowed;"
+                            >
+                                <i data-lucide="hourglass" style="width: 15px; height: 15px; color: #2563EB;"></i>
+                                <span>Status Pengajuan: Menunggu</span>
+                            </button>
 
-                        <div style="margin-bottom: 12px;">
-                            <label style="font-size: 12px; font-weight: 700; color: var(--color-primary-dark); display: block; margin-bottom: 4px;">
-                                Pilih Posisi / Role yang Anda Lamar:
-                            </label>
-                            <select wire:model="applyRole" class="input-field" style="height: 38px; font-size: 12.5px; background: #FFFFFF;">
-                                @foreach($availableRoles as $role)
-                                    <option value="{{ $role }}">{{ $role }}</option>
-                                @endforeach
-                            </select>
+                            <button
+                                type="button"
+                                wire:click="cancelJoinRequest('{{ $pendingApply->id }}')"
+                                style="margin-top: 10px; background: transparent; border: none; color: #2563EB; font-size: 13px; font-weight: 700; cursor: pointer; padding: 4px 10px;"
+                            >
+                                Batalkan Pengajuan
+                            </button>
                         </div>
+                    @else
+                        <div style="background-color: var(--color-primary-pale); border: 1.5px solid var(--color-primary-light); border-radius: 14px; padding: 18px; margin-bottom: 20px;">
+                            <h4 style="font-size: 14.5px; font-weight: 800; color: var(--color-primary-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 6px;">
+                                <i data-lucide="user-plus" style="width: 16px; height: 16px;"></i>
+                                <span>Tertarik Bergabung? Ajukan Lamaran ke Inisiator</span>
+                            </h4>
 
-                        <div style="margin-bottom: 14px;">
-                            <label style="font-size: 12px; font-weight: 700; color: var(--color-primary-dark); display: block; margin-bottom: 4px;">
-                                Pesan Perkenalan & Motivasi:
-                            </label>
-                            <textarea wire:model="applyMessage" rows="2" class="textarea-field" style="font-size: 12.5px; background: #FFFFFF;" placeholder="Ceritakan keahlian dan kontribusi yang bisa Anda berikan..."></textarea>
+                            <div style="margin-bottom: 12px;">
+                                <label style="font-size: 12px; font-weight: 700; color: var(--color-primary-dark); display: block; margin-bottom: 4px;">
+                                    Pilih Posisi / Role yang Anda Lamar:
+                                </label>
+                                <select wire:model="applyRole" class="input-field" style="height: 38px; font-size: 12.5px; background: #FFFFFF;">
+                                    @foreach($availableRoles as $role)
+                                        <option value="{{ $role }}">{{ $role }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+
+                            <div style="margin-bottom: 14px;">
+                                <label style="font-size: 12px; font-weight: 700; color: var(--color-primary-dark); display: block; margin-bottom: 4px;">
+                                    Pesan Perkenalan & Motivasi:
+                                </label>
+                                <textarea wire:model="applyMessage" rows="2" class="textarea-field" style="font-size: 12.5px; background: #FFFFFF;" placeholder="Ceritakan keahlian dan kontribusi yang bisa Anda berikan..."></textarea>
+                            </div>
+
+                            <button
+                                type="button"
+                                wire:click="submitApply('{{ $selectedProj->id }}')"
+                                class="btn btn-primary"
+                                style="width: 100%; justify-content: center; font-size: 13px; font-weight: 700; height: 40px;"
+                            >
+                                <i data-lucide="send" style="width: 15px; height: 15px;"></i>
+                                <span>Kirim Pengajuan Lamaran</span>
+                            </button>
                         </div>
-
-                        <button
-                            type="button"
-                            wire:click="submitApply('{{ $selectedProj->id }}')"
-                            class="btn btn-primary"
-                            style="width: 100%; justify-content: center; font-size: 13px; font-weight: 700; height: 40px;"
-                        >
-                            <i data-lucide="send" style="width: 15px; height: 15px;"></i>
-                            <span>Kirim Pengajuan Lamaran</span>
-                        </button>
-                    </div>
+                    @endif
                 @endif
 
                 <!-- Bottom Actions -->
@@ -643,7 +671,7 @@
                     <form wire:submit.prevent="submitInvitation" style="display: flex; flex-direction: column; gap: 14px;">
                         <div>
                             <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 5px;">Pilih Proyek:</label>
-                            <select wire:model="inviteCandidateProjectId" class="input-field" style="height: 40px; font-size: 13px;">
+                            <select wire:model.live="inviteCandidateProjectId" class="input-field" style="height: 40px; font-size: 13px;">
                                 @foreach($myOwnedProjects as $proj)
                                     <option value="{{ $proj->id }}">{{ $proj->title }}</option>
                                 @endforeach
@@ -660,12 +688,36 @@
                             <textarea wire:model="inviteMessage" rows="3" class="textarea-field" placeholder="Ceritakan kenapa keahlian beliau sangat dibutuhkan di tim..."></textarea>
                         </div>
 
+                        @php
+                            $modalPending = $sentInvitations->contains(fn($inv) =>
+                                (string) $inv->user_id === (string) $targetCandidate->id
+                                && (string) $inv->proyek_id === (string) $inviteCandidateProjectId
+                                && in_array($inv->status, ['pending', 'menunggu'], true)
+                            );
+                            $modalAccepted = $sentInvitations->contains(fn($inv) =>
+                                (string) $inv->user_id === (string) $targetCandidate->id
+                                && (string) $inv->proyek_id === (string) $inviteCandidateProjectId
+                                && in_array($inv->status, ['accepted', 'diterima'], true)
+                            );
+                        @endphp
                         <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px;">
                             <button type="button" wire:click="closeAllModals" class="btn btn-sm btn-outline">Batal</button>
-                            <button type="submit" class="btn btn-sm btn-primary">
-                                <i data-lucide="send" style="width: 14px; height: 14px;"></i>
-                                <span>Kirim Undangan Sekarang</span>
-                            </button>
+                            @if($modalPending)
+                                <button type="button" disabled class="btn btn-sm btn-outline" style="background-color: #FEF3C7; border-color: #FDE68A; color: #92400E; cursor: not-allowed;">
+                                    <i data-lucide="clock" style="width: 14px; height: 14px;"></i>
+                                    <span>Status Pengajuan: Menunggu</span>
+                                </button>
+                            @elseif($modalAccepted)
+                                <button type="button" disabled class="btn btn-sm btn-outline" style="opacity: 0.7; cursor: not-allowed;">
+                                    <i data-lucide="check-circle" style="width: 14px; height: 14px;"></i>
+                                    <span>Sudah Bergabung di Tim</span>
+                                </button>
+                            @else
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                                    <span>Kirim Undangan Sekarang</span>
+                                </button>
+                            @endif
                         </div>
                     </form>
                 @endif
@@ -785,15 +837,40 @@
                         <span>Kirim Chat</span>
                     </button>
 
-                    <button
-                        type="button"
-                        wire:click="openInviteCandidateModal('{{ $cand->id }}')"
-                        class="btn btn-sm btn-primary"
-                        style="font-size: 12px;"
-                    >
-                        <i data-lucide="send" style="width: 14px; height: 14px;"></i>
-                        <span>Undang ke Tim</span>
-                    </button>
+                    @php
+                        $candActiveProjId = (string) ($sawProject?->id ?? '');
+                        $candPending = $sentInvitations->contains(function ($inv) use ($cand, $candActiveProjId) {
+                            $sameCand = (string) $inv->user_id === (string) $cand->id;
+                            $sameProj = $candActiveProjId === '' || (string) $inv->proyek_id === $candActiveProjId;
+                            return $sameCand && $sameProj && in_array($inv->status, ['pending', 'menunggu'], true);
+                        });
+                        $candAccepted = $sentInvitations->contains(function ($inv) use ($cand, $candActiveProjId) {
+                            $sameCand = (string) $inv->user_id === (string) $cand->id;
+                            $sameProj = $candActiveProjId === '' || (string) $inv->proyek_id === $candActiveProjId;
+                            return $sameCand && $sameProj && in_array($inv->status, ['accepted', 'diterima'], true);
+                        });
+                    @endphp
+                    @if($candAccepted)
+                        <button type="button" disabled class="btn btn-sm btn-outline" style="font-size: 12px; opacity: 0.7; cursor: not-allowed;">
+                            <i data-lucide="check-circle" style="width: 14px; height: 14px;"></i>
+                            <span>Sudah Bergabung di Tim</span>
+                        </button>
+                    @elseif($candPending)
+                        <button type="button" disabled class="btn btn-sm btn-outline" style="font-size: 12px; background-color: #FEF3C7; border-color: #FDE68A; color: #92400E; cursor: not-allowed;">
+                            <i data-lucide="clock" style="width: 14px; height: 14px;"></i>
+                            <span>Status Pengajuan: Menunggu</span>
+                        </button>
+                    @else
+                        <button
+                            type="button"
+                            wire:click="openInviteCandidateModal('{{ $cand->id }}')"
+                            class="btn btn-sm btn-primary"
+                            style="font-size: 12px;"
+                        >
+                            <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                            <span>Undang ke Tim</span>
+                        </button>
+                    @endif
                 </div>
             </div>
         </div>

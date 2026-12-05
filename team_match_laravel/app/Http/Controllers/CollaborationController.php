@@ -470,10 +470,10 @@ class CollaborationController extends Controller
             ], 422);
         }
 
-        // Cek duplikasi undangan atau keanggotaan aktif
+        // Cek duplikasi undangan atau keanggotaan aktif (hanya bisa 1x selama menunggu/diterima)
         $existing = JoinRequest::where('proyek_id', $projectId)
             ->where('user_id', $invitedStudentId)
-            ->whereIn('status', ['menunggu', 'diterima'])
+            ->whereIn('status', ['menunggu', 'pending', 'diterima'])
             ->first();
 
         if ($existing) {

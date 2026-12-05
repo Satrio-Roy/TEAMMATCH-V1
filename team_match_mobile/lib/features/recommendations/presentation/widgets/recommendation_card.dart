@@ -257,21 +257,57 @@ class RecommendationCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: AppButton(
-                        key: const Key('saw_breakdown_invite_button'),
-                        label: isBusy ? 'Tidak Menerima Ajakan' : 'Ajukan Undangan',
-                        icon: isBusy ? Icons.do_not_disturb_on_rounded : Icons.person_add_alt_1_rounded,
-                        variant: isBusy ? AppButtonVariant.outline : AppButtonVariant.primary,
-                        onPressed: isBusy
-                            ? null
-                            : () {
-                                Navigator.of(ctx).pop();
-                                showInviteCandidateModal(
-                                  context,
-                                  candidate: candidate,
-                                  project: project,
-                                );
-                              },
+                      child: Builder(
+                        builder: (bCtx) {
+                          final invProv = bCtx.watch<InvitationProvider>();
+                          final isPendingInvite = project != null &&
+                              invProv.sentInvitations.any(
+                                (inv) =>
+                                    inv.projectId == project!.id &&
+                                    inv.invitedStudentId == candidate.id &&
+                                    inv.isPending,
+                              );
+                          final isAcceptedInvite = project != null &&
+                              invProv.sentInvitations.any(
+                                (inv) =>
+                                    inv.projectId == project!.id &&
+                                    inv.invitedStudentId == candidate.id &&
+                                    inv.status == InvitationStatus.accepted,
+                              );
+                          final disabled = isBusy || isPendingInvite || isAcceptedInvite;
+                          final label = isAcceptedInvite
+                              ? 'Sudah Bergabung'
+                              : isPendingInvite
+                              ? 'Status Pengajuan: Menunggu'
+                              : isBusy
+                              ? 'Tidak Menerima Ajakan'
+                              : 'Ajukan Undangan';
+                          final icon = isAcceptedInvite
+                              ? Icons.check_circle_rounded
+                              : isPendingInvite
+                              ? Icons.hourglass_top_rounded
+                              : isBusy
+                              ? Icons.do_not_disturb_on_rounded
+                              : Icons.person_add_alt_1_rounded;
+                          return AppButton(
+                            key: const Key('saw_breakdown_invite_button'),
+                            label: label,
+                            icon: icon,
+                            variant: disabled
+                                ? AppButtonVariant.outline
+                                : AppButtonVariant.primary,
+                            onPressed: disabled
+                                ? null
+                                : () {
+                                    Navigator.of(ctx).pop();
+                                    showInviteCandidateModal(
+                                      context,
+                                      candidate: candidate,
+                                      project: project,
+                                    );
+                                  },
+                          );
+                        },
                       ),
                     ),
                   ],
@@ -537,13 +573,17 @@ class RecommendationCard extends StatelessWidget {
             Builder(
               builder: (ctx) {
                 final invProv = ctx.watch<InvitationProvider>();
-                final isAlreadyInvited = project != null &&
-                    invProv.sentInvitations.any(
-                      (inv) =>
-                          inv.projectId == project!.id &&
-                          inv.invitedStudentId == candidate.id &&
-                          inv.isPending,
-                    );
+                final pendingInv = project == null
+                    ? null
+                    : invProv.sentInvitations
+                          .where(
+                            (inv) =>
+                                inv.projectId == project!.id &&
+                                inv.invitedStudentId == candidate.id &&
+                                inv.isPending,
+                          )
+                          .firstOrNull;
+                final isAlreadyInvited = pendingInv != null;
                 final isAlreadyAccepted = project != null &&
                     invProv.sentInvitations.any(
                       (inv) =>
@@ -564,13 +604,50 @@ class RecommendationCard extends StatelessWidget {
                 }
 
                 if (isAlreadyInvited) {
-                  return AppButton(
-                    key: Key('btn_already_invited_${candidate.id}'),
-                    label: 'Undangan Terkirim (Menunggu)',
-                    icon: Icons.hourglass_top_rounded,
-                    variant: AppButtonVariant.outline,
-                    height: 40,
-                    onPressed: null,
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AppButton(
+                        key: Key('btn_already_invited_${candidate.id}'),
+                        label: 'Status Pengajuan: Menunggu',
+                        icon: Icons.hourglass_top_rounded,
+                        variant: AppButtonVariant.outline,
+                        height: 40,
+                        onPressed: null,
+                      ),
+                      const SizedBox(height: 6),
+                      TextButton(
+                        onPressed: () async {
+                          final messenger = ScaffoldMessenger.of(ctx);
+                          final ok = await ctx
+                              .read<InvitationProvider>()
+                              .cancelInvitation(pendingInv.id);
+                          if (ok) {
+                            messenger.showSnackBar(
+                              const SnackBar(
+                                content: Text('Pengajuan undangan dibatalkan.'),
+                              ),
+                            );
+                          }
+                        },
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: const Text(
+                          'Batalkan Pengajuan',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
                   );
                 }
 

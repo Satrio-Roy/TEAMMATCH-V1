@@ -465,7 +465,9 @@ class StudentPortal extends Component
         $this->inviteCandidateTargetId = $candidateId;
         $userId = (int) ($this->currentStudentId ?: auth()->id());
         $myProjs = Project::where('pembuat_id', $userId)->get();
-        if ($myProjs->isNotEmpty()) {
+        if ($this->sawProjectId && $myProjs->contains('id', (int) $this->sawProjectId)) {
+            $this->inviteCandidateProjectId = (string) $this->sawProjectId;
+        } elseif ($myProjs->isNotEmpty()) {
             $this->inviteCandidateProjectId = (string) $myProjs->first()->id;
         }
     }
@@ -479,6 +481,21 @@ class StudentPortal extends Component
         $project = Project::find($this->inviteCandidateProjectId);
         if (!$project) {
             $this->showToast('Proyek tidak ditemukan.', 'warning');
+            return;
+        }
+
+        // Cek duplikasi undangan/lamaran aktif: hanya boleh 1x hingga diterima atau ditolak
+        $existing = JoinRequest::where('proyek_id', $project->id)
+            ->where('user_id', $this->inviteCandidateTargetId)
+            ->whereIn('status', ['menunggu', 'pending', 'diterima'])
+            ->first();
+
+        if ($existing) {
+            $msg = $existing->status === 'diterima'
+                ? 'Mahasiswa ini sudah menjadi anggota tim proyek tersebut.'
+                : 'Undangan sudah dikirim (Status Pengajuan: Menunggu). Tunggu diterima atau ditolak sebelum mengajukan kembali.';
+            $this->showToast($msg, 'warning');
+            $this->inviteCandidateTargetId = null;
             return;
         }
 

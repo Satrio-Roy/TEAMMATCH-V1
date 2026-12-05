@@ -317,58 +317,93 @@ Future<void> showInviteCandidateModal(
                     ),
                     const SizedBox(height: 20),
 
-                    // Submit Button
-                    AppButton(
-                      key: const Key('send_invitation_submit_button'),
-                      label: 'Kirim Undangan Sekarang',
-                      icon: Icons.send_rounded,
-                      isLoading: isSubmitting,
-                      onPressed: (availableRoles.isEmpty || selectedProject?.isFull == true)
-                          ? null
-                          : () async {
-                              setModalState(() => isSubmitting = true);
+                    // Submit Button (Cek duplikasi undangan menunggu / sudah bergabung)
+                    Builder(
+                      builder: (btnCtx) {
+                        final invProv = btnCtx.watch<InvitationProvider>();
+                        final isAlreadyPending = selectedProject != null &&
+                            invProv.sentInvitations.any(
+                              (inv) =>
+                                  inv.projectId == selectedProject!.id &&
+                                  inv.invitedStudentId == candidate.id &&
+                                  inv.isPending,
+                            );
+                        final isAlreadyAccepted = selectedProject != null &&
+                            invProv.sentInvitations.any(
+                              (inv) =>
+                                  inv.projectId == selectedProject!.id &&
+                                  inv.invitedStudentId == candidate.id &&
+                                  inv.status == InvitationStatus.accepted,
+                            );
+                        final cannotSubmit = availableRoles.isEmpty ||
+                            selectedProject?.isFull == true ||
+                            isAlreadyPending ||
+                            isAlreadyAccepted;
 
-                              final invitation = ProjectInvitation(
-                                id: 'inv-${DateTime.now().millisecondsSinceEpoch}',
-                                projectId: selectedProject!.id,
-                                projectTitle: selectedProject!.title,
-                                inviterStudentId: currentStudent.id,
-                                inviterName: currentStudent.fullName,
-                                invitedStudentId: candidate.id,
-                                invitedStudentName: candidate.fullName,
-                                roleOffered: selectedRole,
-                                message: messageController.text.trim(),
-                                status: InvitationStatus.pending,
-                                createdAt: DateTime.now(),
-                              );
+                        return AppButton(
+                          key: const Key('send_invitation_submit_button'),
+                          label: isAlreadyPending
+                              ? 'Status Pengajuan: Menunggu'
+                              : isAlreadyAccepted
+                              ? 'Sudah Bergabung di Tim'
+                              : 'Kirim Undangan Sekarang',
+                          icon: isAlreadyPending
+                              ? Icons.hourglass_top_rounded
+                              : isAlreadyAccepted
+                              ? Icons.check_circle_rounded
+                              : Icons.send_rounded,
+                          variant: (isAlreadyPending || isAlreadyAccepted)
+                              ? AppButtonVariant.outline
+                              : AppButtonVariant.primary,
+                          isLoading: isSubmitting,
+                          onPressed: cannotSubmit
+                              ? null
+                              : () async {
+                                  setModalState(() => isSubmitting = true);
 
-                              final success = await context
-                                  .read<InvitationProvider>()
-                                  .createInvitation(invitation);
+                                  final invitation = ProjectInvitation(
+                                    id: 'inv-${DateTime.now().millisecondsSinceEpoch}',
+                                    projectId: selectedProject!.id,
+                                    projectTitle: selectedProject!.title,
+                                    inviterStudentId: currentStudent.id,
+                                    inviterName: currentStudent.fullName,
+                                    invitedStudentId: candidate.id,
+                                    invitedStudentName: candidate.fullName,
+                                    roleOffered: selectedRole,
+                                    message: messageController.text.trim(),
+                                    status: InvitationStatus.pending,
+                                    createdAt: DateTime.now(),
+                                  );
 
-                              if (!ctx.mounted) return;
-                              Navigator.of(ctx).pop();
+                                  final success = await context
+                                      .read<InvitationProvider>()
+                                      .createInvitation(invitation);
 
-                              if (success) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      'Undangan kolaborasi berhasil dikirim kepada ${candidate.fullName}!',
-                                    ),
-                                    backgroundColor: AppColors.success,
-                                  ),
-                                );
-                              } else {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Gagal mengirimkan undangan.',
-                                    ),
-                                    backgroundColor: AppColors.error,
-                                  ),
-                                );
-                              }
-                            },
+                                  if (!ctx.mounted) return;
+                                  Navigator.of(ctx).pop();
+
+                                  if (success) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'Undangan kolaborasi berhasil dikirim kepada ${candidate.fullName}!',
+                                        ),
+                                        backgroundColor: AppColors.success,
+                                      ),
+                                    );
+                                  } else {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'Gagal mengirimkan undangan.',
+                                        ),
+                                        backgroundColor: AppColors.error,
+                                      ),
+                                    );
+                                  }
+                                },
+                        );
+                      },
                     ),
                   ],
                 ),

@@ -11,6 +11,9 @@ import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../chat/presentation/providers/chat_provider.dart';
 import '../../../profile/domain/models/student_profile.dart';
 import '../../../profile/presentation/widgets/portfolio_card.dart';
+import '../../../projects/domain/models/project_invitation.dart';
+import '../../../projects/presentation/providers/invitation_provider.dart';
+import '../../../projects/presentation/providers/project_provider.dart';
 import '../../../projects/presentation/widgets/invite_candidate_modal.dart';
 
 class CandidateProfileScreen extends StatelessWidget {
@@ -59,6 +62,43 @@ class CandidateProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isBusy = candidate.availability.trim().toLowerCase() == 'sibuk';
+    final invProv = context.watch<InvitationProvider>();
+    final projectProv = context.watch<ProjectProvider>();
+    final ownedIds = projectProv.myProjects.map((p) => p.id).toSet();
+    final sentToCandidate = invProv.sentInvitations.where(
+      (inv) =>
+          inv.invitedStudentId == candidate.id &&
+          (ownedIds.isEmpty || ownedIds.contains(inv.projectId)),
+    );
+    final pendingInv = sentToCandidate.where((inv) => inv.isPending).firstOrNull;
+    final hasPendingInvite = pendingInv != null;
+    final hasAcceptedInvite = sentToCandidate.any(
+      (inv) => inv.status == InvitationStatus.accepted,
+    );
+    final allOwnedPending = ownedIds.isNotEmpty
+        ? ownedIds.every(
+            (pid) => sentToCandidate.any(
+              (inv) => inv.projectId == pid && inv.isPending,
+            ),
+          )
+        : hasPendingInvite;
+    final showPendingState =
+        ownedIds.length <= 1 ? hasPendingInvite : allOwnedPending;
+    final disableInvite = isBusy || showPendingState || hasAcceptedInvite;
+    final inviteLabel = hasAcceptedInvite
+        ? 'Sudah Bergabung di Tim'
+        : showPendingState
+        ? 'Status Pengajuan: Menunggu'
+        : isBusy
+        ? 'Tidak Menerima Ajakan'
+        : 'Ajukan Undangan Kolaborasi';
+    final inviteIcon = hasAcceptedInvite
+        ? Icons.check_circle_rounded
+        : showPendingState
+        ? Icons.hourglass_top_rounded
+        : isBusy
+        ? Icons.do_not_disturb_on_rounded
+        : Icons.person_add_alt_1_rounded;
     return Container(
       decoration: AppColors.atmosphericDecoration,
       child: Scaffold(
@@ -80,14 +120,50 @@ class CandidateProfileScreen extends StatelessWidget {
               children: [
                 AppButton(
                   key: const Key('candidate_profile_invite_button'),
-                  label: isBusy ? 'Tidak Menerima Ajakan' : 'Ajukan Undangan Kolaborasi',
-                  icon: isBusy ? Icons.do_not_disturb_on_rounded : Icons.person_add_alt_1_rounded,
-                  variant: isBusy ? AppButtonVariant.outline : AppButtonVariant.primary,
-                  onPressed: isBusy
+                  label: inviteLabel,
+                  icon: inviteIcon,
+                  variant: disableInvite
+                      ? AppButtonVariant.outline
+                      : AppButtonVariant.primary,
+                  onPressed: disableInvite
                       ? null
                       : () =>
                           showInviteCandidateModal(context, candidate: candidate),
                 ),
+                if (showPendingState && pendingInv != null) ...[
+                  const SizedBox(height: 6),
+                  TextButton(
+                    onPressed: () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      final ok = await context
+                          .read<InvitationProvider>()
+                          .cancelInvitation(pendingInv.id);
+                      if (ok) {
+                        messenger.showSnackBar(
+                          const SnackBar(
+                            content: Text('Pengajuan undangan dibatalkan.'),
+                          ),
+                        );
+                      }
+                    },
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    child: const Text(
+                      'Batalkan Pengajuan',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 10),
                 AppButton(
                   label:

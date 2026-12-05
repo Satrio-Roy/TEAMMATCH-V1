@@ -200,15 +200,61 @@
                         </button>
                     </div>
 
-                    <button
-                        type="button"
-                        wire:click="openInviteCandidateModal('{{ $stu->id }}')"
-                        class="btn btn-sm btn-primary"
-                        style="font-size: 12.5px;"
-                    >
-                        <i data-lucide="send" style="width: 14px; height: 14px;"></i>
-                        <span>Undang ke Tim</span>
-                    </button>
+                    @php
+                        $activeProjId = (string) ($sawProject?->id ?? '');
+                        $pendingInv = $sentInvitations->first(function ($inv) use ($stu, $activeProjId) {
+                            $sameCandidate = (string) $inv->user_id === (string) $stu->id;
+                            $sameProject = $activeProjId === '' || (string) $inv->proyek_id === $activeProjId;
+                            return $sameCandidate && $sameProject && in_array($inv->status, ['pending', 'menunggu'], true);
+                        });
+                        $hasPendingInvite = $pendingInv !== null;
+                        $hasAcceptedInvite = $sentInvitations->contains(function ($inv) use ($stu, $activeProjId) {
+                            $sameCandidate = (string) $inv->user_id === (string) $stu->id;
+                            $sameProject = $activeProjId === '' || (string) $inv->proyek_id === $activeProjId;
+                            return $sameCandidate && $sameProject && in_array($inv->status, ['accepted', 'diterima'], true);
+                        });
+                    @endphp
+
+                    @if($hasAcceptedInvite)
+                        <button
+                            type="button"
+                            disabled
+                            class="btn btn-sm btn-outline"
+                            style="font-size: 12.5px; opacity: 0.7; cursor: not-allowed;"
+                        >
+                            <i data-lucide="check-circle" style="width: 14px; height: 14px;"></i>
+                            <span>Sudah Bergabung di Tim</span>
+                        </button>
+                    @elseif($hasPendingInvite)
+                        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                            <button
+                                type="button"
+                                disabled
+                                class="btn btn-sm btn-outline"
+                                style="font-size: 12.5px; background-color: #E2E8F0; border-color: #CBD5E1; color: #64748B; cursor: not-allowed;"
+                            >
+                                <i data-lucide="hourglass" style="width: 14px; height: 14px; color: #2563EB;"></i>
+                                <span>Status Pengajuan: Menunggu</span>
+                            </button>
+                            <button
+                                type="button"
+                                wire:click="cancelInvitation('{{ $pendingInv->id }}')"
+                                style="background: transparent; border: none; color: #2563EB; font-size: 12.5px; font-weight: 700; cursor: pointer; padding: 4px 6px;"
+                            >
+                                Batalkan Pengajuan
+                            </button>
+                        </div>
+                    @else
+                        <button
+                            type="button"
+                            wire:click="openInviteCandidateModal('{{ $stu->id }}')"
+                            class="btn btn-sm btn-primary"
+                            style="font-size: 12.5px;"
+                        >
+                            <i data-lucide="send" style="width: 14px; height: 14px;"></i>
+                            <span>Undang ke Tim</span>
+                        </button>
+                    @endif
                 </div>
             </div>
         @endforeach

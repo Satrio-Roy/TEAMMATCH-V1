@@ -1102,7 +1102,9 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     required bool hasSentRequest,
     required JoinRequest existingRequest,
   }) {
-    if (hasSentRequest) {
+    if (hasSentRequest &&
+        (existingRequest.isPending ||
+            existingRequest.status == JoinRequestStatus.accepted)) {
       final isPending = existingRequest.isPending;
       return Column(
         mainAxisSize: MainAxisSize.min,
