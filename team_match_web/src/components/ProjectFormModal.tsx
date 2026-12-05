@@ -69,7 +69,7 @@ const SAMPLE_POSTERS = [
 ];
 
 const SAW_CRITERIA_LIST = [
-  { key: 'skill_match', label: 'C1: Kecocokan Keahlian (Skill Match)' },
+  { key: 'skill_match', label: 'C1: Kecocokan Keahlian' },
   { key: 'interest_match', label: 'C2: Kecocokan Minat / Topik' },
   { key: 'study_program_match', label: 'C3: Kesesuaian Program Studi' },
   { key: 'availability', label: 'C4: Ketersediaan Waktu / Komitmen' },
@@ -988,7 +988,7 @@ export const ProjectFormModal: React.FC = () => {
                     <Sliders size={18} color="var(--color-primary)" />
                   </div>
                   <span style={{ fontSize: '14.5px', fontWeight: 800, color: 'var(--color-text-primary)' }}>
-                    Prioritas Rekomendasi (SPK SAW)
+                    Prioritas Rekomendasi
                   </span>
                 </div>
 

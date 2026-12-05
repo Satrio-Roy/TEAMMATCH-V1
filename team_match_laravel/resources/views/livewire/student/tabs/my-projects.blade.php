@@ -60,7 +60,24 @@
                             ->whereIn('status', ['menunggu', 'pending'])
                             ->count();
                 @endphp
-                <div class="tm-card" style="padding: 24px; background-color: #FFFFFF; border: 1px solid var(--color-border); border-radius: 16px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);">
+                <div class="tm-card" style="padding: 24px; background-color: #FFFFFF; border: 1px solid var(--color-border); border-radius: 16px; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04); overflow: hidden;">
+                    @if($p->poster_url)
+                        <div
+                            wire:click="openProjectDetail('{{ $p->id }}')"
+                            style="position: relative; height: 180px; margin: -24px -24px 18px -24px; overflow: hidden; background-color: #F1F5F9; cursor: pointer;"
+                        >
+                            <img
+                                src="{{ $p->poster_url }}"
+                                alt="{{ $p->title }}"
+                                style="width: 100%; height: 100%; object-fit: cover; display: block;"
+                            />
+                            <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(15, 23, 42, 0.45) 0%, transparent 60%);"></div>
+                            <div style="position: absolute; top: 12px; right: 12px; background-color: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); color: #FFFFFF; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 9999px; display: flex; align-items: center; gap: 4px;">
+                                <i data-lucide="image" style="width: 11px; height: 11px;"></i>
+                                <span>Pamflet Proyek</span>
+                            </div>
+                        </div>
+                    @endif
                     <!-- Category & Status Badge Row -->
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                         <span style="background-color: #EEF2FF; color: #4F46E5; font-size: 11.5px; font-weight: 700; padding: 4px 12px; border-radius: 999px;">
@@ -214,8 +231,25 @@
         <!-- Subtab 2: Proyek yang Saya Ikuti -->
         <div class="projects-grid">
             @forelse($myJoined as $p)
-                <div class="tm-card tm-card-blue-stroke" style="padding: 22px; background-color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between;">
+                <div class="tm-card tm-card-blue-stroke" style="padding: 22px; background-color: #FFFFFF; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden;">
                     <div>
+                        @if($p->poster_url)
+                            <div
+                                wire:click="openProjectDetail('{{ $p->id }}')"
+                                style="position: relative; height: 140px; margin: -22px -22px 16px -22px; overflow: hidden; background-color: #F1F5F9; cursor: pointer;"
+                            >
+                                <img
+                                    src="{{ $p->poster_url }}"
+                                    alt="{{ $p->title }}"
+                                    style="width: 100%; height: 100%; object-fit: cover; display: block;"
+                                />
+                                <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(15, 23, 42, 0.45) 0%, transparent 60%);"></div>
+                                <div style="position: absolute; top: 10px; right: 10px; background-color: rgba(15, 23, 42, 0.7); backdrop-filter: blur(4px); color: #FFFFFF; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 9999px; display: flex; align-items: center; gap: 4px;">
+                                    <i data-lucide="image" style="width: 11px; height: 11px;"></i>
+                                    <span>Pamflet Proyek</span>
+                                </div>
+                            </div>
+                        @endif
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
                             <span class="badge badge-sky" style="font-size: 11px;">{{ $p->category }}</span>
                             <span class="badge badge-success" style="font-size: 11px;">

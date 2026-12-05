@@ -96,19 +96,17 @@ class StudentPortal extends Component
     public string $formSawPreset = 'Standar Berimbang';
     public array $formSawPercentages = [
         'skill_match' => 30,
-        'interest_match' => 20,
-        'study_program_match' => 15,
+        'study_program_match' => 25,
         'availability' => 15,
-        'experience' => 10,
-        'gpa' => 10,
+        'experience' => 25,
+        'gpa' => 5,
     ];
     public array $formCriteriaWeights = [
         'skill_match' => 0.30,
-        'interest_match' => 0.20,
-        'study_program_match' => 0.15,
+        'study_program_match' => 0.25,
         'availability' => 0.15,
-        'experience' => 0.10,
-        'gpa' => 0.10,
+        'experience' => 0.25,
+        'gpa' => 0.05,
     ];
 
     // Invite Candidate Modal
@@ -663,16 +661,46 @@ class StudentPortal extends Component
                 $this->formTargetPrograms = $proj->target_programs ?: [$curr->prodi];
                 $this->formTargetCohorts = $proj->target_cohorts ?: [$curr->cohort];
 
-                // Load existing project criteria weights if any
+                // Load existing project criteria weights if any (5 criteria without C2 interest_match)
+                $this->formSawPercentages = [
+                    'skill_match' => 30,
+                    'study_program_match' => 25,
+                    'availability' => 15,
+                    'experience' => 25,
+                    'gpa' => 5,
+                ];
                 $pCriteria = $proj->projectCriteria;
                 if ($pCriteria && $pCriteria->isNotEmpty()) {
+                    $loaded = [];
                     foreach ($pCriteria as $pc) {
                         $key = SawCalculationService::criterionKey($pc->criterion?->nama_kriteria ?? '');
-                        if (isset($this->formSawPercentages[$key])) {
-                            $this->formSawPercentages[$key] = (int) round($pc->bobot * 100);
+                        if (array_key_exists($key, $this->formSawPercentages)) {
+                            $loaded[$key] = max(0, (int) round($pc->bobot * 100));
                         }
                     }
-                    $this->formSawPreset = 'Kustom';
+                    if (!empty($loaded)) {
+                        foreach ($this->formSawPercentages as $k => $defaultVal) {
+                            $this->formSawPercentages[$k] = $loaded[$k] ?? 0;
+                        }
+                        // Normalisasi ke total 100% kelipatan 5% jika proyek lama masih memiliki C2
+                        $sum = array_sum($this->formSawPercentages);
+                        if ($sum > 0 && $sum !== 100) {
+                            $scaled = [];
+                            $scaledSum = 0;
+                            foreach ($this->formSawPercentages as $k => $v) {
+                                $s = (int) (round((($v / $sum) * 100) / 5) * 5);
+                                $scaled[$k] = $s;
+                                $scaledSum += $s;
+                            }
+                            $diff = 100 - $scaledSum;
+                            if ($diff !== 0) {
+                                $maxKey = array_keys($scaled, max($scaled))[0];
+                                $scaled[$maxKey] = max(0, min(100, $scaled[$maxKey] + $diff));
+                            }
+                            $this->formSawPercentages = $scaled;
+                        }
+                        $this->formSawPreset = 'Kustom';
+                    }
                 }
             }
         } else {
@@ -689,11 +717,10 @@ class StudentPortal extends Component
             $this->formSawPreset = 'Standar Berimbang';
             $this->formSawPercentages = [
                 'skill_match' => 30,
-                'interest_match' => 20,
-                'study_program_match' => 15,
+                'study_program_match' => 25,
                 'availability' => 15,
-                'experience' => 10,
-                'gpa' => 10,
+                'experience' => 25,
+                'gpa' => 5,
             ];
         }
         $this->isProjectFormOpen = true;
@@ -719,18 +746,16 @@ class StudentPortal extends Component
 
         $normalizedWeights = [
             'skill_match' => ($this->formSawPercentages['skill_match'] ?? 30) / 100.0,
-            'interest_match' => ($this->formSawPercentages['interest_match'] ?? 20) / 100.0,
-            'study_program_match' => ($this->formSawPercentages['study_program_match'] ?? 15) / 100.0,
+            'study_program_match' => ($this->formSawPercentages['study_program_match'] ?? 25) / 100.0,
             'availability' => ($this->formSawPercentages['availability'] ?? 15) / 100.0,
-            'experience' => ($this->formSawPercentages['experience'] ?? 10) / 100.0,
-            'gpa' => ($this->formSawPercentages['gpa'] ?? 10) / 100.0,
+            'experience' => ($this->formSawPercentages['experience'] ?? 25) / 100.0,
+            'gpa' => ($this->formSawPercentages['gpa'] ?? 5) / 100.0,
         ];
         $this->formCriteriaWeights = $normalizedWeights;
         $this->customSawWeights = $normalizedWeights;
 
         $criteriaDefs = [
             'skill_match' => 'Kecocokan Keahlian (Skill Match)',
-            'interest_match' => 'Kecocokan Minat / Topik',
             'study_program_match' => 'Kesesuaian Program Studi',
             'availability' => 'Ketersediaan Waktu / Komitmen',
             'experience' => 'Pengalaman & Portofolio',
@@ -777,6 +802,13 @@ class StudentPortal extends Component
                             'keahlian' => $skill,
                             'jumlah_anggota' => 1,
                         ]);
+                    }
+
+                    $legacyInterestCritIds = SawWeight::where('nama_kriteria', 'Kecocokan Minat / Topik')->pluck('id');
+                    if ($legacyInterestCritIds->isNotEmpty()) {
+                        ProjectCriteria::where('proyek_id', $proj->id)
+                            ->whereIn('kriteria_id', $legacyInterestCritIds)
+                            ->delete();
                     }
 
                     foreach ($criteriaDefs as $key => $label) {

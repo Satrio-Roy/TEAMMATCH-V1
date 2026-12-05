@@ -14,7 +14,7 @@ export const SawBreakdownModal: React.FC<SawBreakdownModalProps> = ({
   onClose,
 }) => {
   const criteriaLabels: Record<string, string> = {
-    skill_match: 'C1: Kecocokan Keahlian (Skill Match)',
+    skill_match: 'C1: Kecocokan Keahlian',
     interest_match: 'C2: Kecocokan Minat / Topik',
     study_program_match: 'C3: Kesesuaian Program Studi',
     availability: 'C4: Ketersediaan Waktu / Komitmen',

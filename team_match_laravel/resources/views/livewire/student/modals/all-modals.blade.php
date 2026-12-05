@@ -241,27 +241,32 @@
             <form
                 x-data="{
                     presets: {
-                        'Standar Berimbang': { skill_match: 30, interest_match: 20, study_program_match: 15, availability: 15, experience: 10, gpa: 10 },
-                        'Fokus Akademik / Lomba Ilmiah': { skill_match: 25, interest_match: 15, study_program_match: 10, availability: 5, experience: 10, gpa: 35 },
-                        'Fokus Pengalaman / Portofolio': { skill_match: 30, interest_match: 15, study_program_match: 5, availability: 15, experience: 30, gpa: 5 },
-                        'Fokus Keahlian Teknis': { skill_match: 45, interest_match: 15, study_program_match: 5, availability: 10, experience: 20, gpa: 5 }
+                        'Standar Berimbang': { skill_match: 30, study_program_match: 25, availability: 15, experience: 25, gpa: 5 },
+                        'Fokus Akademik / Lomba Ilmiah': { skill_match: 20, study_program_match: 35, availability: 10, experience: 15, gpa: 20 },
+                        'Fokus Pengalaman / Portofolio': { skill_match: 20, study_program_match: 10, availability: 10, experience: 50, gpa: 10 },
+                        'Fokus Keahlian Teknis': { skill_match: 50, study_program_match: 15, availability: 15, experience: 15, gpa: 5 }
                     },
                     selectedPreset: '{{ $formSawPreset }}',
                     weights: {
                         skill_match: {{ $formSawPercentages['skill_match'] ?? 30 }},
-                        interest_match: {{ $formSawPercentages['interest_match'] ?? 20 }},
-                        study_program_match: {{ $formSawPercentages['study_program_match'] ?? 15 }},
+                        study_program_match: {{ $formSawPercentages['study_program_match'] ?? 25 }},
                         availability: {{ $formSawPercentages['availability'] ?? 15 }},
-                        experience: {{ $formSawPercentages['experience'] ?? 10 }},
-                        gpa: {{ $formSawPercentages['gpa'] ?? 10 }}
+                        experience: {{ $formSawPercentages['experience'] ?? 25 }},
+                        gpa: {{ $formSawPercentages['gpa'] ?? 5 }}
+                    },
+                    locked: {
+                        skill_match: false,
+                        study_program_match: false,
+                        availability: false,
+                        experience: false,
+                        gpa: false
                     },
                     criteria: [
-                        { key: 'skill_match', label: 'C1: Kecocokan Keahlian (Skill Match)' },
-                        { key: 'interest_match', label: 'C2: Kecocokan Minat / Topik' },
-                        { key: 'study_program_match', label: 'C3: Kesesuaian Program Studi' },
-                        { key: 'availability', label: 'C4: Ketersediaan Waktu / Komitmen' },
-                        { key: 'experience', label: 'C5: Pengalaman & Portofolio' },
-                        { key: 'gpa', label: 'C6: Indeks Prestasi Kumulatif (IPK)' }
+                        { key: 'skill_match', label: 'C1: Kecocokan Keahlian' },
+                        { key: 'study_program_match', label: 'C2: Kesesuaian Program Studi' },
+                        { key: 'availability', label: 'C3: Ketersediaan Waktu' },
+                        { key: 'experience', label: 'C4: Pengalaman & Portofolio' },
+                        { key: 'gpa', label: 'C5: Indeks Prestasi Kumulatif (IPK)' }
                     ],
                     get totalPercentage() {
                         let sum = 0;
@@ -270,48 +275,86 @@
                         }
                         return sum;
                     },
+                    resetLocks() {
+                        for (let c of this.criteria) {
+                            this.locked[c.key] = false;
+                        }
+                    },
+                    toggleLock(key) {
+                        this.selectedPreset = 'Kustom';
+                        this.locked[key] = !this.locked[key];
+                    },
                     selectPreset(name) {
                         this.selectedPreset = name;
                         if (this.presets[name]) {
+                            this.resetLocks();
                             let p = this.presets[name];
                             for (let k in p) {
                                 this.weights[k] = p[k];
                             }
                         }
                     },
-                    updateWeight(key, val) {
+                    updateWeight(key, val, el = null) {
                         this.selectedPreset = 'Kustom';
-                        val = Math.round(Number(val) / 5) * 5;
-                        val = Math.max(0, Math.min(100, val));
 
-                        const otherKeys = this.criteria.map(c => c.key).filter(k => k !== key);
-                        const newUnits = val / 5;
-                        const remainingUnits = 20 - newUnits;
+                        // Kriteria terkunci tidak dapat diubah atau dikurangi nilainya
+                        if (this.locked[key]) {
+                            if (el) el.value = this.weights[key];
+                            return;
+                        }
+
+                        const lockedOtherKeys = this.criteria
+                            .map(c => c.key)
+                            .filter(k => k !== key && this.locked[k]);
+                        const unlockedOtherKeys = this.criteria
+                            .map(c => c.key)
+                            .filter(k => k !== key && !this.locked[k]);
+
+                        let lockedUnits = 0;
+                        for (const k of lockedOtherKeys) {
+                            lockedUnits += Math.max(0, Math.round(Number(this.weights[k] || 0) / 5));
+                        }
+
+                        // Jika semua kriteria lain dikunci, nilai kriteria ini tidak bisa berubah agar total tetap 100%
+                        if (unlockedOtherKeys.length === 0) {
+                            const forcedUnits = Math.max(0, 20 - lockedUnits);
+                            this.weights[key] = forcedUnits * 5;
+                            if (el) el.value = this.weights[key];
+                            return;
+                        }
+
+                        const maxUnitsForKey = Math.max(0, 20 - lockedUnits);
+                        let newUnits = Math.round(Number(val) / 5);
+                        newUnits = Math.max(0, Math.min(maxUnitsForKey, newUnits));
+                        const remainingUnits = 20 - lockedUnits - newUnits;
 
                         let currentOtherSum = 0;
                         const currentOther = {};
-                        for (const k of otherKeys) {
+                        for (const k of unlockedOtherKeys) {
                             const u = Math.max(0, Math.round(Number(this.weights[k] || 0) / 5));
                             currentOther[k] = u;
                             currentOtherSum += u;
                         }
 
                         const allocated = { [key]: newUnits };
+                        for (const k of lockedOtherKeys) {
+                            allocated[k] = Math.max(0, Math.round(Number(this.weights[k] || 0) / 5));
+                        }
 
                         if (remainingUnits <= 0) {
-                            for (const k of otherKeys) allocated[k] = 0;
+                            for (const k of unlockedOtherKeys) allocated[k] = 0;
                         } else if (currentOtherSum === 0) {
-                            const base = Math.floor(remainingUnits / otherKeys.length);
-                            const rem = remainingUnits % otherKeys.length;
-                            for (let i = 0; i < otherKeys.length; i++) {
-                                allocated[otherKeys[i]] = base + (i < rem ? 1 : 0);
+                            const base = Math.floor(remainingUnits / unlockedOtherKeys.length);
+                            const rem = remainingUnits % unlockedOtherKeys.length;
+                            for (let i = 0; i < unlockedOtherKeys.length; i++) {
+                                allocated[unlockedOtherKeys[i]] = base + (i < rem ? 1 : 0);
                             }
                         } else {
                             let sumAlloc = 0;
-                            let largestKey = otherKeys[0];
+                            let largestKey = unlockedOtherKeys[0];
                             let maxVal = -1;
 
-                            for (const k of otherKeys) {
+                            for (const k of unlockedOtherKeys) {
                                 const scaled = Math.round((currentOther[k] * remainingUnits) / currentOtherSum);
                                 allocated[k] = scaled;
                                 sumAlloc += scaled;
@@ -324,10 +367,10 @@
                             const diff = remainingUnits - sumAlloc;
                             if (diff !== 0) {
                                 if (diff > 0) {
-                                    allocated[largestKey] = Math.min(20, allocated[largestKey] + diff);
+                                    allocated[largestKey] = Math.min(20 - lockedUnits, allocated[largestKey] + diff);
                                 } else {
                                     let toDeduct = -diff;
-                                    const sorted = [...otherKeys].sort((a, b) => allocated[b] - allocated[a]);
+                                    const sorted = [...unlockedOtherKeys].sort((a, b) => allocated[b] - allocated[a]);
                                     for (const k of sorted) {
                                         if (toDeduct <= 0) break;
                                         const deduct = Math.min(allocated[k], toDeduct);
@@ -341,7 +384,7 @@
                         const totalU = Object.values(allocated).reduce((a, b) => a + b, 0);
                         if (totalU !== 20) {
                             const fix = 20 - totalU;
-                            for (const k of otherKeys) {
+                            for (const k of unlockedOtherKeys) {
                                 if (allocated[k] + fix >= 0 && allocated[k] + fix <= 20) {
                                     allocated[k] += fix;
                                     break;
@@ -351,6 +394,9 @@
 
                         for (const k of Object.keys(allocated)) {
                             this.weights[k] = allocated[k] * 5;
+                        }
+                        if (el) {
+                            el.value = this.weights[key];
                         }
                     }
                 }"
@@ -458,7 +504,7 @@
                                 <i data-lucide="sliders" style="width: 18px; height: 18px;"></i>
                             </div>
                             <span style="font-size: 15px; font-weight: 800; color: #0F172A;">
-                                Prioritas Rekomendasi (SPK SAW)
+                                Prioritas Rekomendasi
                             </span>
                         </div>
 
@@ -499,23 +545,63 @@
 
                     <!-- Criteria Sliders Container -->
                     <div style="background-color: #FFFFFF; border-radius: 14px; border: 1px solid #E2E8F0; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px;">
+                        <div
+                            x-show="selectedPreset === 'Kustom'"
+                            style="display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 8px; background-color: #FEF3C7; border: 1px solid #FDE68A; color: #92400E; font-size: 11.5px; font-weight: 600;"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                            </svg>
+                            <span>Mode Kustom: klik tombol kunci di setiap kriteria agar nilainya tetap dan tidak berkurang saat menggeser kriteria lain.</span>
+                        </div>
                         <template x-for="c in criteria" :key="c.key">
                             <div>
-                                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
                                     <span style="font-size: 13px; font-weight: 700; color: #1E293B;" x-text="c.label"></span>
-                                    <span
-                                        style="padding: 2px 10px; background-color: #EFF6FF; color: #2563EB; border-radius: 6px; font-size: 12px; font-weight: 800;"
-                                        x-text="(weights[c.key] || 0) + '%'"
-                                    ></span>
+                                    <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                                        <button
+                                            type="button"
+                                            x-show="selectedPreset === 'Kustom'"
+                                            @click="toggleLock(c.key)"
+                                            :title="locked[c.key] ? 'Terkunci (klik untuk membuka kunci)' : 'Kunci nilai kriteria agar tidak berkurang'"
+                                            :style="locked[c.key]
+                                                ? 'display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; border: 1.5px solid #F59E0B; background-color: #FEF3C7; color: #B45309; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;'
+                                                : 'display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; border: 1px solid #CBD5E1; background-color: #F8FAFC; color: #64748B; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;'"
+                                        >
+                                            <template x-if="locked[c.key]">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                                </svg>
+                                            </template>
+                                            <template x-if="!locked[c.key]">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                                                    <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+                                                </svg>
+                                            </template>
+                                            <span x-text="locked[c.key] ? 'Terkunci' : 'Kunci'"></span>
+                                        </button>
+                                        <span
+                                            :style="locked[c.key]
+                                                ? 'padding: 2px 10px; background-color: #FEF3C7; color: #B45309; border-radius: 6px; font-size: 12px; font-weight: 800;'
+                                                : 'padding: 2px 10px; background-color: #EFF6FF; color: #2563EB; border-radius: 6px; font-size: 12px; font-weight: 800;'"
+                                            x-text="(weights[c.key] || 0) + '%'"
+                                        ></span>
+                                    </div>
                                 </div>
                                 <input
                                     type="range"
                                     min="0"
                                     max="100"
                                     step="5"
+                                    :disabled="locked[c.key]"
                                     :value="weights[c.key] || 0"
-                                    @input="updateWeight(c.key, $event.target.value)"
-                                    style="width: 100%; accent-color: #2563EB; cursor: pointer; height: 5px; display: block;"
+                                    @input="updateWeight(c.key, $event.target.value, $event.target)"
+                                    :style="locked[c.key]
+                                        ? 'width: 100%; accent-color: #D97706; cursor: not-allowed; opacity: 0.65; height: 5px; display: block;'
+                                        : 'width: 100%; accent-color: #2563EB; cursor: pointer; height: 5px; display: block;'"
                                 />
                             </div>
                         </template>
