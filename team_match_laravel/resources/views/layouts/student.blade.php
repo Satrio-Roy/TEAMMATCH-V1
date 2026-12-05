@@ -44,6 +44,9 @@
         document.addEventListener('livewire:navigated', refreshIcons);
         document.addEventListener('livewire:initialized', () => {
             refreshIcons();
+            Livewire.hook('morphed', () => {
+                refreshIcons();
+            });
             Livewire.hook('commit', ({ succeed }) => {
                 if (typeof succeed === 'function') {
                     succeed(() => {

@@ -1439,12 +1439,12 @@ class StudentPortal extends Component
         } elseif ($needsHome) {
             $projects = Project::with(['owner.student', 'category', 'memberCriteria', 'projectCriteria.criterion'])
                 ->withCount($filledSlotsCount)
-                ->where('status', 'open')
+                ->whereIn('status', ['aktif', 'open'])
                 ->get();
         } elseif ($needsDiscovery) {
             $projects = Project::with(['owner.student', 'category', 'memberCriteria'])
                 ->withCount($filledSlotsCount)
-                ->where('status', 'open')
+                ->whereIn('status', ['aktif', 'open'])
                 ->get();
         } elseif ($this->selectedCandidateId && $this->sawProjectId !== '') {
             $sawProject = Project::with(['category', 'memberCriteria'])
