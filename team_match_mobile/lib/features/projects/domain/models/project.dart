@@ -133,7 +133,7 @@ class Project {
   bool get isOpen => status == ProjectStatus.open;
   int get remainingSlots => memberSlots - filledSlots;
   bool get isFull => filledSlots >= memberSlots || remainingSlots <= 0;
-  String get capacityStatusLabel => isFull ? 'Penuh' : 'Belum Penuh';
+  String get capacityStatusLabel => isFull ? 'Penuh' : 'Buka';
 
   /// Profil pemilik/inisiator proyek yang dapat langsung digunakan pada antarmuka
   StudentProfile get ownerProfile => StudentProfile(

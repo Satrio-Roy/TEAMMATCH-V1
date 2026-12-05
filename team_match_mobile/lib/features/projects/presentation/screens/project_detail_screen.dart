@@ -636,7 +636,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                     ),
                     child: Text(
                       widget.project.isOpen
-                          ? (latestProject.isFull ? 'Penuh' : 'Belum Penuh')
+                          ? (latestProject.isFull ? 'Penuh' : 'Buka')
                           : widget.project.status.label,
                       style: TextStyle(
                         fontSize: 12,

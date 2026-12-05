@@ -347,7 +347,7 @@ export const DiscoveryView: React.FC = () => {
                 >
                   <option value="Semua">Semua Program Studi (TRPL, TRI, TRE, MI)</option>
                   <option value="TRPL">TRPL - Rekayasa Perangkat Lunak</option>
-                  <option value="TRI">TRI - Rekayasa Instrumentasi</option>
+                  <option value="TRI">TRI - Rekayasa Internet</option>
                   <option value="TRE">TRE - Rekayasa Elektro</option>
                   <option value="MI">MI - Manajemen Informatika</option>
                 </select>
@@ -365,10 +365,10 @@ export const DiscoveryView: React.FC = () => {
                   style={{ borderRadius: '12px' }}
                 >
                   <option value="Semua">Semua Angkatan</option>
-                  <option value="2021">Angkatan 2021</option>
-                  <option value="2022">Angkatan 2022</option>
-                  <option value="2023">Angkatan 2023</option>
-                  <option value="2024">Angkatan 2024</option>
+                  <option value="2021">Angkatan 2023</option>
+                  <option value="2022">Angkatan 2024</option>
+                  <option value="2023">Angkatan 2025</option>
+                  <option value="2024">Angkatan 2026</option>
                 </select>
               </div>
 

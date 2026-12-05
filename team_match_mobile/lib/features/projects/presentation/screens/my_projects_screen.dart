@@ -269,7 +269,7 @@ class _MyProjectsScreenState extends State<MyProjectsScreen>
                           ),
                           child: Text(
                             p.isOpen
-                                ? (p.isFull ? 'Penuh' : 'Belum Penuh')
+                                ? (p.isFull ? 'Penuh' : 'Buka')
                                 : p.status.label,
                             style: TextStyle(
                               fontSize: 12,

@@ -43,11 +43,14 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
 
     final programs = const [
       'Semua',
-      'Teknik Informatika',
-      'Sistem Informasi',
-      'Desain Komunikasi Visual',
-      'Teknik Komputer',
+      'TRPL',
+      'MI',
+      'TRO',
+      'TRI',
     ];
+    if (!programs.contains(tempProgram)) {
+      tempProgram = 'Semua';
+    }
 
     final cohorts = const [null, 2021, 2022, 2023, 2024];
 
@@ -204,17 +207,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                               () => tempStatus = ProjectStatus.open,
                             );
                           },
-                        ),
-                        const SizedBox(width: 8),
-                        ChoiceChip(
-                          label: const Text('Ditutup'),
-                          selected: tempStatus == ProjectStatus.closed,
-                          onSelected: (_) {
-                            setModalState(
-                              () => tempStatus = ProjectStatus.closed,
-                            );
-                          },
-                        ),
+                        ),     
                       ],
                     ),
                     const SizedBox(height: 24),

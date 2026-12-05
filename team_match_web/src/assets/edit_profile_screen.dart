@@ -763,7 +763,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _label('Jurusan Prodi'),
+                    _label('Prodi'),
                     DropdownButtonFormField<String>(
                       key: const Key('dropdown_study_program'),
                       value: _studyProgram,

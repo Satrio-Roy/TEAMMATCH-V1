@@ -40,6 +40,30 @@ class ApiProjectRepository implements ProjectRepository {
       projects = projects.where((p) => p.category == category).toList();
     }
 
+    if (studyProgram != null &&
+        studyProgram.trim().isNotEmpty &&
+        studyProgram != 'Semua') {
+      final targetProg = studyProgram.trim().toUpperCase();
+      projects = projects.where((p) {
+        final inTargets = p.targetPrograms.any(
+          (tp) => tp.trim().toUpperCase() == targetProg,
+        );
+        final inProdi = (p.prodi ?? '')
+            .split(',')
+            .map((s) => s.trim().toUpperCase())
+            .contains(targetProg);
+        final inOwner =
+            (p.ownerStudyProgram ?? '').trim().toUpperCase() == targetProg;
+        return inTargets || inProdi || inOwner;
+      }).toList();
+    }
+
+    if (cohort != null) {
+      projects = projects.where((p) {
+        return p.targetCohorts.contains(cohort) || p.ownerCohortYear == cohort;
+      }).toList();
+    }
+
     if (status != null) {
       projects = projects.where((p) => p.status == status).toList();
     }

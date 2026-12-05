@@ -831,7 +831,7 @@ class ProjectCard extends StatelessWidget {
             ),
             const SizedBox(width: 5),
             const Text(
-              'Belum Penuh',
+              'Buka',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
