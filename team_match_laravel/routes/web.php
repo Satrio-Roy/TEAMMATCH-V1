@@ -52,6 +52,9 @@ Route::get('/download-aplikasi', function () {
 
     return response()->download($path, 'TeamMatch-Mobile.apk', [
         'Content-Type' => 'application/vnd.android.package-archive',
+        'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+        'Pragma' => 'no-cache',
+        'Expires' => '0',
     ]);
 })->name('download.apk');
 

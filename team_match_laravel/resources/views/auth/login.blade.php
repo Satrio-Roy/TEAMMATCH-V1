@@ -398,9 +398,13 @@
             </div>
 
             <!-- Dapatkan Aplikasi -->
+            @php
+                $apkPath = public_path('downloads/teammatch-mobile.apk');
+                $apkVer = file_exists($apkPath) ? filemtime($apkPath) : time();
+            @endphp
             <div style="margin-top: 12px; text-align: center; position: relative; z-index: 1;">
                 <a
-                    href="{{ route('download.apk') }}"
+                    href="{{ route('download.apk', ['v' => $apkVer]) }}"
                     download="TeamMatch-Mobile.apk"
                     style="color: #2563EB; font-size: 12px; font-weight: 600; text-decoration: none;"
                     onmouseover="this.style.textDecoration='underline';"
