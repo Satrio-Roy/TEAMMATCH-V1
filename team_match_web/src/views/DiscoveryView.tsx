@@ -102,7 +102,7 @@ export const DiscoveryView: React.FC = () => {
       >
         <div>
           <h1 style={{ fontSize: '26px', fontWeight: 800, letterSpacing: '-0.5px' }}>
-            Jelajah Lowongan Proyek 
+            Jelajah Lowongan Proyek
           </h1>
           <p style={{ fontSize: '13.5px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
             Temukan dan bergabunglah dengan tim proyek mata kuliah yang sesuai kompetensi Anda
