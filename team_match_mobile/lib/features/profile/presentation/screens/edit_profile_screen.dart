@@ -97,6 +97,39 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     _skills = List.from(widget.profile.skills);
     _portfolioLinks = List.from(widget.profile.portfolioLinks);
     _portfolioItems = List.from(widget.profile.portfolioItems);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncLatestProfileFromServer();
+    });
+  }
+
+  Future<void> _syncLatestProfileFromServer() async {
+    if (!mounted) return;
+    AuthProvider? authProv;
+    try {
+      authProv = context.read<AuthProvider>();
+    } catch (_) {
+      return;
+    }
+    final fresh = await authProv.refreshCurrentProfile();
+    if (!mounted || fresh == null || fresh.id != widget.profile.id) return;
+    setState(() {
+      _bioController.text = fresh.bio;
+      if (AppConstants.studyPrograms.contains(fresh.studyProgram)) {
+        _studyProgram = fresh.studyProgram;
+      }
+      final clampedGpa = fresh.gpa.clamp(0.0, 4.0);
+      _selectedGpa = double.parse(clampedGpa.toStringAsFixed(2));
+      if (AppConstants.availabilityOptions.contains(fresh.availability)) {
+        _availability = fresh.availability;
+      }
+      _skills = List<String>.from(fresh.skills);
+      _portfolioLinks = List<String>.from(fresh.portfolioLinks);
+      _portfolioItems = List<PortfolioItem>.from(fresh.portfolioItems);
+      if (fresh.avatarUrl != null && fresh.avatarUrl!.isNotEmpty) {
+        _avatarUrl = fresh.avatarUrl;
+      }
+    });
   }
 
   @override
@@ -780,12 +813,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     DropdownButtonFormField<String>(
                       key: const Key('dropdown_study_program'),
                       value: _studyProgram,
+                      isExpanded: true,
                       decoration: _dropdownDecoration(),
                       items: AppConstants.studyPrograms.map((prog) {
                         return DropdownMenuItem<String>(
                           value: prog,
                           child: Text(
                             AppConstants.getStudyProgramLabel(prog),
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               fontSize: 13,
@@ -815,6 +850,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     DropdownButtonFormField<double>(
                       key: const Key('dropdown_gpa'),
                       value: _selectedGpa,
+                      isExpanded: true,
                       menuMaxHeight: 320,
                       decoration: _dropdownDecoration(),
                       items: _gpaOptions.map((gpa) {
@@ -849,6 +885,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     DropdownButtonFormField<String>(
                       key: const Key('dropdown_availability'),
                       value: _availability,
+                      isExpanded: true,
                       decoration: _dropdownDecoration(),
                       items: AppConstants.availabilityOptions.map((opt) {
                         final lower = opt.toLowerCase();

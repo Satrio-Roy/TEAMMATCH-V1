@@ -15,9 +15,18 @@ class SavedProjectsScreen extends StatefulWidget {
 }
 
 class _SavedProjectsScreenState extends State<SavedProjectsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _refreshSavedProjects();
+    });
+  }
+
   Future<void> _refreshSavedProjects() async {
     if (!mounted) return;
-    final studentId = context.read<AuthProvider>().currentProfile?.id;
+    final authProv = context.read<AuthProvider>();
+    final studentId = authProv.currentUser?.id ?? authProv.currentProfile?.id;
     if (studentId != null && studentId.isNotEmpty) {
       await context.read<ProjectProvider>().fetchSavedProjects(studentId);
     }

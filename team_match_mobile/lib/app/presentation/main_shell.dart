@@ -198,8 +198,20 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     setState(() {
       _currentIndex = index;
     });
+    final studentId = _resolveStudentId();
     if (index == 0) {
       _loadRecommendations();
+    } else if (index == 1) {
+      context.read<ProjectProvider>().fetchProjects();
+      if (studentId != null && studentId.isNotEmpty) {
+        context.read<ProjectProvider>().fetchSavedProjects(studentId);
+      }
+    } else if (index == 3) {
+      context.read<AuthProvider>().refreshCurrentProfile();
+      if (studentId != null && studentId.isNotEmpty) {
+        context.read<ProjectProvider>().fetchSavedProjects(studentId);
+        context.read<ProjectProvider>().fetchUserProjects(studentId);
+      }
     }
   }
 

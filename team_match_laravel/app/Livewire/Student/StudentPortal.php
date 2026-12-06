@@ -128,7 +128,7 @@ class StudentPortal extends Component
     public $editAvatarFile = null;
     public string $editBio = '';
     public string $editProdi = 'TRI';
-    public string $editAvailability = 'Tersedia (Siap Bergabung)';
+    public string $editAvailability = 'Tersedia';
     public string $editGpa = '3.50';
     public array $editSelectedSkills = [];
     public string $editExternalLinks = '';
@@ -915,17 +915,17 @@ class StudentPortal extends Component
     // Profile Edit
     public function openEditProfileModal()
     {
-        $curr = Student::find($this->currentStudentId);
+        $curr = Student::with(['user', 'profile'])->find($this->currentStudentId);
         $this->editBio = $curr->bio ?? '';
         $this->editProdi = $curr->prodi ?? 'TRI';
 
         $avail = $curr->availability ?? 'Tersedia';
         if (str_contains(strtolower($avail), 'sibuk')) {
-            $this->editAvailability = 'Sibuk (Fokus Proyek Lain)';
+            $this->editAvailability = 'Sibuk';
         } elseif (str_contains(strtolower($avail), 'diskusi') || str_contains(strtolower($avail), 'terbatas')) {
-            $this->editAvailability = 'Terbuka untuk Diskusi';
+            $this->editAvailability = 'Terbatas';
         } else {
-            $this->editAvailability = 'Tersedia (Siap Bergabung)';
+            $this->editAvailability = 'Tersedia';
         }
 
         $this->editGpa = number_format($curr->gpa ?? 3.50, 2, '.', '');

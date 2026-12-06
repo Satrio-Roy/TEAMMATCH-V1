@@ -217,9 +217,30 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   };
 
   const updateProfile = (updated: Partial<StudentProfile>) => {
+    const merged = { ...currentProfile, ...updated };
     setAllProfiles((prev) =>
-      prev.map((p) => (p.id === currentProfile.id ? { ...p, ...updated } : p))
+      prev.map((p) => (p.id === currentProfile.id ? merged : p))
     );
+    // Sinkronkan ke API Laravel PostgreSQL agar status ketersediaan & profil sama di Web dan Mobile
+    if (/^\d+$/.test(String(currentProfile.id))) {
+      fetch(`http://127.0.0.1:8000/api/mahasiswa/${encodeURIComponent(currentProfile.id)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          bio: merged.bio,
+          jurusan: merged.studyProgram,
+          study_program: merged.studyProgram,
+          keahlian: merged.skills,
+          skills: merged.skills,
+          ketersediaan: merged.availability,
+          availability: merged.availability,
+          ipk: merged.gpa,
+          gpa: merged.gpa,
+          tautan: merged.portfolioLinks,
+          portfolio_links: merged.portfolioLinks,
+        }),
+      }).catch(() => {});
+    }
     showToast('Profil berhasil diperbarui!');
   };
 
@@ -276,6 +297,16 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         return [...prev, projectId];
       }
     });
+    if (/^\d+$/.test(String(currentProfile.id)) && /^\d+$/.test(String(projectId))) {
+      fetch(`http://127.0.0.1:8000/api/proyek/${encodeURIComponent(projectId)}/bookmark`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          user_id: currentProfile.id,
+          student_id: currentProfile.id,
+        }),
+      }).catch(() => {});
+    }
   };
 
   const createProject = (newProjectData: Omit<Project, 'id' | 'createdAt' | 'ownerId'>) => {

@@ -209,6 +209,24 @@ class AuthProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<StudentProfile?> refreshCurrentProfile() async {
+    if (_currentUser == null) return _currentProfile;
+    try {
+      final freshProfile = await _profileRepository.getProfileById(
+        _currentUser!.studentProfileId,
+      );
+      if (freshProfile != null) {
+        _currentProfile = freshProfile;
+        try {
+          await SessionVault.saveProfile(jsonEncode(freshProfile.toJson()));
+        } catch (_) {}
+        notifyListeners();
+        return freshProfile;
+      }
+    } catch (_) {}
+    return _currentProfile;
+  }
+
   void updateCurrentProfile(StudentProfile profile) {
     _currentProfile = profile;
     SessionVault.saveProfile(jsonEncode(profile.toJson()));

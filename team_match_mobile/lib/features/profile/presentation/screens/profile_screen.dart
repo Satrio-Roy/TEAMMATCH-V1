@@ -28,6 +28,29 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   int _selectedSubTab = 0; // 0 = Tentang Diri, 1 = Portofolio & Simpanan
 
+  Future<void> _syncProfileAndSaved() async {
+    if (!mounted) return;
+    final authProv = context.read<AuthProvider>();
+    final projectProv = context.read<ProjectProvider>();
+    await authProv.refreshCurrentProfile();
+    if (!mounted) return;
+    final studentId = authProv.currentUser?.id ?? authProv.currentProfile?.id;
+    if (studentId != null && studentId.isNotEmpty) {
+      await Future.wait([
+        projectProv.fetchSavedProjects(studentId),
+        projectProv.fetchUserProjects(studentId),
+      ]);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncProfileAndSaved();
+    });
+  }
+
   Future<void> _handleLogout() async {
     final confirmed = await ConfirmDialog.show(
       context,
@@ -195,9 +218,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         backgroundColor: Colors.transparent,
         body: SafeArea(
           bottom: false,
-          child: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
+          child: RefreshIndicator(
+            onRefresh: _syncProfileAndSaved,
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 110),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -337,6 +364,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 else
                   _buildPortfolioTab(student),
               ],
+            ),
             ),
           ),
         ),

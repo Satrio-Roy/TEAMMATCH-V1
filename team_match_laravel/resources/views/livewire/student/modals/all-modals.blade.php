@@ -1021,9 +1021,9 @@
                     <div>
                         <label style="font-size: 13px; font-weight: 700; color: #0F172A; display: block; margin-bottom: 6px;">Status Ketersediaan Waktu:</label>
                         <select wire:model="editAvailability" class="input-field" style="border: 1px solid #E2E8F0; border-radius: 12px; padding: 9px 12px; width: 100%; height: 42px; background: #FFFFFF; font-size: 13px; color: #1E293B; box-sizing: border-box;">
-                            <option value="Tersedia (Siap Bergabung)">Tersedia (Siap Bergabung)</option>
-                            <option value="Sibuk (Fokus Proyek Lain)">Sibuk (Fokus Proyek Lain)</option>
-                            <option value="Terbuka untuk Diskusi">Terbuka untuk Diskusi</option>
+                            <option value="Tersedia">Tersedia</option>
+                            <option value="Terbatas">Terbatas</option>
+                            <option value="Sibuk">Sibuk</option>
                         </select>
                     </div>
                 </div>
