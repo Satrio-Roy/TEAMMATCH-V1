@@ -131,7 +131,7 @@
                                 style="width: 100%; justify-content: center; font-size: 13px; font-weight: 700; height: 42px; background-color: #E2E8F0; color: #64748B; border: none; border-radius: 999px; cursor: not-allowed;"
                             >
                                 <i data-lucide="hourglass" style="width: 15px; height: 15px; color: #2563EB;"></i>
-                                <span>Status Pengajuan: Menunggu</span>
+                                <span>Status Undangan: Menunggu</span>
                             </button>
 
                             <button
@@ -139,7 +139,7 @@
                                 wire:click="cancelJoinRequest('{{ $pendingApply->id }}')"
                                 style="margin-top: 10px; background: transparent; border: none; color: #2563EB; font-size: 13px; font-weight: 700; cursor: pointer; padding: 4px 10px;"
                             >
-                                Batalkan Pengajuan
+                                Batalkan Undangan
                             </button>
                         </div>
                     @else
@@ -793,7 +793,7 @@
                             @if($modalPending)
                                 <button type="button" disabled class="btn btn-sm btn-outline" style="background-color: #FEF3C7; border-color: #FDE68A; color: #92400E; cursor: not-allowed;">
                                     <i data-lucide="clock" style="width: 14px; height: 14px;"></i>
-                                    <span>Status Pengajuan: Menunggu</span>
+                                    <span>Status Undangan: Menunggu</span>
                                 </button>
                             @elseif($modalAccepted)
                                 <button type="button" disabled class="btn btn-sm btn-outline" style="opacity: 0.7; cursor: not-allowed;">
@@ -819,7 +819,7 @@
      ========================================== -->
 @if($selectedCandidateId)
     @php
-        $cand = \App\Models\Student::find($selectedCandidateId);
+        $cand = \App\Models\Student::with(['user', 'profile'])->find($selectedCandidateId);
     @endphp
     @if($cand)
         <div class="modal-overlay" wire:click.self="closeAllModals">
@@ -946,7 +946,7 @@
                     @elseif($candPending)
                         <button type="button" disabled class="btn btn-sm btn-outline" style="font-size: 12px; background-color: #FEF3C7; border-color: #FDE68A; color: #92400E; cursor: not-allowed;">
                             <i data-lucide="clock" style="width: 14px; height: 14px;"></i>
-                            <span>Status Pengajuan: Menunggu</span>
+                            <span>Status Undangan: Menunggu</span>
                         </button>
                     @else
                         <button

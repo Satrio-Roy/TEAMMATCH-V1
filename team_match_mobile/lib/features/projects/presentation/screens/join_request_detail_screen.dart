@@ -61,7 +61,7 @@ class _JoinRequestDetailScreenState extends State<JoinRequestDetailScreen> {
                 cohortYear: 2022,
                 bio: 'Mahasiswa aktif berkolaborasi.',
                 skills: const ['Kolaborator'],
-                interests: const ['PJBL'],
+                interests: const ['Kolaborasi Proyek'],
                 createdAt: DateTime.now(),
                 updatedAt: DateTime.now(),
               ),
@@ -93,7 +93,7 @@ class _JoinRequestDetailScreenState extends State<JoinRequestDetailScreen> {
         cohortYear: 2022,
         bio: 'Profil mahasiswa pelamar tim proyek.',
         skills: const ['Flutter', 'Problem Solving'],
-        interests: const ['PJBL', 'Sistem Informasi'],
+        interests: const ['Kolaborasi Proyek', 'Sistem Informasi'],
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );
@@ -605,7 +605,7 @@ class _JoinRequestDetailScreenState extends State<JoinRequestDetailScreen> {
             ),
             const SizedBox(height: 16),
 
-            // 2. Section Detail Proyek PJBL (seperti di Jelajah)
+            // 2. Section Detail Proyek  (seperti di Jelajah)
             Card(
               elevation: 0,
               shape: RoundedRectangleBorder(
@@ -631,7 +631,7 @@ class _JoinRequestDetailScreenState extends State<JoinRequestDetailScreen> {
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
-                            project?.category ?? 'PJBL',
+                            project?.category ?? 'Umum',
                             style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
@@ -685,7 +685,7 @@ class _JoinRequestDetailScreenState extends State<JoinRequestDetailScreen> {
                     const SizedBox(height: 6),
                     Text(
                       project?.description ??
-                          'Deskripsi proyek tim terpadu PJBL.',
+                          'Deskripsi proyek tim terpadu.',
                       style: const TextStyle(
                         fontSize: 13,
                         color: AppColors.textSecondary,

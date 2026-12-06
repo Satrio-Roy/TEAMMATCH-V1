@@ -195,7 +195,7 @@
                         <div class="tm-card tm-card-blue-stroke" style="padding: 20px; background-color: #FFFFFF;">
                             <div style="display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
                                 <div>
-                                    <span class="badge badge-sky" style="font-size: 10.5px; margin-bottom: 4px;">{{ $req->project->category ?? 'PJBL' }}</span>
+                                    <span class="badge badge-sky" style="font-size: 10.5px; margin-bottom: 4px;">{{ $req->project->category ?? 'Umum' }}</span>
                                     <h4 style="font-size: 16px; font-weight: 800; color: var(--color-text-primary);">
                                         {{ $req->project->title ?? 'Proyek' }}
                                     </h4>

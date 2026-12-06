@@ -103,7 +103,7 @@ export const Navbar: React.FC = () => {
                   className="badge badge-primary"
                   style={{ fontSize: '10px', padding: '2px 6px' }}
                 >
-                  PJBL
+                  Mahasiswa
                 </span>
               </div>
               <div

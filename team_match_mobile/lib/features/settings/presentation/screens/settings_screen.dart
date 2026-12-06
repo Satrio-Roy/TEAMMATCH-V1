@@ -381,7 +381,7 @@ class SettingsScreen extends StatelessWidget {
                                 ),
                               ),
                               Text(
-                                'Versi 1.0.0-pjbl (Flutter + Provider)',
+                                'Versi 1.0.0 (Flutter + Provider)',
                                 style: TextStyle(
                                   fontSize: 11,
                                   color: AppColors.textMuted,

@@ -137,6 +137,78 @@ class SawCalculationService
     }
 
     /**
+     * Memeriksa apakah sebuah item portofolio berhak dihitung dalam skor SAW.
+     * - Terverifikasi (verified/terverifikasi/approved) -> TERHITUNG
+     * - Menunggu verifikasi (pending/menunggu) -> TERHITUNG
+     * - Revisi / Ditolak (revision/revisi/revision_required/needs_revision/perlu_revisi/rejected/ditolak) -> TIDAK TERHITUNG
+     */
+    public static function isPortfolioCountedInSaw(?string $status): bool
+    {
+        $normalized = strtolower(trim((string) ($status ?? '')));
+        if ($normalized === '') {
+            return true;
+        }
+
+        if (in_array($normalized, [
+            'revision',
+            'revisi',
+            'revision_required',
+            'needs_revision',
+            'perlu_revisi',
+            'rejected',
+            'ditolak',
+        ], true)) {
+            return false;
+        }
+
+        return in_array($normalized, [
+            'verified',
+            'terverifikasi',
+            'approved',
+            'pending',
+            'menunggu',
+        ], true);
+    }
+
+    /**
+     * Menghitung jumlah portofolio yang memenuhi syarat SAW (terverifikasi + menunggu verifikasi, mengecualikan revisi).
+     */
+    public static function countEligiblePortfolios(mixed $portfolioItems): int
+    {
+        if (is_string($portfolioItems)) {
+            $portfolioItems = json_decode($portfolioItems, true) ?: [];
+        }
+        if (!is_array($portfolioItems)) {
+            return 0;
+        }
+
+        $count = 0;
+        foreach ($portfolioItems as $item) {
+            if (is_array($item)) {
+                $status = $item['verification_status']
+                    ?? $item['verificationStatus']
+                    ?? $item['status']
+                    ?? 'menunggu';
+                if (self::isPortfolioCountedInSaw((string) $status)) {
+                    $count++;
+                }
+            } elseif (is_object($item)) {
+                $status = $item->verification_status
+                    ?? $item->verificationStatus
+                    ?? $item->status
+                    ?? 'menunggu';
+                if (self::isPortfolioCountedInSaw((string) $status)) {
+                    $count++;
+                }
+            } elseif (is_string($item) && trim($item) !== '') {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
+    /**
      * Menghitung nilai mentah (x_ij) kriteria Portofolio berdasarkan jumlah portofolio (aturan tangga).
      * Skala diseragamkan 0.00 - 1.00 sesuai kriteria SAW lainnya.
      * Asumsi: 5 atau lebih portofolio bernilai 1.00. Jumlah negatif atau null dianggap 0.00.
@@ -200,12 +272,8 @@ class SawCalculationService
             default => 0.5,
         };
 
-        // 4. C4: Portofolio (Experience) — aturan tangga berdasarkan jumlah seluruh portofolio
-        $portfolioItems = $candidate->portfolio_items ?? [];
-        if (is_string($portfolioItems)) {
-            $portfolioItems = json_decode($portfolioItems, true) ?: [];
-        }
-        $portfolioCount = is_array($portfolioItems) ? count($portfolioItems) : 0;
+        // 4. C4: Portofolio (Experience) — hanya menghitung portofolio terverifikasi & menunggu verifikasi (revisi tidak dihitung)
+        $portfolioCount = self::countEligiblePortfolios($candidate->portfolio_items ?? []);
         $experienceScore = self::portfolioScore($portfolioCount);
 
         // 5. C5: IPK (GPA)

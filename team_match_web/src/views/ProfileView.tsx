@@ -387,7 +387,7 @@ export const ProfileView: React.FC = () => {
             </div>
 
             <h3 style={{ fontSize: '15px', fontWeight: 800, marginBottom: '8px', color: 'var(--color-text-primary)' }}>
-              Informasi Akademik & PJBL
+              Informasi Akademik
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <div style={{ padding: '10px', backgroundColor: '#F8FAFC', borderRadius: '10px', border: '1px solid #E2E8F0' }}>
@@ -452,12 +452,32 @@ export const ProfileView: React.FC = () => {
               </div>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '16px' }}>
-                {portfolioItems.map((item) => (
+                {portfolioItems.map((item) => {
+                  const st = (item.verificationStatus || '').toLowerCase();
+                  const isVerified = st === 'verified' || st === 'terverifikasi';
+                  const isRevision = st === 'revision' || st === 'revisi' || st === 'rejected' || st === 'ditolak';
+                  const isPending = st === 'pending' || st === 'menunggu';
+                  const cardBorder = isVerified
+                    ? '#A7F3D0'
+                    : isRevision
+                    ? '#FECACA'
+                    : isPending
+                    ? '#FDE68A'
+                    : '#BFDBFE';
+                  const accentColor = isVerified
+                    ? '#059669'
+                    : isRevision
+                    ? '#DC2626'
+                    : isPending
+                    ? '#D97706'
+                    : 'var(--color-primary)';
+                  return (
                   <div
                     key={item.id}
-                    className="tm-card tm-card-interactive tm-card-blue-stroke"
+                    className="tm-card tm-card-interactive"
                     style={{
                       backgroundColor: '#FFFFFF',
+                      border: `1.5px solid ${cardBorder}`,
                       overflow: 'hidden',
                       display: 'flex',
                       flexDirection: 'column',
@@ -582,12 +602,13 @@ export const ProfileView: React.FC = () => {
                     </div>
 
                     <div style={{ padding: '12px 16px', borderTop: '1px solid #F1F5F9', display: 'flex', justifyContent: 'flex-end' }}>
-                      <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-primary)' }}>
+                      <span style={{ fontSize: '12px', fontWeight: 700, color: accentColor }}>
                         Lihat Sertifikat &rarr;
                       </span>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>

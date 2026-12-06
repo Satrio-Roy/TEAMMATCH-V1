@@ -1,66 +1,69 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../../app/router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_smart_image.dart';
 import '../../../../core/widgets/availability_badge.dart';
 import '../../../../core/widgets/skill_chip.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
-import '../../../chat/presentation/providers/chat_provider.dart';
 import '../../../profile/domain/models/student_profile.dart';
+import '../../../profile/presentation/providers/profile_provider.dart';
 import '../../../profile/presentation/widgets/portfolio_card.dart';
 import '../../../projects/domain/models/project_invitation.dart';
 import '../../../projects/presentation/providers/invitation_provider.dart';
 import '../../../projects/presentation/providers/project_provider.dart';
 import '../../../projects/presentation/widgets/invite_candidate_modal.dart';
 
-class CandidateProfileScreen extends StatelessWidget {
+class CandidateProfileScreen extends StatefulWidget {
   final StudentProfile candidate;
 
   const CandidateProfileScreen({super.key, required this.candidate});
 
-  void _handleStartChat(BuildContext context) async {
-    final authProv = context.read<AuthProvider>();
-    final chatProv = context.read<ChatProvider>();
-    final currentStudentId =
-        authProv.currentUser?.id ?? authProv.currentProfile?.id;
+  @override
+  State<CandidateProfileScreen> createState() => _CandidateProfileScreenState();
+}
 
-    if (currentStudentId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Sesi pengguna belum siap. Silakan login kembali untuk mengirim pesan.',
-          ),
-          backgroundColor: AppColors.error,
-        ),
-      );
+class _CandidateProfileScreenState extends State<CandidateProfileScreen> {
+  late StudentProfile _candidate;
+  bool _isRefreshing = false;
+  bool _avatarLoadFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _candidate = widget.candidate;
+    _refreshCandidateProfile();
+  }
+
+  Future<void> _refreshCandidateProfile() async {
+    ProfileProvider? profileProv;
+    try {
+      profileProv = context.read<ProfileProvider>();
+    } catch (_) {
       return;
     }
 
+    if (mounted) {
+      setState(() => _isRefreshing = true);
+    }
     try {
-      await chatProv.openChatWith(
-        currentUserId: currentStudentId,
-        otherUserId: candidate.id,
-      );
-      if (context.mounted) {
-        Navigator.of(context).pushNamed(AppRoutes.chatRoom);
+      final fresh = await profileProv.getProfileById(widget.candidate.id);
+      if (mounted && fresh != null) {
+        setState(() {
+          _candidate = fresh;
+          _avatarLoadFailed = false;
+        });
       }
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Gagal memulai percakapan privat.'),
-            backgroundColor: AppColors.error,
-          ),
-        );
+    } finally {
+      if (mounted) {
+        setState(() => _isRefreshing = false);
       }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final candidate = _candidate;
     final isBusy = candidate.availability.trim().toLowerCase() == 'sibuk';
     final invProv = context.watch<InvitationProvider>();
     final projectProv = context.watch<ProjectProvider>();
@@ -88,7 +91,7 @@ class CandidateProfileScreen extends StatelessWidget {
     final inviteLabel = hasAcceptedInvite
         ? 'Sudah Bergabung di Tim'
         : showPendingState
-        ? 'Status Pengajuan: Menunggu'
+        ? 'Status Undangan: Menunggu'
         : isBusy
         ? 'Tidak Menerima Ajakan'
         : 'Ajukan Undangan Kolaborasi';
@@ -108,71 +111,68 @@ class CandidateProfileScreen extends StatelessWidget {
           elevation: 0,
           title: const Text('Profil Kandidat'),
         ),
-        bottomNavigationBar: SafeArea(
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(
-              color: AppColors.surface,
-              border: Border(top: BorderSide(color: AppColors.border)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                AppButton(
-                  key: const Key('candidate_profile_invite_button'),
-                  label: inviteLabel,
-                  icon: inviteIcon,
-                  variant: disableInvite
-                      ? AppButtonVariant.outline
-                      : AppButtonVariant.primary,
-                  onPressed: disableInvite
-                      ? null
-                      : () =>
-                          showInviteCandidateModal(context, candidate: candidate),
-                ),
-                if (showPendingState && pendingInv != null) ...[
-                  const SizedBox(height: 6),
-                  TextButton(
-                    onPressed: () async {
-                      final messenger = ScaffoldMessenger.of(context);
-                      final ok = await context
-                          .read<InvitationProvider>()
-                          .cancelInvitation(pendingInv.id);
-                      if (ok) {
-                        messenger.showSnackBar(
-                          const SnackBar(
-                            content: Text('Pengajuan undangan dibatalkan.'),
+        bottomNavigationBar: Container(
+          decoration: const BoxDecoration(
+            color: AppColors.surface,
+            border: Border(top: BorderSide(color: AppColors.border)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  AppButton(
+                    key: const Key('candidate_profile_invite_button'),
+                    label: inviteLabel,
+                    icon: inviteIcon,
+                    variant: disableInvite
+                        ? AppButtonVariant.outline
+                        : AppButtonVariant.primary,
+                    onPressed: disableInvite
+                        ? null
+                        : () => showInviteCandidateModal(
+                            context,
+                            candidate: candidate,
                           ),
-                        );
-                      }
-                    },
-                    style: TextButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 4,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: const Text(
-                      'Batalkan Pengajuan',
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
                   ),
+                  if (showPendingState && pendingInv != null) ...[
+                    const SizedBox(height: 6),
+                    TextButton(
+                      onPressed: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final ok = await context
+                            .read<InvitationProvider>()
+                            .cancelInvitation(pendingInv.id);
+                        if (ok) {
+                          messenger.showSnackBar(
+                            const SnackBar(
+                              content: Text('Pengajuan undangan dibatalkan.'),
+                            ),
+                          );
+                        }
+                      },
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.primary,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: const Text(
+                        'Batalkan Pengajuan',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ],
                 ],
-                const SizedBox(height: 10),
-                AppButton(
-                  label:
-                      'Kirim Pesan Privat ke ${candidate.fullName.split(' ').first}',
-                  icon: Icons.chat_bubble_outline_rounded,
-                  variant: AppButtonVariant.secondary,
-                  onPressed: () => _handleStartChat(context),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -192,26 +192,40 @@ class CandidateProfileScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(20),
                   child: Row(
                     children: [
-                      CircleAvatar(
-                        radius: 36,
-                        backgroundColor: AppColors.primaryPale,
-                        backgroundImage: (candidate.avatarUrl != null && candidate.avatarUrl!.isNotEmpty)
-                            ? AppImageHelper.getImageProvider(candidate.avatarUrl)
-                            : null,
-                        child: (candidate.avatarUrl == null ||
-                                candidate.avatarUrl!.isEmpty ||
-                                AppImageHelper.getImageProvider(candidate.avatarUrl) == null)
-                            ? Text(
-                                candidate.fullName.isNotEmpty
-                                    ? candidate.fullName[0]
-                                    : 'K',
-                                style: const TextStyle(
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.bold,
-                                  color: AppColors.primary,
-                                ),
-                              )
-                            : null,
+                      Builder(
+                        builder: (context) {
+                          final imageProvider = !_avatarLoadFailed &&
+                                  candidate.avatarUrl != null &&
+                                  candidate.avatarUrl!.isNotEmpty
+                              ? AppImageHelper.getImageProvider(
+                                  candidate.avatarUrl,
+                                )
+                              : null;
+                          return CircleAvatar(
+                            radius: 36,
+                            backgroundColor: AppColors.primaryPale,
+                            backgroundImage: imageProvider,
+                            onBackgroundImageError: imageProvider != null
+                                ? (_, _) {
+                                    if (mounted && !_avatarLoadFailed) {
+                                      setState(() => _avatarLoadFailed = true);
+                                    }
+                                  }
+                                : null,
+                            child: imageProvider == null
+                                ? Text(
+                                    candidate.fullName.isNotEmpty
+                                        ? candidate.fullName[0].toUpperCase()
+                                        : 'K',
+                                    style: const TextStyle(
+                                      fontSize: 28,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.primary,
+                                    ),
+                                  )
+                                : null,
+                          );
+                        },
                       ),
                       const SizedBox(width: 16),
                       Expanded(
@@ -303,44 +317,83 @@ class CandidateProfileScreen extends StatelessWidget {
               const SizedBox(height: 16),
 
               // Bio
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Bio / Deskripsi',
-                        style: AppTypography.headingMedium,
-                      ),
-                      const SizedBox(height: 8),
-                      Text(candidate.bio, style: AppTypography.bodyMedium),
-                    ],
+              SizedBox(
+                width: double.infinity,
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Bio / Deskripsi',
+                          style: AppTypography.headingMedium,
+                        ),
+                        const SizedBox(height: 8),
+                        if (_isRefreshing && candidate.bio.trim().isEmpty)
+                          const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        else if (candidate.bio.trim().isNotEmpty)
+                          Text(
+                            candidate.bio.trim(),
+                            style: AppTypography.bodyMedium,
+                          )
+                        else
+                          Text(
+                            'Belum ada bio / deskripsi.',
+                            style: AppTypography.bodyMedium.copyWith(
+                              color: AppColors.textSecondary,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
               const SizedBox(height: 16),
 
               // Skills
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Keahlian (Skills)',
-                        style: AppTypography.headingMedium,
-                      ),
-                      const SizedBox(height: 10),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: candidate.skills.map((s) {
-                          return SkillChip(label: s, isSelected: true);
-                        }).toList(),
-                      ),
-                    ],
+              SizedBox(
+                width: double.infinity,
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Keahlian (Skills)',
+                          style: AppTypography.headingMedium,
+                        ),
+                        const SizedBox(height: 10),
+                        if (_isRefreshing && candidate.skills.isEmpty)
+                          const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        else if (candidate.skills.isNotEmpty)
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: candidate.skills.map((s) {
+                              return SkillChip(label: s, isSelected: true);
+                            }).toList(),
+                          )
+                        else
+                          Text(
+                            'Belum ada keahlian yang ditambahkan.',
+                            style: AppTypography.bodyMedium.copyWith(
+                              color: AppColors.textSecondary,
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),

@@ -200,7 +200,26 @@ export const CandidateProfileModal: React.FC = () => {
                 Sertifikat & Portofolio Resmi ({selectedCandidate.portfolioItems.length})
               </h4>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {selectedCandidate.portfolioItems.map((item) => (
+                {selectedCandidate.portfolioItems.map((item) => {
+                  const st = (item.verificationStatus || '').toLowerCase();
+                  const isVerified = st === 'verified' || st === 'terverifikasi';
+                  const isRevision = st === 'revision' || st === 'revisi' || st === 'rejected' || st === 'ditolak';
+                  const isPending = st === 'pending' || st === 'menunggu';
+                  const cardBg = isVerified
+                    ? '#ECFDF5'
+                    : isRevision
+                    ? '#FEF2F2'
+                    : isPending
+                    ? '#FFFBEB'
+                    : 'var(--color-surface-variant)';
+                  const cardBorder = isVerified
+                    ? '#A7F3D0'
+                    : isRevision
+                    ? '#FECACA'
+                    : isPending
+                    ? '#FDE68A'
+                    : 'var(--color-border)';
+                  return (
                   <div
                     key={item.id}
                     style={{
@@ -209,8 +228,8 @@ export const CandidateProfileModal: React.FC = () => {
                       gap: '12px',
                       padding: '10px',
                       borderRadius: '10px',
-                      backgroundColor: 'var(--color-surface-variant)',
-                      border: '1px solid var(--color-border)',
+                      backgroundColor: cardBg,
+                      border: `1.5px solid ${cardBorder}`,
                     }}
                   >
                     <img
@@ -227,7 +246,8 @@ export const CandidateProfileModal: React.FC = () => {
                       </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}

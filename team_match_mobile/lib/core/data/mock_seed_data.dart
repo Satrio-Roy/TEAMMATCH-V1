@@ -83,7 +83,7 @@ class MockSeedData {
       studyProgram: 'Sistem Informasi',
       cohortYear: 2022,
       bio:
-          'Spesialis analisis kebutuhan sistem, pemodelan proses bisnis, Scrum/Agile, dan product management untuk PJBL kampus.',
+          'Spesialis analisis kebutuhan sistem, pemodelan proses bisnis, Scrum/Agile, dan product management untuk proyek kampus.',
       skills: [
         'System Analysis',
         'Project Management',
@@ -228,7 +228,7 @@ class MockSeedData {
     Project(
       id: 'proj-2',
       ownerId: 'student-2',
-      title: 'Aplikasi Manajemen PJBL & Matching Tim Kampus',
+      title: 'Aplikasi Manajemen Proyek & Matching Tim Kampus',
       description:
           'Solusi mobile terpadu bagi mahasiswa untuk membentuk tim proyek mata kuliah berbasis kecocokan kriteria kompetensi dan minat studi.',
       category: 'EdTech',
@@ -414,7 +414,7 @@ class MockSeedData {
         conversationId: 'conv-1',
         senderId: 'student-2',
         body:
-            'Bagus sekali! Nanti sore kita bahas jadwal pembagian modul proyek PJBL ya.',
+            'Bagus sekali! Nanti sore kita bahas jadwal pembagian modul proyek ya.',
         sentAt: DateTime(2026, 2, 14, 16, 20),
         localStatus: MessageStatus.read,
       ),
@@ -451,7 +451,7 @@ class MockSeedData {
       conversationId: 'conv-1',
       senderId: 'student-2',
       body:
-          'Bagus sekali! Nanti sore kita bahas jadwal pembagian modul proyek PJBL ya.',
+          'Bagus sekali! Nanti sore kita bahas jadwal pembagian modul proyek ya.',
       sentAt: DateTime(2026, 2, 14, 16, 20),
       localStatus: MessageStatus.read,
     ),

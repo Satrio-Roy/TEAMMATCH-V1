@@ -194,7 +194,7 @@ class _MyProjectsScreenState extends State<MyProjectsScreen>
         icon: Icons.folder_open_rounded,
         title: 'Belum Ada Proyek Inisiasi',
         message:
-            'Anda belum membuat lowongan proyek PJBL. Inisiasi proyek baru dan rekrut rekan tim.',
+            'Anda belum membuat lowongan proyek. Inisiasi proyek baru dan rekrut rekan tim.',
         actionLabel: 'Buat Proyek Baru',
         onAction: () {
           Navigator.of(

@@ -492,7 +492,7 @@ class StudentPortal extends Component
         if ($existing) {
             $msg = $existing->status === 'diterima'
                 ? 'Mahasiswa ini sudah menjadi anggota tim proyek tersebut.'
-                : 'Undangan sudah dikirim (Status Pengajuan: Menunggu). Tunggu diterima atau ditolak sebelum mengajukan kembali.';
+                : 'Undangan sudah dikirim (Status Undangan: Menunggu). Tunggu diterima atau ditolak sebelum mengajukan kembali.';
             $this->showToast($msg, 'warning');
             $this->inviteCandidateTargetId = null;
             return;
@@ -1485,7 +1485,10 @@ class StudentPortal extends Component
         }
 
         if ($needsDiscovery) {
-            $discoveryProjects = $projects->filter(function (Project $project) {
+            $discoveryProjects = $projects->filter(function (Project $project) use ($sidInt) {
+                if ($sidInt && (int) $project->pembuat_id === $sidInt) {
+                    return false;
+                }
                 if ($project->status !== 'open') {
                     return false;
                 }

@@ -61,7 +61,7 @@ void main() {
         // Verify CandidateProfileScreen
         expect(find.text('Profil Kandidat'), findsOneWidget);
         expect(find.text('Keahlian (Skills)'), findsOneWidget);
-        expect(find.textContaining('Kirim Pesan Privat ke'), findsOneWidget);
+        expect(find.textContaining('Kirim Pesan Privat ke'), findsNothing);
       },
     );
   });

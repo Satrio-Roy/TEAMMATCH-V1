@@ -95,8 +95,11 @@ class Project {
   final int? ownerCohortYear;
   final String? ownerAvatarUrl;
   final String? ownerBio;
+  final List<String> ownerSkills;
   final double? minGpa;
   final String? prodi;
+  final String? userApplicationStatus;
+  final String? userApplicationId;
 
   const Project({
     required this.id,
@@ -126,8 +129,11 @@ class Project {
     this.ownerCohortYear,
     this.ownerAvatarUrl,
     this.ownerBio,
+    this.ownerSkills = const [],
     this.minGpa,
     this.prodi,
+    this.userApplicationStatus,
+    this.userApplicationId,
   });
 
   bool get isOpen => status == ProjectStatus.open;
@@ -143,10 +149,10 @@ class Project {
     studentNumberMock: ownerNim ?? '-',
     studyProgram: ownerStudyProgram ?? 'Teknik Informatika',
     cohortYear: ownerCohortYear ?? 2022,
-    bio: ownerBio ?? 'Inisiator Proyek $title',
-    skills: requiredSkills.isNotEmpty
-        ? requiredSkills
-        : const ['Inisiator Proyek'],
+    bio: (ownerBio != null && ownerBio!.trim().isNotEmpty)
+        ? ownerBio!.trim()
+        : '',
+    skills: ownerSkills,
     interests: const [],
     avatarUrl: ownerAvatarUrl,
     createdAt: createdAt,
@@ -290,6 +296,23 @@ class Project {
       targetPrograms = [prodiStr];
     }
 
+    List<String> ownerSkills = [];
+    if (json['owner_skills'] is List) {
+      ownerSkills = (json['owner_skills'] as List)
+          .map((s) => s.toString().trim())
+          .where((s) => s.isNotEmpty)
+          .toList();
+    } else if (json['keahlian_pembuat'] != null) {
+      final rawOwnerSkills = json['keahlian_pembuat'].toString();
+      if (rawOwnerSkills.trim().isNotEmpty) {
+        ownerSkills = rawOwnerSkills
+            .split(',')
+            .map((s) => s.trim())
+            .where((s) => s.isNotEmpty)
+            .toList();
+      }
+    }
+
     return Project(
       id: (json['id'] ?? json['project_id']).toString(),
       ownerId: (json['pembuat_id'] ?? json['owner_id'] ?? '').toString(),
@@ -321,8 +344,11 @@ class Project {
       ownerCohortYear: int.tryParse(json['angkatan_pembuat']?.toString() ?? json['owner_cohort_year']?.toString() ?? ''),
       ownerAvatarUrl: json['foto_pembuat']?.toString() ?? json['owner_avatar_url']?.toString(),
       ownerBio: json['bio_pembuat']?.toString() ?? json['owner_bio']?.toString(),
+      ownerSkills: ownerSkills,
       minGpa: minGpaVal,
       prodi: prodiStr,
+      userApplicationStatus: json['user_application_status']?.toString(),
+      userApplicationId: json['user_application_id']?.toString(),
     );
   }
 
@@ -356,8 +382,12 @@ class Project {
       if (ownerCohortYear != null) 'owner_cohort_year': ownerCohortYear,
       if (ownerAvatarUrl != null) 'owner_avatar_url': ownerAvatarUrl,
       if (ownerBio != null) 'owner_bio': ownerBio,
+      if (ownerSkills.isNotEmpty) 'owner_skills': ownerSkills,
       if (minGpa != null) 'min_gpa': minGpa,
       if (prodi != null) 'prodi': prodi,
+      if (userApplicationStatus != null)
+        'user_application_status': userApplicationStatus,
+      if (userApplicationId != null) 'user_application_id': userApplicationId,
     };
   }
 
@@ -408,12 +438,17 @@ class Project {
       ownerCohortYear: json['owner_cohort_year'] as int?,
       ownerAvatarUrl: json['owner_avatar_url'] as String?,
       ownerBio: json['owner_bio'] as String?,
+      ownerSkills: json['owner_skills'] is List
+          ? List<String>.from(json['owner_skills'] as List)
+          : const [],
       minGpa: json['min_gpa'] != null
           ? (json['min_gpa'] as num).toDouble()
           : (json['minGpa'] != null
               ? (json['minGpa'] as num).toDouble()
               : null),
       prodi: json['prodi'] as String?,
+      userApplicationStatus: json['user_application_status'] as String?,
+      userApplicationId: json['user_application_id'] as String?,
     );
   }
 
@@ -445,8 +480,11 @@ class Project {
     int? ownerCohortYear,
     String? ownerAvatarUrl,
     String? ownerBio,
+    List<String>? ownerSkills,
     double? minGpa,
     String? prodi,
+    String? userApplicationStatus,
+    String? userApplicationId,
   }) {
     return Project(
       id: id ?? this.id,
@@ -476,8 +514,12 @@ class Project {
       ownerCohortYear: ownerCohortYear ?? this.ownerCohortYear,
       ownerAvatarUrl: ownerAvatarUrl ?? this.ownerAvatarUrl,
       ownerBio: ownerBio ?? this.ownerBio,
+      ownerSkills: ownerSkills ?? this.ownerSkills,
       minGpa: minGpa ?? this.minGpa,
       prodi: prodi ?? this.prodi,
+      userApplicationStatus:
+          userApplicationStatus ?? this.userApplicationStatus,
+      userApplicationId: userApplicationId ?? this.userApplicationId,
     );
   }
 }

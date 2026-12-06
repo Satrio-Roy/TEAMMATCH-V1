@@ -140,7 +140,7 @@
         </p>
         <ul>
             <li><strong>Unit Pengelola:</strong> Unit Koordinator  Kampus — <strong>[Nama Perguruan Tinggi / Kampus]</strong></li>
-            <li><strong>Surat Elektronik:</strong> <a href="mailto:pjbl-support@kampus.ac.id" class="cross-link">support@kampus.ac.id</a></li>
+            <li><strong>Surat Elektronik:</strong> <a href="mailto:support@kampus.ac.id" class="cross-link">support@kampus.ac.id</a></li>
             <li><strong>Lokasi Kantor:</strong> Gedung Layanan Akademik & Kemahasiswaan Terpadu Lantai 2, Kampus Terpadu.</li>
         </ul>
     </section>

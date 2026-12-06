@@ -277,9 +277,39 @@
             @else
                 <div class="projects-grid">
                     @foreach($portfolioItems as $item)
-                        <div style="background: #FFFFFF; border-radius: 12px; border: 1px solid #E5E9F2; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 8px -1px rgba(15, 23, 42, 0.03);">
+                        @php
+                            $vStatus = strtolower($item['verification_status'] ?? $item['verificationStatus'] ?? $item['status'] ?? 'pending');
+                            $revNotes = trim((string) ($item['reviewer_notes'] ?? $item['revisionNotes'] ?? $item['revision_notes'] ?? ''));
+                            $isRevision = in_array($vStatus, ['revision_required', 'needs_revision', 'revision', 'revisi', 'perlu_revisi', 'rejected', 'ditolak'], true);
+                            $isVerified = in_array($vStatus, ['verified', 'terverifikasi', 'approved'], true);
+                            $statusLabel = $isRevision ? 'Perlu Revisi' : ($isVerified ? 'Terverifikasi' : 'Menunggu Verifikasi');
+                            $statusBg = $isRevision ? '#FEF2F2' : ($isVerified ? '#ECFDF5' : '#FFFBEB');
+                            $statusColor = $isRevision ? '#DC2626' : ($isVerified ? '#059669' : '#D97706');
+                            $statusBorder = $isRevision ? '#FECACA' : ($isVerified ? '#A7F3D0' : '#FDE68A');
+                            $cardHeaderGrad = $isRevision
+                                ? 'linear-gradient(135deg, #FEF2F2 0%, #FEE2E2 100%)'
+                                : ($isVerified
+                                    ? 'linear-gradient(135deg, #ECFDF5 0%, #D1FAE5 100%)'
+                                    : 'linear-gradient(135deg, #FFFBEB 0%, #FEF3C7 100%)');
+                            $itemFileUrl = $item['file_url'] ?? $item['link'] ?? $item['imageUrl'] ?? '';
+                            $isPdfItem = str_ends_with(strtolower((string) $itemFileUrl), '.pdf');
+                        @endphp
+                        <div style="background: #FFFFFF; border-radius: 12px; border: 1.5px solid {{ $statusBorder }}; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 8px -1px rgba(15, 23, 42, 0.03);">
                             <div>
-                                @if(!empty($item['imageUrl']))
+                                @if($isPdfItem)
+                                    <div
+                                        wire:click="openCertificateModal('{{ $item['id'] }}')"
+                                        style="height: 110px; padding: 14px; cursor: pointer; background: {{ $cardHeaderGrad }}; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid {{ $statusBorder }};"
+                                    >
+                                        <div style="width: 42px; height: 42px; border-radius: 10px; background: {{ $statusColor }}; color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                            <i data-lucide="file-text" style="width: 20px; height: 20px;"></i>
+                                        </div>
+                                        <div style="min-width: 0; flex: 1;">
+                                            <span style="display: inline-block; background: {{ $statusColor }}; color: #FFFFFF; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; margin-bottom: 4px;">PDF</span>
+                                            <div style="font-size: 12.5px; font-weight: 700; color: #0F172A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $item['title'] }}</div>
+                                        </div>
+                                    </div>
+                                @elseif(!empty($item['imageUrl']))
                                     <div
                                         wire:click="openCertificateModal('{{ $item['id'] }}')"
                                         style="height: 150px; overflow: hidden; position: relative; cursor: pointer; background: #0F172A;"
@@ -292,16 +322,6 @@
                                 @endif
 
                                 <div style="padding: 16px;">
-                                    @php
-                                        $vStatus = strtolower($item['verification_status'] ?? $item['verificationStatus'] ?? $item['status'] ?? 'pending');
-                                        $revNotes = trim((string) ($item['reviewer_notes'] ?? $item['revisionNotes'] ?? $item['revision_notes'] ?? ''));
-                                        $isRevision = in_array($vStatus, ['revision_required', 'needs_revision', 'revisi', 'perlu_revisi'], true);
-                                        $isVerified = in_array($vStatus, ['verified', 'terverifikasi', 'approved'], true);
-                                        $statusLabel = $isRevision ? 'Perlu Revisi' : ($isVerified ? 'Terverifikasi' : 'Sedang Ditinjau');
-                                        $statusBg = $isRevision ? '#FEF2F2' : ($isVerified ? '#DCFCE7' : '#FFF7ED');
-                                        $statusColor = $isRevision ? '#DC2626' : ($isVerified ? '#16A34A' : '#EA580C');
-                                        $statusBorder = $isRevision ? '#FECACA' : ($isVerified ? '#BBF7D0' : '#FED7AA');
-                                    @endphp
                                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
                                         <span style="font-size: 11px; font-weight: 700; background: {{ $statusBg }}; color: {{ $statusColor }}; border: 1px solid {{ $statusBorder }}; padding: 3px 10px; border-radius: 999px;">
                                             {{ $statusLabel }}

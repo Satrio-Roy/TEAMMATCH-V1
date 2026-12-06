@@ -59,7 +59,7 @@ export const JoinRequestDetailModal: React.FC<JoinRequestDetailModalProps> = ({
         cohortYear: 2022,
         bio: 'Profil mahasiswa pelamar tim proyek.',
         skills: ['Flutter', 'Problem Solving'],
-        interests: ['PJBL', 'Sistem Informasi'],
+        interests: ['Kolaborasi Proyek', 'Sistem Informasi'],
         portfolioLinks: [],
         availability: 'Tersedia',
         projectCount: 2,
@@ -171,7 +171,7 @@ export const JoinRequestDetailModal: React.FC<JoinRequestDetailModalProps> = ({
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                 <span className="badge badge-primary" style={{ fontSize: '11px', padding: '2px 8px' }}>
-                  {project?.category || 'Proyek PJBL'}
+                  {project?.category || 'Proyek'}
                 </span>
                 <button
                   onClick={handleOpenProject}

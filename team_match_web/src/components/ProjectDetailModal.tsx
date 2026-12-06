@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useApp } from '../context/AppContext';
 import type { StudentProfile } from '../types';
 import {
@@ -53,6 +53,32 @@ export const ProjectDetailModal: React.FC = () => {
   const [showPosterZoom, setShowPosterZoom] = useState(false);
   const [showOwnerMenu, setShowOwnerMenu] = useState(false);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+  const [serverAppStatus, setServerAppStatus] = useState<string | null>(null);
+  const [serverAppId, setServerAppId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!selectedProjectId || !currentProfile?.id) {
+      setServerAppStatus(null);
+      setServerAppId(null);
+      return;
+    }
+    let cancelled = false;
+    fetch(
+      `http://127.0.0.1:8000/api/proyek/${encodeURIComponent(selectedProjectId)}?user_id=${encodeURIComponent(currentProfile.id)}`
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (cancelled || !json?.success || !json?.data) return;
+        setServerAppStatus(json.data.user_application_status ?? null);
+        setServerAppId(json.data.user_application_id ?? null);
+      })
+      .catch(() => {
+        // Fallback ke state lokal jika API tidak aktif
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedProjectId, currentProfile?.id]);
 
   if (!selectedProjectId) return null;
 
@@ -63,12 +89,14 @@ export const ProjectDetailModal: React.FC = () => {
   const isOwner = project.ownerId === currentProfile.id;
   const owner = allProfiles.find((p) => p.id === project.ownerId);
 
-  // Check if current user has an application
+  // Check if current user has an application (lokal atau sinkron dari API GET /proyek/{id})
   const existingRequest = joinRequests.find(
     (r) => r.projectId === project.id && r.studentId === currentProfile.id
   );
-  const hasSentRequest = !!existingRequest && existingRequest.status !== 'rejected';
-  const isPending = existingRequest?.status === 'pending';
+  const effectiveStatus = existingRequest?.status ?? serverAppStatus;
+  const effectiveRequestId = existingRequest?.id ?? serverAppId;
+  const hasSentRequest = !!effectiveStatus && effectiveStatus !== 'rejected';
+  const isPending = effectiveStatus === 'pending';
   const isOpen = project.status === 'open';
   const remainingSlots = Math.max(0, project.memberSlots - project.filledSlots);
 
@@ -107,10 +135,12 @@ export const ProjectDetailModal: React.FC = () => {
   };
 
   const handleConfirmCancelRequest = () => {
-    if (existingRequest) {
-      cancelJoinRequest(existingRequest.id);
+    if (effectiveRequestId) {
+      cancelJoinRequest(effectiveRequestId);
+      setServerAppStatus(null);
+      setServerAppId(null);
       setShowCancelConfirm(false);
-      showToast('Pengajuan bergabung telah dibatalkan.');
+      showToast('Undangan bergabung telah dibatalkan.');
     }
   };
 
@@ -133,7 +163,7 @@ export const ProjectDetailModal: React.FC = () => {
         cohortYear: 2022,
         bio: 'Profil anggota tim proyek.',
         skills: ['Kolaborasi', 'Problem Solving'],
-        interests: ['PJBL', 'Inovasi Teknologi'],
+        interests: ['Kolaborasi Proyek', 'Inovasi Teknologi'],
         portfolioLinks: [],
         availability: 'Tersedia',
         projectCount: 2,
@@ -184,7 +214,7 @@ export const ProjectDetailModal: React.FC = () => {
                 <X size={18} />
               </button>
               <h3 style={{ fontSize: '17px', fontWeight: 800, color: 'var(--color-text-primary)' }}>
-                Detail Proyek PJBL
+                Detail Proyek
               </h3>
             </div>
 
@@ -865,7 +895,7 @@ export const ProjectDetailModal: React.FC = () => {
                 >
                   {isPending ? (
                     <Hourglass size={16} color="var(--color-primary)" />
-                  ) : existingRequest?.status === 'accepted' ? (
+                  ) : effectiveStatus === 'accepted' ? (
                     <CheckCircle2 size={16} color="#2E7D32" />
                   ) : (
                     <XCircle size={16} color="#C62828" />
@@ -876,15 +906,15 @@ export const ProjectDetailModal: React.FC = () => {
                       fontWeight: 700,
                       color: isPending
                         ? 'var(--color-primary)'
-                        : existingRequest?.status === 'accepted'
+                        : effectiveStatus === 'accepted'
                         ? '#2E7D32'
                         : '#C62828',
                     }}
                   >
-                    Status Pengajuan:{' '}
+                    Status Undangan:{' '}
                     {isPending
-                      ? 'Menunggu Konfirmasi Inisiator'
-                      : existingRequest?.status === 'accepted'
+                      ? 'Menunggu'
+                      : effectiveStatus === 'accepted'
                       ? 'Diterima'
                       : 'Ditolak'}
                   </span>
@@ -896,7 +926,7 @@ export const ProjectDetailModal: React.FC = () => {
                     className="btn btn-outline btn-sm"
                     style={{ width: '100%', justifyContent: 'center', color: 'var(--color-error)', borderColor: '#FECACA' }}
                   >
-                    Batalkan Pengajuan
+                    Batalkan Undangan
                   </button>
                 )}
               </div>
@@ -990,10 +1020,10 @@ export const ProjectDetailModal: React.FC = () => {
             onClick={(e) => e.stopPropagation()}
           >
             <h3 style={{ fontSize: '18px', fontWeight: 800, marginBottom: '8px' }}>
-              Batalkan Pengajuan
+              Batalkan Undangan
             </h3>
             <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginBottom: '20px' }}>
-              Apakah Anda yakin ingin membatalkan pengajuan bergabung ke proyek "{project.title}"?
+              Apakah Anda yakin ingin membatalkan undangan bergabung ke proyek "{project.title}"?
             </p>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
               <button

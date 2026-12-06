@@ -60,7 +60,7 @@ class MockProjectRepository implements ProjectRepository {
   }
 
   @override
-  Future<Project?> getProjectById(String id) async {
+  Future<Project?> getProjectById(String id, {String? userId}) async {
     await Future.delayed(const Duration(milliseconds: 150));
     try {
       return _projects.firstWhere((p) => p.id == id);

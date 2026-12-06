@@ -18,7 +18,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final List<_OnboardingItem> _items = const [
     _OnboardingItem(
       icon: Icons.groups_rounded,
-      title: 'Bangun Tim PJBL Ideal',
+      title: 'Bangun Tim Proyek Ideal',
       description:
           'Temukan rekan tim lintas program studi yang memiliki keahlian dan minat yang saling melengkapi untuk menyelesaikan proyek kuliah.',
       badge: 'Kolaborasi Terarah',

@@ -44,6 +44,25 @@ export const defaultWeightPresets: Record<string, Record<string, number>> = {
   },
 };
 
+export function isPortfolioCountedInSaw(status?: string): boolean {
+  const normalized = (status || '').trim().toLowerCase();
+  if (!normalized) return true;
+  if (
+    [
+      'revision',
+      'revisi',
+      'revision_required',
+      'needs_revision',
+      'perlu_revisi',
+      'rejected',
+      'ditolak',
+    ].includes(normalized)
+  ) {
+    return false;
+  }
+  return ['verified', 'terverifikasi', 'approved', 'pending', 'menunggu'].includes(normalized);
+}
+
 export function computeRawScores(candidate: StudentProfile, project: Project): Record<string, number> {
   // 1. C1: Skill Match
   let skillScore = 0.0;
@@ -93,7 +112,10 @@ export function computeRawScores(candidate: StudentProfile, project: Project): R
       availabilityScore = 0.5;
   }
 
-  // 5. C5: Experience & Portfolio (Dengan Integrasi Validasi Dosen)
+  // 5. C5: Experience & Portfolio — hanya menghitung portofolio terverifikasi & menunggu verifikasi (revisi tidak dihitung)
+  const eligiblePortfolioItems = (candidate.portfolioItems || []).filter((item) =>
+    isPortfolioCountedInSaw(item.verificationStatus)
+  );
   let verificationBonus = 0.0;
   if (candidate.portfolioVerificationStatus === 'verified') {
     verificationBonus = 0.35;
@@ -103,7 +125,7 @@ export function computeRawScores(candidate: StudentProfile, project: Project): R
   const projectExp = (candidate.projectCount || 0) * 0.2;
   const portfolioExp =
     ((candidate.portfolioLinks ? candidate.portfolioLinks.length : 0) +
-      (candidate.portfolioItems ? candidate.portfolioItems.length : 0)) *
+      eligiblePortfolioItems.length) *
     0.1;
   const experienceScore = Math.min(1.0, 0.2 + projectExp + portfolioExp + verificationBonus);
 

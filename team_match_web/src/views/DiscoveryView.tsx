@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 
 export const DiscoveryView: React.FC = () => {
-  const { projects, setIsProjectFormOpen, setEditingProject, setActiveTab } = useApp();
+  const { currentUser, projects, setIsProjectFormOpen, setEditingProject, setActiveTab } = useApp();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
@@ -41,6 +41,11 @@ export const DiscoveryView: React.FC = () => {
 
   const filteredProjects = useMemo(() => {
     return projects.filter((p) => {
+      // 0. Sembunyikan proyek milik user yang sedang login (sudah ada di Proyek Saya)
+      if (currentUser && String(p.ownerId) === String(currentUser.id)) {
+        return false;
+      }
+
       // 1. Search Query
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
@@ -71,7 +76,7 @@ export const DiscoveryView: React.FC = () => {
 
       return true;
     });
-  }, [projects, searchQuery, selectedCategory, filterProgram, filterCohort, filterStatus]);
+  }, [projects, currentUser, searchQuery, selectedCategory, filterProgram, filterCohort, filterStatus]);
 
   const hasActiveFilters =
     filterProgram !== 'Semua' || filterCohort !== 'Semua' || filterStatus !== 'Semua';

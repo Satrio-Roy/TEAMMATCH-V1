@@ -234,7 +234,7 @@
                                 style="font-size: 12.5px; background-color: #E2E8F0; border-color: #CBD5E1; color: #64748B; cursor: not-allowed;"
                             >
                                 <i data-lucide="hourglass" style="width: 14px; height: 14px; color: #2563EB;"></i>
-                                <span>Status Pengajuan: Menunggu</span>
+                                <span>Status Undangan: Menunggu</span>
                             </button>
                             <button
                                 type="button"

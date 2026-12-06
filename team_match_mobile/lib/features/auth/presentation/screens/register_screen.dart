@@ -108,7 +108,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   const SizedBox(height: 6),
                   const Text(
-                    'Lengkapi data dummy Anda untuk mencoba matching tim proyek PJBL.',
+                    'Lengkapi data dummy Anda untuk mencoba matching tim proyek.',
                     style: AppTypography.bodyMedium,
                   ),
                   const SizedBox(height: 24),

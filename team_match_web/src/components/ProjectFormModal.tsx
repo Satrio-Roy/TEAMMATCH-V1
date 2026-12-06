@@ -531,7 +531,7 @@ export const ProjectFormModal: React.FC = () => {
             {/* 1. Judul Proyek PJBL */}
             <div>
               <label style={{ display: 'block', fontSize: '13px', fontWeight: 700, marginBottom: '6px' }}>
-                Judul Proyek PJBL *
+                Judul Proyek *
               </label>
               <input
                 type="text"

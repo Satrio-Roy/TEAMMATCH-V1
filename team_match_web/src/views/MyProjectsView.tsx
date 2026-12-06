@@ -200,7 +200,7 @@ export const MyProjectsView: React.FC = () => {
                 Belum Ada Proyek Inisiasi
               </h3>
               <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)', maxWidth: '420px', margin: '0 auto 20px' }}>
-                Anda belum membuat lowongan proyek PJBL. Inisiasi proyek baru dan rekrut rekan tim yang kompeten.
+                Anda belum membuat lowongan proyek. Inisiasi proyek baru dan rekrut rekan tim yang kompeten.
               </p>
               <button
                 onClick={() => {

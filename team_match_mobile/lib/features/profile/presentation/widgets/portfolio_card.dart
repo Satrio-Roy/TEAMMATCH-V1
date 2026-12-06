@@ -5,6 +5,80 @@ import '../../../../core/utils/date_formatter.dart';
 import '../../../../core/widgets/app_smart_image.dart';
 import '../../domain/models/portfolio_item.dart';
 
+class _PortfolioStatusTheme {
+  final Color border;
+  final Color gradientStart;
+  final Color gradientEnd;
+  final Color accent;
+  final Color darkText;
+  final Color iconBg;
+  final Color shadow;
+
+  const _PortfolioStatusTheme({
+    required this.border,
+    required this.gradientStart,
+    required this.gradientEnd,
+    required this.accent,
+    required this.darkText,
+    required this.iconBg,
+    required this.shadow,
+  });
+
+  static _PortfolioStatusTheme fromStatus(String status) {
+    switch (status.trim().toLowerCase()) {
+      case 'verified':
+      case 'terverifikasi':
+      case 'approved':
+        return const _PortfolioStatusTheme(
+          border: Color(0xFFA7F3D0),
+          gradientStart: Color(0xFFECFDF5),
+          gradientEnd: Color(0xFFD1FAE5),
+          accent: Color(0xFF059669),
+          darkText: Color(0xFF065F46),
+          iconBg: Color(0xFFD1FAE5),
+          shadow: Color(0x33059669),
+        );
+      case 'pending':
+      case 'menunggu':
+        return const _PortfolioStatusTheme(
+          border: Color(0xFFFDE68A),
+          gradientStart: Color(0xFFFFFBEB),
+          gradientEnd: Color(0xFFFEF3C7),
+          accent: Color(0xFFD97706),
+          darkText: Color(0xFF92400E),
+          iconBg: Color(0xFFFEF3C7),
+          shadow: Color(0x33D97706),
+        );
+      case 'revision':
+      case 'revisi':
+      case 'rejected':
+      case 'ditolak':
+      case 'revision_required':
+      case 'needs_revision':
+      case 'perlu_revisi':
+        return const _PortfolioStatusTheme(
+          border: Color(0xFFFECACA),
+          gradientStart: Color(0xFFFEF2F2),
+          gradientEnd: Color(0xFFFEE2E2),
+          accent: Color(0xFFDC2626),
+          darkText: Color(0xFF991B1B),
+          iconBg: Color(0xFFFEE2E2),
+          shadow: Color(0x33DC2626),
+        );
+      default:
+        return const _PortfolioStatusTheme(
+          border: Color(0xFFBFDBFE),
+          gradientStart: Color(0xFFEFF6FF),
+          gradientEnd: Color(0xFFDBEAFE),
+          accent: Color(0xFF2563EB),
+          darkText: Color(0xFF1E40AF),
+          iconBg: Color(0xFFDBEAFE),
+          shadow: Color(0x332563EB),
+        );
+    }
+  }
+}
+
 class PortfolioCard extends StatelessWidget {
   final PortfolioItem item;
   final VoidCallback? onDelete;
@@ -18,6 +92,9 @@ class PortfolioCard extends StatelessWidget {
   });
 
   void _showPdfPreview(BuildContext context, String pdfPathOrUrl) {
+    final statusTheme = _PortfolioStatusTheme.fromStatus(
+      item.verificationStatus,
+    );
     showDialog(
       context: context,
       builder: (ctx) => Dialog(
@@ -27,7 +104,7 @@ class PortfolioCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFFECACA), width: 1.5),
+            border: Border.all(color: statusTheme.border, width: 1.5),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x330F172A),
@@ -44,12 +121,12 @@ class PortfolioCard extends StatelessWidget {
                 width: 56,
                 height: 56,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFEE2E2),
+                  color: statusTheme.iconBg,
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.picture_as_pdf_rounded,
-                  color: Color(0xFFDC2626),
+                  color: statusTheme.accent,
                   size: 32,
                 ),
               ),
@@ -64,11 +141,11 @@ class PortfolioCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 4),
-              const Text(
+              Text(
                 'Dokumen Sertifikat Resmi (PDF)',
                 style: TextStyle(
                   fontSize: 12,
-                  color: Color(0xFFDC2626),
+                  color: statusTheme.accent,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -288,6 +365,9 @@ class PortfolioCard extends StatelessWidget {
     final dateFormatted = item.date != null
         ? DateFormatter.formatShortDate(item.date!)
         : '2026-11-18';
+    final statusTheme = _PortfolioStatusTheme.fromStatus(
+      item.verificationStatus,
+    );
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -295,7 +375,7 @@ class PortfolioCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: isPdf ? const Color(0xFFFECACA) : const Color(0xFFBFDBFE),
+          color: statusTheme.border,
           width: 1.5,
         ),
         boxShadow: const [
@@ -310,15 +390,18 @@ class PortfolioCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. PDF Document Header Banner
+          // 1. PDF Document Header Banner (tema warna mengikuti status verifikasi)
           if (isPdf)
             Container(
               height: 105,
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xFFFEF2F2), Color(0xFFFEE2E2)],
+                  colors: [
+                    statusTheme.gradientStart,
+                    statusTheme.gradientEnd,
+                  ],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -331,13 +414,13 @@ class PortfolioCard extends StatelessWidget {
                         width: 44,
                         height: 44,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFDC2626),
+                          color: statusTheme.accent,
                           borderRadius: BorderRadius.circular(12),
-                          boxShadow: const [
+                          boxShadow: [
                             BoxShadow(
-                              color: Color(0x33DC2626),
+                              color: statusTheme.shadow,
                               blurRadius: 6,
-                              offset: Offset(0, 2),
+                              offset: const Offset(0, 2),
                             ),
                           ],
                         ),
@@ -361,7 +444,7 @@ class PortfolioCard extends StatelessWidget {
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFDC2626),
+                                    color: statusTheme.accent,
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: const Text(
@@ -374,12 +457,15 @@ class PortfolioCard extends StatelessWidget {
                                   ),
                                 ),
                                 const SizedBox(width: 6),
-                                const Text(
-                                  'Dokumen Sertifikat Resmi',
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: Color(0xFF991B1B),
-                                    fontWeight: FontWeight.w600,
+                                Flexible(
+                                  child: Text(
+                                    'Dokumen Sertifikat Resmi',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: statusTheme.darkText,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ],
@@ -412,21 +498,21 @@ class PortfolioCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: Colors.white.withAlpha(200),
                         borderRadius: BorderRadius.circular(6),
-                        border: Border.all(color: const Color(0xFFFECACA)),
+                        border: Border.all(color: statusTheme.border),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.calendar_today_rounded,
                             size: 10,
-                            color: Color(0xFF991B1B),
+                            color: statusTheme.darkText,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             dateFormatted,
-                            style: const TextStyle(
-                              color: Color(0xFF991B1B),
+                            style: TextStyle(
+                              color: statusTheme.darkText,
                               fontSize: 10,
                               fontWeight: FontWeight.w600,
                             ),
@@ -450,21 +536,21 @@ class PortfolioCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFFECACA)),
+                          border: Border.all(color: statusTheme.border),
                         ),
-                        child: const Row(
+                        child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Icon(
                               Icons.visibility_outlined,
                               size: 13,
-                              color: Color(0xFFDC2626),
+                              color: statusTheme.accent,
                             ),
-                            SizedBox(width: 4),
+                            const SizedBox(width: 4),
                             Text(
                               'Pratinjau',
                               style: TextStyle(
-                                color: Color(0xFFDC2626),
+                                color: statusTheme.accent,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -782,8 +868,8 @@ class PortfolioCard extends StatelessWidget {
                     child: InkWell(
                       onTap: () => _showPdfPreview(context, pdfUrl),
                       borderRadius: BorderRadius.circular(6),
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
                             horizontal: 6, vertical: 4),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -793,14 +879,14 @@ class PortfolioCard extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w800,
-                                color: Color(0xFFDC2626),
+                                color: statusTheme.accent,
                               ),
                             ),
-                            SizedBox(width: 4),
+                            const SizedBox(width: 4),
                             Icon(
                               Icons.arrow_forward_rounded,
                               size: 15,
-                              color: Color(0xFFDC2626),
+                              color: statusTheme.accent,
                             ),
                           ],
                         ),

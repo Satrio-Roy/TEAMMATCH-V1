@@ -37,6 +37,16 @@ class ProjectProvider extends ChangeNotifier {
   }
 
   List<Project> get projects => _projects;
+
+  /// Daftar proyek untuk halaman Jelajah (Explore): menyembunyikan proyek
+  /// yang dibuat oleh pengguna yang sedang login karena sudah tampil di Proyek Saya.
+  List<Project> discoveryProjectsFor(String? currentUserId) {
+    final uid = currentUserId?.trim();
+    if (uid == null || uid.isEmpty) {
+      return _projects;
+    }
+    return _projects.where((p) => p.ownerId.trim() != uid).toList();
+  }
   List<Project> get myProjects => _myProjects;
   List<Project> get joinedProjects => _joinedProjects;
   List<JoinRequest> get myJoinRequests => _myJoinRequests;
@@ -114,6 +124,28 @@ class ProjectProvider extends ChangeNotifier {
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  Future<Project?> fetchProjectDetail(
+    String projectId, {
+    String? userId,
+  }) async {
+    try {
+      final detailed = await _projectRepository.getProjectById(
+        projectId,
+        userId: userId,
+      );
+      if (detailed != null) {
+        final idx = _projects.indexWhere((p) => p.id == projectId);
+        if (idx != -1) {
+          _projects[idx] = detailed;
+          notifyListeners();
+        }
+      }
+      return detailed;
+    } catch (_) {
+      return null;
     }
   }
 

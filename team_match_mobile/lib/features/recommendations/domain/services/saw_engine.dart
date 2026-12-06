@@ -233,6 +233,43 @@ class SawEngine {
     return result;
   }
 
+  /// Memeriksa apakah item portofolio ikut dihitung dalam SAW:
+  /// - Terverifikasi (`verified`/`terverifikasi`/`approved`) -> TERHITUNG
+  /// - Menunggu verifikasi (`pending`/`menunggu`) -> TERHITUNG
+  /// - Revisi / Ditolak (`revision`/`revisi`/`rejected`/dll.) -> TIDAK TERHITUNG
+  static bool isPortfolioCountedInSaw(String? status) {
+    final normalized = (status ?? '').trim().toLowerCase();
+    if (normalized.isEmpty) return true;
+    const excluded = {
+      'revision',
+      'revisi',
+      'revision_required',
+      'needs_revision',
+      'perlu_revisi',
+      'rejected',
+      'ditolak',
+    };
+    if (excluded.contains(normalized)) return false;
+    const included = {
+      'verified',
+      'terverifikasi',
+      'approved',
+      'pending',
+      'menunggu',
+    };
+    return included.contains(normalized);
+  }
+
+  /// Menghitung jumlah portofolio kandidat yang memenuhi syarat SAW
+  static int countEligiblePortfolios(StudentProfile candidate) {
+    if (candidate.portfolioItems.isNotEmpty) {
+      return candidate.portfolioItems
+          .where((item) => isPortfolioCountedInSaw(item.verificationStatus))
+          .length;
+    }
+    return candidate.portfolioLinks.length;
+  }
+
   /// Menghitung nilai mentah (x_ij) kriteria Portofolio berdasarkan jumlah portofolio (aturan tangga).
   /// Skala diseragamkan 0.00 - 1.00 sesuai kriteria SAW lainnya.
   /// Asumsi: 5 atau lebih portofolio bernilai 1.00. Jumlah negatif atau null dianggap 0.00.
@@ -296,10 +333,8 @@ class SawEngine {
         availabilityScore = 0.5;
     }
 
-    // 5. C5: Portofolio (aturan tangga berdasarkan jumlah seluruh portofolio)
-    final portfolioCount = candidate.portfolioItems.isNotEmpty
-        ? candidate.portfolioItems.length
-        : candidate.portfolioLinks.length;
+    // 5. C5: Portofolio — hanya menghitung portofolio terverifikasi & menunggu verifikasi (revisi tidak dihitung)
+    final portfolioCount = countEligiblePortfolios(candidate);
     final experienceScore = portfolioScore(portfolioCount);
 
     // 6. C6: Indeks Prestasi Kumulatif (IPK) skala 4.00

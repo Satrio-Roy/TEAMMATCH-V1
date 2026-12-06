@@ -101,7 +101,7 @@ const MainContent: React.FC = () => {
             }}
           >
             <div>
-              <strong>TeamMatch Mahasiswa</strong> • Platform Kolaborasi Proyek PJBL & Kompetisi Berbasis SPK SAW
+              <strong>TeamMatch Mahasiswa</strong> • Platform Kolaborasi Proyek & Kompetisi Berbasis SPK SAW
             </div>
             <div style={{ marginTop: '4px', fontSize: '11.5px', color: 'var(--color-text-muted)' }}>
               Sinkron 1:1 dengan Aplikasi Flutter Mobile • Desain Stitch Aetheric Fluidity (Sidebar Layout)

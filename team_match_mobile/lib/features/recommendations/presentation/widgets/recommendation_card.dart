@@ -278,7 +278,7 @@ class RecommendationCard extends StatelessWidget {
                           final label = isAcceptedInvite
                               ? 'Sudah Bergabung'
                               : isPendingInvite
-                              ? 'Status Pengajuan: Menunggu'
+                              ? 'Status Undangan: Menunggu'
                               : isBusy
                               ? 'Tidak Menerima Ajakan'
                               : 'Ajukan Undangan';
@@ -609,7 +609,7 @@ class RecommendationCard extends StatelessWidget {
                     children: [
                       AppButton(
                         key: Key('btn_already_invited_${candidate.id}'),
-                        label: 'Status Pengajuan: Menunggu',
+                        label: 'Status Undangan: Menunggu',
                         icon: Icons.hourglass_top_rounded,
                         variant: AppButtonVariant.outline,
                         height: 40,

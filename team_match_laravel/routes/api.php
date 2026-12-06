@@ -467,9 +467,15 @@ if (!function_exists('getAdaptiveProfileData')) {
         }
 
         $skills = [];
-        $keahlianStr = $profil ? ($profil->keahlian ?? '') : '';
-        if (!empty($keahlianStr)) {
-            $skills = array_values(array_filter(array_map('trim', explode(',', $keahlianStr))));
+        $keahlianStr = $profil ? trim((string) ($profil->keahlian ?? '')) : '';
+        if ($keahlianStr !== '') {
+            $decodedSkills = json_decode($keahlianStr, true);
+            if (is_array($decodedSkills)) {
+                $skills = array_values(array_filter(array_map(fn ($s) => trim((string) $s), $decodedSkills)));
+                $keahlianStr = implode(', ', $skills);
+            } else {
+                $skills = array_values(array_filter(array_map('trim', explode(',', $keahlianStr))));
+            }
         }
 
         $interests = [];
@@ -1436,13 +1442,21 @@ Route::post('/admin/mahasiswa/{id}/reset-password', function (Request $request, 
 });
 
 // Endpoint untuk mengambil data proyek beserta profil lengkap pembuatnya, kapasitas, dan anggota
-Route::get('/proyek', function () {
+Route::get('/proyek', function (Request $request) {
     $hasMemberSlots = Schema::hasColumn('proyek', 'member_slots');
     $query = DB::table('proyek as p')
         ->leftJoin('users as u', 'p.pembuat_id', '=', 'u.id')
         ->leftJoin('mahasiswa as m', 'p.pembuat_id', '=', 'm.id')
         ->leftJoin('profil as pr', 'p.pembuat_id', '=', 'pr.user_id')
         ->leftJoin('kategori as k', 'p.kategori_id', '=', 'k.id');
+
+    $excludeOwnerId = $request->query('exclude_owner_id') ?? $request->query('exclude_user_id');
+    if ($excludeOwnerId !== null && trim((string) $excludeOwnerId) !== '') {
+        $excludeInt = (int) preg_replace('/\D/', '', (string) $excludeOwnerId);
+        if ($excludeInt > 0) {
+            $query->where('p.pembuat_id', '!=', $excludeInt);
+        }
+    }
 
     $selectCols = [
         'p.id',
@@ -1577,6 +1591,17 @@ Route::get('/proyek', function () {
             }
         }
 
+        $ownerSkills = [];
+        $rawOwnerSkills = trim((string) ($p->keahlian_pembuat ?? ''));
+        if ($rawOwnerSkills !== '') {
+            $decodedOwnerSkills = json_decode($rawOwnerSkills, true);
+            if (is_array($decodedOwnerSkills)) {
+                $ownerSkills = array_values(array_filter(array_map(fn ($s) => trim((string) $s), $decodedOwnerSkills)));
+            } else {
+                $ownerSkills = array_values(array_filter(array_map('trim', explode(',', $rawOwnerSkills))));
+            }
+        }
+
         $data = (array) $p;
         $prodiVal = $p->prodi_proyek ?? $p->jurusan_pembuat ?? 'TRPL';
         $targetProgs = array_values(array_unique(array_filter(array_map('trim', explode(',', (string) $prodiVal)))));
@@ -1594,6 +1619,8 @@ Route::get('/proyek', function () {
         $data['required_skills'] = $requiredSkills;
         $data['skill_slots'] = !empty($skillSlots) ? $skillSlots : null;
         $data['members'] = $members;
+        $data['owner_bio'] = (string) ($p->bio_pembuat ?? '');
+        $data['owner_skills'] = $ownerSkills;
 
         return $data;
     });
@@ -1604,7 +1631,7 @@ Route::get('/proyek', function () {
     ]);
 });
 
-Route::get('/proyek/{id}', function ($id) {
+Route::get('/proyek/{id}', function (Request $request, $id) {
     $hasMemberSlots = Schema::hasColumn('proyek', 'member_slots');
     $selectCols = [
         'p.id',
@@ -1728,6 +1755,17 @@ Route::get('/proyek/{id}', function ($id) {
         }
     }
 
+    $ownerSkills = [];
+    $rawOwnerSkills = trim((string) ($p->keahlian_pembuat ?? ''));
+    if ($rawOwnerSkills !== '') {
+        $decodedOwnerSkills = json_decode($rawOwnerSkills, true);
+        if (is_array($decodedOwnerSkills)) {
+            $ownerSkills = array_values(array_filter(array_map(fn ($s) => trim((string) $s), $decodedOwnerSkills)));
+        } else {
+            $ownerSkills = array_values(array_filter(array_map('trim', explode(',', $rawOwnerSkills))));
+        }
+    }
+
     $data = (array) $p;
     $prodiVal = $p->prodi_proyek ?? $p->jurusan_pembuat ?? 'TRPL';
     $targetProgs = array_values(array_unique(array_filter(array_map('trim', explode(',', (string) $prodiVal)))));
@@ -1745,6 +1783,44 @@ Route::get('/proyek/{id}', function ($id) {
     $data['required_skills'] = $requiredSkills;
     $data['skill_slots'] = !empty($skillSlots) ? $skillSlots : null;
     $data['members'] = $members;
+    $userIdRaw = $request->query('user_id') ?? $request->query('student_id') ?? $request->header('X-User-Id');
+    $userApplicationStatus = null;
+    $userApplicationId = null;
+    $userApplicationRole = null;
+    if ($userIdRaw !== null && trim((string) $userIdRaw) !== '') {
+        $reqUserId = (int) preg_replace('/\D/', '', (string) $userIdRaw);
+        if ($reqUserId > 0) {
+            $userApp = DB::table('pengajuan')
+                ->where('proyek_id', $id)
+                ->where('user_id', $reqUserId)
+                ->where('jenis_pengajuan', '!=', 'undangan')
+                ->whereNotIn('status', ['dibatalkan', 'cancelled'])
+                ->orderByDesc('id')
+                ->first();
+            if ($userApp) {
+                $rawAppStatus = strtolower(trim((string) $userApp->status));
+                if (in_array($rawAppStatus, ['menunggu', 'pending'], true)) {
+                    $userApplicationStatus = 'pending';
+                } elseif (in_array($rawAppStatus, ['diterima', 'accepted'], true)) {
+                    $userApplicationStatus = 'accepted';
+                } elseif (in_array($rawAppStatus, ['ditolak', 'rejected'], true)) {
+                    $userApplicationStatus = 'rejected';
+                }
+                if ($userApplicationStatus !== null) {
+                    $userApplicationId = (string) $userApp->id;
+                    $userApplicationRole = ($userApp->jenis_pengajuan && $userApp->jenis_pengajuan !== 'lamaran')
+                        ? (string) $userApp->jenis_pengajuan
+                        : null;
+                }
+            }
+        }
+    }
+
+    $data['owner_bio'] = (string) ($p->bio_pembuat ?? '');
+    $data['owner_skills'] = $ownerSkills;
+    $data['user_application_status'] = $userApplicationStatus;
+    $data['user_application_id'] = $userApplicationId;
+    $data['user_application_role'] = $userApplicationRole;
 
     return response()->json([
         'success' => true,

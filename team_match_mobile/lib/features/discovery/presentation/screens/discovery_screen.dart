@@ -7,6 +7,7 @@ import '../../../../core/constants/app_typography.dart';
 import '../../../../core/widgets/app_button.dart';
 import '../../../../core/widgets/app_text_field.dart';
 import '../../../../core/widgets/state_views.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../projects/domain/models/project.dart';
 import '../../../projects/presentation/providers/project_provider.dart';
 import '../../../projects/presentation/widgets/project_card.dart';
@@ -235,7 +236,11 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final authProv = context.watch<AuthProvider>();
     final projectProv = context.watch<ProjectProvider>();
+    final currentStudentId =
+        authProv.currentUser?.id ?? authProv.currentProfile?.id;
+    final exploreProjects = projectProv.discoveryProjectsFor(currentStudentId);
     final hasActiveFilter =
         projectProv.selectedStudyProgram != 'Semua' ||
         projectProv.selectedCohort != null ||
@@ -332,7 +337,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                     children: [
                       Flexible(
                         child: Text(
-                          'Menampilkan ${projectProv.projects.length} Proyek',
+                          'Menampilkan ${exploreProjects.length} Proyek',
                           style: AppTypography.caption.copyWith(
                             fontWeight: FontWeight.bold,
                             color: AppColors.textPrimary,
@@ -451,7 +456,7 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                   );
                 }
 
-                if (projectProv.projects.isEmpty) {
+                if (exploreProjects.isEmpty) {
                   return EmptyView(
                     icon: Icons.search_off_rounded,
                     title: 'Tidak Ada Proyek Ditemukan',
@@ -469,9 +474,9 @@ class _DiscoveryScreenState extends State<DiscoveryScreen> {
                   onRefresh: () => projectProv.fetchProjects(),
                   child: ListView.builder(
                     padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-                    itemCount: projectProv.projects.length,
+                    itemCount: exploreProjects.length,
                     itemBuilder: (context, index) {
-                      final project = projectProv.projects[index];
+                      final project = exploreProjects[index];
                       return ProjectCard(
                         project: project,
                         onTap: () {

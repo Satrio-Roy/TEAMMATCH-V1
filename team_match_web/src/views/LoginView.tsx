@@ -222,7 +222,7 @@ export const LoginView: React.FC = () => {
                     letterSpacing: '0.4px',
                   }}
                 >
-                  PJBL
+                  Mahasiswa
                 </span>
               </div>
             </div>
@@ -247,7 +247,7 @@ export const LoginView: React.FC = () => {
                 marginBottom: '16px',
               }}
             >
-              <span>Portal Kolaborasi PJBL</span>
+              <span>Portal Kolaborasi Proyek</span>
               <span>✨</span>
             </div>
 
@@ -273,7 +273,7 @@ export const LoginView: React.FC = () => {
                 maxWidth: '360px',
               }}
             >
-              Satu pintu masuk cerdas untuk mahasiswa & dosen pembimbing. Temukan tim proyek dan pantau capaian PJBL secara terpadu.
+              Satu pintu masuk cerdas untuk mahasiswa & dosen pembimbing. Temukan tim proyek dan pantau capaian secara terpadu.
             </p>
           </div>
 

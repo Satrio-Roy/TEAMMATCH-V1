@@ -163,7 +163,7 @@ class _InvitationsScreenState extends State<InvitationsScreen>
                 cohortYear: 2022,
                 bio: 'Mahasiswa aktif berkolaborasi pada proyek tim.',
                 skills: const ['Kolaborator'],
-                interests: const ['PJBL'],
+                interests: const ['Kolaborasi Proyek'],
                 createdAt: DateTime.now(),
                 updatedAt: DateTime.now(),
               ),
@@ -191,7 +191,7 @@ class _InvitationsScreenState extends State<InvitationsScreen>
         cohortYear: 2022,
         bio: 'Profil mahasiswa anggota tim.',
         skills: const ['Flutter', 'Teamwork'],
-        interests: const ['PJBL', 'Mobile Development'],
+        interests: const ['Kolaborasi Proyek', 'Mobile Development'],
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );

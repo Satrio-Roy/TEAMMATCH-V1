@@ -164,7 +164,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
         content: const Text(
-          'Silakan hubungi koordinator PJBL atau administrator akademik kampus untuk melakukan reset kata sandi akun mahasiswa Anda.',
+          'Silakan hubungi koordinator atau administrator akademik kampus untuk melakukan reset kata sandi akun mahasiswa Anda.',
           style: TextStyle(
             fontFamily: 'Inter',
             fontSize: 14,

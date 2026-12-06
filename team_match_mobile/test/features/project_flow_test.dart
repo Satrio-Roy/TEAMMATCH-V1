@@ -70,7 +70,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Check detail elements
-        expect(find.text('Detail Proyek PJBL'), findsOneWidget);
+        expect(find.text('Detail Proyek'), findsOneWidget);
         expect(find.text('Keahlian yang Dibutuhkan'), findsOneWidget);
         expect(find.text('Ajukan Minat Bergabung'), findsOneWidget);
 
@@ -85,8 +85,8 @@ void main() {
         await tester.pumpAndSettle();
 
         // Expect status badge
-        expect(find.text('Status Pengajuan: Menunggu'), findsOneWidget);
-        expect(find.text('Batalkan Pengajuan'), findsOneWidget);
+        expect(find.text('Status Undangan: Menunggu'), findsOneWidget);
+        expect(find.text('Batalkan Undangan'), findsOneWidget);
       },
     );
 

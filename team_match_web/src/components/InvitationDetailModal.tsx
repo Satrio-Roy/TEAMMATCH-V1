@@ -158,7 +158,7 @@ export const InvitationDetailModal: React.FC<InvitationDetailModalProps> = ({
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                 <span className="badge badge-primary" style={{ fontSize: '11px', padding: '2px 8px' }}>
-                  {project?.category || 'Proyek PJBL'}
+                  {project?.category || 'Proyek'}
                 </span>
                 <button
                   onClick={handleOpenProject}
@@ -295,7 +295,7 @@ export const InvitationDetailModal: React.FC<InvitationDetailModalProps> = ({
                   margin: 0,
                 }}
               >
-                "{invitation.message || 'Kami mengundang Anda bergabung di tim proyek PJBL kami.'}"
+                "{invitation.message || 'Kami mengundang Anda bergabung di tim proyek kami.'}"
               </p>
               <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '10px', fontSize: '11.5px', color: 'var(--color-text-muted)' }}>
                 <Clock size={12} />

@@ -79,7 +79,7 @@ class _JoinRequestsScreenState extends State<JoinRequestsScreen>
                 cohortYear: 2022,
                 bio: 'Mahasiswa aktif berkolaborasi.',
                 skills: const ['Kolaborator'],
-                interests: const ['PJBL'],
+                interests: const ['Kolaborasi Proyek'],
                 createdAt: DateTime.now(),
                 updatedAt: DateTime.now(),
               ),

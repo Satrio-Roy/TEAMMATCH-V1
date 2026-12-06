@@ -137,42 +137,32 @@ class StudentProfile {
     final cohortYear = int.tryParse(json['angkatan']?.toString() ?? '') ??
         int.tryParse(json['cohort_year']?.toString() ?? '') ??
         2022;
-    final bio = json['bio']?.toString() ?? '';
+    final bio = (json['bio'] ?? json['deskripsi'] ?? '').toString().trim();
 
-    List<String> skills = [];
-    if (json['keahlian'] != null) {
-      if (json['keahlian'] is List) {
-        skills = List<String>.from(json['keahlian']);
-      } else {
-        skills = json['keahlian']
-            .toString()
-            .split(',')
-            .map((s) => s.trim())
+    List<String> parseStringList(dynamic raw) {
+      if (raw == null) return [];
+      if (raw is List) {
+        return raw
+            .map((e) => e.toString().trim())
             .where((s) => s.isNotEmpty)
             .toList();
       }
-    } else if (json['skills'] != null) {
-      if (json['skills'] is List) {
-        skills = List<String>.from(json['skills']);
-      }
+      return raw
+          .toString()
+          .split(',')
+          .map((s) => s.trim())
+          .where((s) => s.isNotEmpty)
+          .toList();
     }
 
-    List<String> interests = [];
-    if (json['minat'] != null) {
-      if (json['minat'] is List) {
-        interests = List<String>.from(json['minat']);
-      } else {
-        interests = json['minat']
-            .toString()
-            .split(',')
-            .map((s) => s.trim())
-            .where((s) => s.isNotEmpty)
-            .toList();
-      }
-    } else if (json['interests'] != null) {
-      if (json['interests'] is List) {
-        interests = List<String>.from(json['interests']);
-      }
+    List<String> skills = parseStringList(json['skills']);
+    if (skills.isEmpty) {
+      skills = parseStringList(json['keahlian']);
+    }
+
+    List<String> interests = parseStringList(json['interests']);
+    if (interests.isEmpty) {
+      interests = parseStringList(json['minat']);
     }
 
     String? avatarUrl;

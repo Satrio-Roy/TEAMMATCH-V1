@@ -59,9 +59,9 @@ class _InvitationDetailScreenState extends State<InvitationDetailScreen> {
                 studentNumberMock: '220101000',
                 studyProgram: 'Teknologi Informasi',
                 cohortYear: 2022,
-                bio: 'Inisiator proyek PJBL.',
+                bio: 'Inisiator proyek.',
                 skills: const ['Kolaborator'],
-                interests: const ['PJBL'],
+                interests: const ['Kolaborasi Proyek'],
                 createdAt: DateTime.now(),
                 updatedAt: DateTime.now(),
               ),
@@ -502,7 +502,7 @@ class _InvitationDetailScreenState extends State<InvitationDetailScreen> {
             ),
             const SizedBox(height: 16),
 
-            // 2. Section Detail Proyek PJBL (seperti di Jelajah)
+            // 2. Section Detail Proyek  (seperti di Jelajah)
             Card(
               elevation: 0,
               shape: RoundedRectangleBorder(
@@ -526,7 +526,7 @@ class _InvitationDetailScreenState extends State<InvitationDetailScreen> {
                             borderRadius: BorderRadius.circular(999),
                           ),
                           child: Text(
-                            project?.category ?? 'PJBL',
+                            project?.category ?? 'Umum',
                             style: const TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.bold,
@@ -581,7 +581,7 @@ class _InvitationDetailScreenState extends State<InvitationDetailScreen> {
                     const SizedBox(height: 6),
                     Text(
                       project?.description ??
-                          'Deskripsi proyek tim terpadu PJBL.',
+                          'Deskripsi proyek tim terpadu.',
                       style: const TextStyle(
                         fontSize: 13,
                         color: AppColors.textSecondary,

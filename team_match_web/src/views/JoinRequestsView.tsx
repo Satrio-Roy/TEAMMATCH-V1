@@ -75,7 +75,7 @@ export const JoinRequestsView: React.FC = () => {
           }}
         >
           <Users size={16} />
-          <span>Kolaborasi Tim PJBL</span>
+          <span>Kolaborasi Tim Proyek</span>
         </div>
         <h1 style={{ fontSize: '26px', fontWeight: 800, letterSpacing: '-0.5px' }}>
           Permintaan Bergabung

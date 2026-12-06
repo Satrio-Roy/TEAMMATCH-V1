@@ -76,7 +76,7 @@ export const SawConfigView: React.FC = () => {
       document.body.removeChild(link);
       URL.revokeObjectURL(url);
 
-      showToast('Laporan Rekapitulasi PJBL & IKU berhasil diunduh (CSV / Excel)!', 'success');
+      showToast('Laporan Rekapitulasi Proyek & IKU berhasil diunduh (CSV / Excel)!', 'success');
     } catch (err: any) {
       showToast('Gagal mengunduh file CSV: ' + (err.message || 'Terjadi kesalahan'), 'error');
     }
@@ -517,7 +517,7 @@ export const SawConfigView: React.FC = () => {
               >
                 <p style={{ fontSize: '12.5px', color: '#475569', margin: 0 }}>Mengetahui,</p>
                 <p style={{ fontSize: '13px', fontWeight: 700, color: '#0F172A', margin: '2px 0 0 0' }}>
-                  Koordinator PJBL Kampus
+                  Koordinator Proyek Kampus
                 </p>
 
                 <div style={{ height: '64px' }} />

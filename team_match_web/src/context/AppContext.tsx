@@ -228,7 +228,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       ...itemData,
       id: `cert-${Date.now()}`,
       verificationStatus: 'pending',
-      reviewerNotes: 'Menunggu peninjauan & verifikasi oleh Dosen Koordinator PJBL.',
+      reviewerNotes: 'Menunggu peninjauan & verifikasi oleh Dosen / Admin.',
     };
 
     setAllProfiles((prev) =>
@@ -520,7 +520,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         const replies = [
           `Halo ${currentProfile.fullName.split(' ')[0]}! Terima kasih pesannya, profilmu sangat cocok untuk proyek kami.`,
           `Bisa diskusi singkat mengenai jadwal dan pembagian tugasnya?`,
-          `Siap, mari kita koordinasikan lebih lanjut untuk pengerjaan PJBL ini!`,
+          `Siap, mari kita koordinasikan lebih lanjut untuk pengerjaan proyek ini!`,
         ];
         const replyText = replies[Math.floor(Math.random() * replies.length)];
         const replyMsg: Message = {

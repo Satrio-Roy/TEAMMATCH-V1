@@ -244,7 +244,7 @@ export const SubmitPortfolioModal: React.FC<SubmitPortfolioModalProps> = ({ isOp
                   margin: 0,
                 }}
               >
-                Unggah bukti foto dokumen untuk diverifikasi langsung oleh Dosen PJBL
+                Unggah bukti foto dokumen untuk diverifikasi langsung oleh Dosen / Admin
               </p>
             </div>
           </div>
@@ -332,7 +332,7 @@ export const SubmitPortfolioModal: React.FC<SubmitPortfolioModalProps> = ({ isOp
               <p style={{ fontSize: '12px', color: '#1E40AF', lineHeight: 1.5, margin: 0 }}>
                 Sertifikat yang disetujui Dosen akan mendapatkan lencana{' '}
                 <strong style={{ color: '#047857' }}>✓ Terverifikasi Dosen</strong> dan mendongkrak skor
-                rekomendasi tim PJBL secara signifikan.
+                rekomendasi tim secara signifikan.
               </p>
             </div>
           </div>

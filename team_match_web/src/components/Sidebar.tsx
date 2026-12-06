@@ -153,7 +153,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
                     className="badge badge-primary"
                     style={{ fontSize: '10px', padding: '2px 6px', fontWeight: 700 }}
                   >
-                    PJBL
+                    Mahasiswa
                   </span>
                 </div>
                 <div

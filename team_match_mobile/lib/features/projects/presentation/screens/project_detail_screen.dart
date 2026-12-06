@@ -29,19 +29,39 @@ class ProjectDetailScreen extends StatefulWidget {
 
 class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
   StudentProfile? _ownerProfile;
+  Project? _detailedProject;
 
   @override
   void initState() {
     super.initState();
     _ownerProfile = widget.project.ownerProfile;
+    _detailedProject = widget.project;
     _loadDetails();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final authProv = context.read<AuthProvider>();
-      final studentId = authProv.currentUser?.id ?? authProv.currentProfile?.id;
-      if (studentId != null) {
-        context.read<ProjectProvider>().loadUserInteractions(studentId);
-      }
+      _syncUserApplicationState();
     });
+  }
+
+  Future<void> _syncUserApplicationState() async {
+    if (!mounted) return;
+    final authProv = context.read<AuthProvider>();
+    final projectProv = context.read<ProjectProvider>();
+    final studentId = authProv.currentUser?.id ?? authProv.currentProfile?.id;
+    if (studentId == null) return;
+
+    await Future.wait([
+      projectProv.loadUserInteractions(studentId),
+      projectProv.fetchUserJoinRequests(studentId),
+      projectProv
+          .fetchProjectDetail(widget.project.id, userId: studentId)
+          .then((detailed) {
+            if (mounted && detailed != null) {
+              setState(() {
+                _detailedProject = detailed;
+              });
+            }
+          }),
+    ]);
   }
 
   Future<void> _loadDetails() async {
@@ -81,7 +101,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         cohortYear: 2022,
         bio: 'Profil anggota tim proyek.',
         skills: const ['Kolaborasi', 'Problem Solving'],
-        interests: const ['PJBL', 'Inovasi Teknologi'],
+        interests: const ['Kolaborasi Proyek', 'Inovasi Teknologi'],
         createdAt: DateTime.now(),
         updatedAt: DateTime.now(),
       );
@@ -222,6 +242,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                             ),
                           );
                           _loadDetails();
+                          _syncUserApplicationState();
                         } else {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
@@ -248,8 +269,8 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
   void _handleCancelRequest(BuildContext context, String requestId) async {
     final confirmed = await ConfirmDialog.show(
       context,
-      title: 'Batalkan Pengajuan',
-      message: 'Apakah Anda yakin ingin membatalkan pengajuan bergabung ini?',
+      title: 'Batalkan Undangan',
+      message: 'Apakah Anda yakin ingin membatalkan undangan bergabung ini?',
       confirmLabel: 'Ya, Batalkan',
       isDestructive: true,
     );
@@ -259,12 +280,49 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         requestId,
       );
       if (context.mounted && success) {
+        setState(() {
+          if (_detailedProject != null) {
+            _detailedProject = Project(
+              id: _detailedProject!.id,
+              ownerId: _detailedProject!.ownerId,
+              title: _detailedProject!.title,
+              description: _detailedProject!.description,
+              category: _detailedProject!.category,
+              requiredSkills: _detailedProject!.requiredSkills,
+              targetPrograms: _detailedProject!.targetPrograms,
+              targetCohorts: _detailedProject!.targetCohorts,
+              memberSlots: _detailedProject!.memberSlots,
+              filledSlots: _detailedProject!.filledSlots,
+              deadline: _detailedProject!.deadline,
+              status: _detailedProject!.status,
+              criteriaWeights: _detailedProject!.criteriaWeights,
+              preset: _detailedProject!.preset,
+              likesCount: _detailedProject!.likesCount,
+              skillSlots: _detailedProject!.skillSlots,
+              posterUrl: _detailedProject!.posterUrl,
+              members: _detailedProject!.members,
+              createdAt: _detailedProject!.createdAt,
+              updatedAt: _detailedProject!.updatedAt,
+              ownerName: _detailedProject!.ownerName,
+              ownerEmail: _detailedProject!.ownerEmail,
+              ownerNim: _detailedProject!.ownerNim,
+              ownerStudyProgram: _detailedProject!.ownerStudyProgram,
+              ownerCohortYear: _detailedProject!.ownerCohortYear,
+              ownerAvatarUrl: _detailedProject!.ownerAvatarUrl,
+              ownerBio: _detailedProject!.ownerBio,
+              ownerSkills: _detailedProject!.ownerSkills,
+              minGpa: _detailedProject!.minGpa,
+              prodi: _detailedProject!.prodi,
+            );
+          }
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Pengajuan bergabung telah dibatalkan.'),
+            content: Text('Undangan bergabung telah dibatalkan.'),
           ),
         );
         _loadDetails();
+        _syncUserApplicationState();
       }
     }
   }
@@ -334,10 +392,20 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     final isOwner =
         currentStudentId != null && currentStudentId == widget.project.ownerId;
 
-    // Cek join request mahasiswa saat ini
-    final existingRequest = projectProv.myJoinRequests.firstWhere(
+    final isBookmarked = projectProv.isProjectBookmarked(widget.project.id);
+    final latestProject =
+        _detailedProject ??
+        projectProv.projects.firstWhere(
+          (p) => p.id == widget.project.id,
+          orElse: () => widget.project,
+        );
+
+    // Cek join request mahasiswa saat ini (sinkron dari myJoinRequests & response GET /proyek/{id})
+    JoinRequest existingRequest = projectProv.myJoinRequests.firstWhere(
       (r) =>
-          r.projectId == widget.project.id && r.studentId == currentStudentId,
+          r.projectId == widget.project.id &&
+          r.studentId == currentStudentId &&
+          r.status != JoinRequestStatus.cancelled,
       orElse: () => JoinRequest(
         id: '',
         projectId: '',
@@ -347,15 +415,28 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         createdAt: DateTime.now(),
       ),
     );
+    if (existingRequest.id.isEmpty &&
+        latestProject.userApplicationStatus != null &&
+        latestProject.userApplicationStatus!.trim().isNotEmpty) {
+      final apiStatus = JoinRequestStatus.fromString(
+        latestProject.userApplicationStatus!,
+      );
+      if (apiStatus != JoinRequestStatus.cancelled) {
+        existingRequest = JoinRequest(
+          id: latestProject.userApplicationId ?? '',
+          projectId: latestProject.id,
+          studentId: currentStudentId ?? '',
+          message: '',
+          status: apiStatus,
+          createdAt: DateTime.now(),
+        );
+      }
+    }
     final hasSentRequest =
-        existingRequest.id.isNotEmpty &&
+        (existingRequest.id.isNotEmpty ||
+            (latestProject.userApplicationStatus != null &&
+                latestProject.userApplicationStatus!.isNotEmpty)) &&
         existingRequest.status != JoinRequestStatus.cancelled;
-
-    final isBookmarked = projectProv.isProjectBookmarked(widget.project.id);
-    final latestProject = projectProv.projects.firstWhere(
-      (p) => p.id == widget.project.id,
-      orElse: () => widget.project,
-    );
     final isMember =
         currentStudentId != null &&
         (latestProject.members.any((m) => m.studentId == currentStudentId) ||
@@ -368,7 +449,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
-          title: const Text('Detail Proyek PJBL'),
+          title: const Text('Detail Proyek'),
           actions: [
             IconButton(
               key: const Key('project_detail_share_button'),
@@ -659,20 +740,13 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
               Card(
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
-                  onTap: () {
-                    if (_ownerProfile != null) {
-                      Navigator.of(context).pushNamed(
-                        AppRoutes.candidateProfile,
-                        arguments: _ownerProfile,
-                      );
-                    } else {
-                      _navigateToProfile(
-                        context,
-                        widget.project.ownerId,
+                  onTap: () => _navigateToProfile(
+                    context,
+                    widget.project.ownerId,
+                    _ownerProfile?.fullName ??
+                        widget.project.ownerName ??
                         'Pemilik Proyek',
-                      );
-                    }
-                  },
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Row(
@@ -732,20 +806,13 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                         ),
                         OutlinedButton(
                           key: const Key('project_detail_owner_profile_button'),
-                          onPressed: () {
-                            if (_ownerProfile != null) {
-                              Navigator.of(context).pushNamed(
-                                AppRoutes.candidateProfile,
-                                arguments: _ownerProfile,
-                              );
-                            } else {
-                              _navigateToProfile(
-                                context,
-                                widget.project.ownerId,
+                          onPressed: () => _navigateToProfile(
+                            context,
+                            widget.project.ownerId,
+                            _ownerProfile?.fullName ??
+                                widget.project.ownerName ??
                                 'Pemilik Proyek',
-                              );
-                            }
-                          },
+                          ),
                           style: OutlinedButton.styleFrom(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 10,
@@ -1137,7 +1204,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Status Pengajuan: ${existingRequest.status.label}',
+                  'Status Undangan: ${existingRequest.status.label}',
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -1149,7 +1216,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
           if (isPending) ...[
             const SizedBox(height: 10),
             AppButton(
-              label: 'Batalkan Pengajuan',
+              label: 'Batalkan Undangan',
               variant: AppButtonVariant.outline,
               onPressed: () =>
                   _handleCancelRequest(context, existingRequest.id),

@@ -143,7 +143,7 @@
         <ul>
             <li><strong>Koordinator:</strong> Unit Pengelola & Pelindungan Data  Kampus</li>
             <li><strong>Institusi:</strong> <strong>[Nama Perguruan Tinggi / Kampus]</strong></li>
-            <li><strong>Surat Elektronik:</strong> <a href="mailto:privacy-pjbl@kampus.ac.id" class="cross-link">privacy-@kampus.ac.id</a></li>
+            <li><strong>Surat Elektronik:</strong> <a href="mailto:privacy@kampus.ac.id" class="cross-link">privacy@kampus.ac.id</a></li>
         </ul>
     </section>
 @endsection

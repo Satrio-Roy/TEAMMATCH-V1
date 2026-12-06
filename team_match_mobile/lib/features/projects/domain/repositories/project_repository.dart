@@ -9,7 +9,7 @@ abstract class ProjectRepository {
     ProjectStatus? status,
   });
 
-  Future<Project?> getProjectById(String id);
+  Future<Project?> getProjectById(String id, {String? userId});
   Future<List<Project>> getAllProjects();
   Future<List<Project>> getProjectsByOwnerId(String ownerId);
   Future<Project> createProject(Project project);

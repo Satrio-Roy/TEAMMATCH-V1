@@ -343,7 +343,7 @@ Future<void> showInviteCandidateModal(
                         return AppButton(
                           key: const Key('send_invitation_submit_button'),
                           label: isAlreadyPending
-                              ? 'Status Pengajuan: Menunggu'
+                              ? 'Status Undangan: Menunggu'
                               : isAlreadyAccepted
                               ? 'Sudah Bergabung di Tim'
                               : 'Kirim Undangan Sekarang',

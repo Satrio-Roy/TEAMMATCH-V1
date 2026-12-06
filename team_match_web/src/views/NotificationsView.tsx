@@ -86,7 +86,7 @@ export const NotificationsView: React.FC = () => {
       items.push({
         id: `req_${req.id}`,
         type: 'join_request',
-        title: proj?.title || 'Proyek PJBL',
+        title: proj?.title || 'Proyek',
         subtitle: `Permintaan bergabung dari ${applicant?.fullName || 'Mahasiswa Pelamar'} (${applicant?.studyProgram || 'Mahasiswa'})`,
         badgeText: `Posisi: ${req.roleApplied}`,
         badgeType: 'warning',

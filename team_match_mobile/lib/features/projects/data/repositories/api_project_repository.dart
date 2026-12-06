@@ -79,9 +79,20 @@ class ApiProjectRepository implements ProjectRepository {
   }
 
   @override
-  Future<Project?> getProjectById(String id) async {
-    final projects = await _fetchProjects();
+  Future<Project?> getProjectById(String id, {String? userId}) async {
+    try {
+      final querySuffix = (userId != null && userId.trim().isNotEmpty)
+          ? '?user_id=${Uri.encodeQueryComponent(userId.trim())}'
+          : '';
+      final response = await ApiService.get('/proyek/$id$querySuffix');
+      if (response['success'] == true && response['data'] != null) {
+        return Project.fromApiJson(Map<String, dynamic>.from(response['data']));
+      }
+    } catch (_) {
+      // Fallback ke daftar proyek jika endpoint detail gagal
+    }
 
+    final projects = await _fetchProjects();
     for (final project in projects) {
       if (project.id == id) return project;
     }
