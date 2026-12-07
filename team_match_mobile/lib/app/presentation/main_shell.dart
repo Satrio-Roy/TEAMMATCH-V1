@@ -4,12 +4,14 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_typography.dart';
 import '../../core/network/api_service.dart';
+import '../../core/services/deep_link_service.dart';
 import '../../core/services/local_notification_service.dart';
 import '../../core/widgets/app_smart_image.dart';
 import '../../features/auth/presentation/providers/auth_provider.dart';
 import '../../features/chat/presentation/screens/inbox_screen.dart';
 import '../../features/discovery/presentation/screens/discovery_screen.dart';
 import '../../features/profile/presentation/screens/profile_screen.dart';
+import '../../features/projects/domain/models/project.dart';
 import '../../features/projects/presentation/providers/project_provider.dart';
 import '../../features/projects/presentation/providers/invitation_provider.dart';
 import '../../features/projects/presentation/widgets/project_card.dart';
@@ -31,6 +33,8 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   late int _currentIndex;
   Timer? _realtimePollTimer;
+  StreamSubscription<String>? _deepLinkSub;
+  bool _openingDeepLink = false;
   bool _pulseInFlight = false;
   String? _pulseStudentId;
   int _lastNotifId = -1;
@@ -42,18 +46,78 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _currentIndex = widget.initialIndex;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    _deepLinkSub = DeepLinkService.onProjectLink.listen((projectId) {
+      _openProjectFromDeepLink(projectId);
+    });
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       LocalNotificationService.init();
       _loadRecommendations();
       _startRealtimePolling();
+      final immediatePending = DeepLinkService.consumePendingProjectId();
+      if (immediatePending != null && mounted) {
+        _openProjectFromDeepLink(immediatePending);
+      }
+      await DeepLinkService.init();
+      final nativePending = DeepLinkService.consumePendingProjectId();
+      if (nativePending != null && mounted) {
+        _openProjectFromDeepLink(nativePending);
+      }
     });
   }
 
   @override
   void dispose() {
+    _deepLinkSub?.cancel();
     _realtimePollTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  Future<void> _openProjectFromDeepLink(String projectId) async {
+    if (!mounted || _openingDeepLink) return;
+    _openingDeepLink = true;
+    Project? resolvedProject;
+    try {
+      final projectProv = context.read<ProjectProvider>();
+      final studentId = _resolveStudentId();
+
+      // Cek cache lokal terlebih dahulu untuk respons cepat
+      final cachedMatches = [
+        ...projectProv.projects,
+        ...projectProv.myProjects,
+        ...projectProv.savedProjects,
+      ].where((p) => p.id == projectId);
+
+      if (cachedMatches.isNotEmpty) {
+        resolvedProject = cachedMatches.first;
+      } else {
+        resolvedProject = await projectProv.fetchProjectDetail(
+          projectId,
+          userId: studentId,
+        );
+      }
+    } finally {
+      _openingDeepLink = false;
+    }
+
+    if (!mounted) return;
+
+    if (resolvedProject != null) {
+      Navigator.of(context).pushNamed(
+        AppRoutes.projectDetail,
+        arguments: resolvedProject,
+      );
+    } else {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Lowongan proyek tidak ditemukan atau sudah ditutup.',
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
   }
 
   @override

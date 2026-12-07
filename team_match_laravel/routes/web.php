@@ -45,6 +45,13 @@ Route::get('/proyek/{project}', [\App\Http\Controllers\SharedProjectController::
     ->whereNumber('project')
     ->name('projects.share');
 
+Route::get('/app/proyek/{project}', [\App\Http\Controllers\SharedProjectController::class, 'launchMobileApp'])
+    ->where('project', '[A-Za-z0-9_-]+')
+    ->name('projects.mobile-launch');
+
+Route::get('/.well-known/assetlinks.json', [\App\Http\Controllers\SharedProjectController::class, 'assetLinks'])
+    ->name('android.assetlinks');
+
 Route::view('/ketentuan-layanan', 'legal.terms')->name('terms');
 Route::view('/kebijakan-privasi', 'legal.privacy')->name('privacy');
 

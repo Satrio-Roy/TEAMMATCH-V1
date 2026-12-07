@@ -13,20 +13,66 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     companion object {
         private const val METHOD_CHANNEL = "com.teammatch/notifications"
+        private const val DEEP_LINK_CHANNEL = "com.teammatch/deeplink"
         private const val AUTH_PREFS_NAME = "teammatch_auth_prefs"
         private const val KEY_AUTH_SESSION = "auth_session_json"
         private const val KEY_AUTH_PROFILE = "auth_profile_json"
         private const val REQUEST_NOTIFICATION_PERMISSION = 1001
     }
 
+    private var pendingDeepLink: String? = null
+    private var deepLinkChannel: MethodChannel? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         NotificationHelper.ensureChannels(this)
         requestNotificationPermissionIfNeeded()
+        captureDeepLinkFromIntent(intent, notifyFlutter = false)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        captureDeepLinkFromIntent(intent, notifyFlutter = true)
+    }
+
+    private fun captureDeepLinkFromIntent(intent: Intent?, notifyFlutter: Boolean) {
+        if (intent?.action != Intent.ACTION_VIEW) return
+        val dataString = intent.dataString?.trim()
+        if (dataString.isNullOrEmpty()) return
+
+        val ch = deepLinkChannel
+        if (notifyFlutter && ch != null) {
+            pendingDeepLink = dataString
+            ch.invokeMethod("onDeepLink", dataString, object : MethodChannel.Result {
+                override fun success(result: Any?) {
+                    if (result == true) {
+                        pendingDeepLink = null
+                    }
+                }
+                override fun error(errorCode: String, errorMessage: String?, errorDetails: Any?) {}
+                override fun notImplemented() {}
+            })
+        } else {
+            pendingDeepLink = dataString
+        }
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        deepLinkChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DEEP_LINK_CHANNEL).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "consumeInitialLink" -> {
+                        val link = pendingDeepLink
+                        pendingDeepLink = null
+                        result.success(link)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, METHOD_CHANNEL)
             .setMethodCallHandler { call, result ->

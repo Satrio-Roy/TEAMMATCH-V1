@@ -140,4 +140,21 @@ class ProjectShareTest extends TestCase
             ->call('closeShareModal')
             ->assertSet('shareProjectId', null);
     }
+
+    public function test_android_assetlinks_and_mobile_app_launcher_target_mobile_app_only(): void
+    {
+        $assetLinks = $this->get('/.well-known/assetlinks.json');
+        $assetLinks->assertOk();
+        $assetLinks->assertJsonFragment([
+            'namespace' => 'android_app',
+            'package_name' => 'com.teammatch.team_match_mobile',
+        ]);
+
+        $launcher = $this->get('/app/proyek/' . $this->projectId);
+        $launcher->assertOk();
+        $launcher->assertSee('Smart Farming Sensor IoT');
+        $launcher->assertSee('intent://proyek/' . $this->projectId . '#Intent;scheme=teammatch;package=com.teammatch.team_match_mobile;', false);
+        $launcher->assertSee('teammatch:\/\/proyek\/' . $this->projectId, false);
+        $launcher->assertDontSee('activeTab=discovery', false);
+    }
 }

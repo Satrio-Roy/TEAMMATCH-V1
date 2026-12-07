@@ -198,7 +198,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Bagikan Lowongan Proyek'), findsOneWidget);
-      expect(find.textContaining('/proyek/proj-test-1'), findsOneWidget);
+      expect(find.textContaining('/app/proyek/proj-test-1'), findsOneWidget);
       expect(find.text('Bagikan ke Aplikasi Lain'), findsOneWidget);
       expect(find.text('Salin Tautan'), findsOneWidget);
       expect(find.text('Salin Pesan'), findsOneWidget);

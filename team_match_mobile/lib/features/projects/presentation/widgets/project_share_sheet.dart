@@ -12,8 +12,15 @@ class ProjectShareHelper {
     'com.teammatch/notifications',
   );
 
+  /// Tautan HTTPS khusus aplikasi mobile (Android App Link + Intent Launcher),
+  /// tetap bisa diklik di WhatsApp/Telegram dan langsung membuka aplikasi TeamMatch.
   static String buildShareUrl(Project project) {
-    return '${ApiService.serverOrigin}/proyek/${project.id}';
+    return '${ApiService.serverOrigin}/app/proyek/${project.id}';
+  }
+
+  /// Skema URI langsung ke aplikasi mobile TeamMatch.
+  static String buildDirectAppUri(Project project) {
+    return 'teammatch://proyek/${project.id}';
   }
 
   static String buildShareMessage(Project project) {
@@ -34,7 +41,7 @@ class ProjectShareHelper {
       'Kategori: ${project.category} ($slotInfo)',
       'Keahlian dibutuhkan: $skills',
       'Batas pendaftaran: $deadlineText',
-      'Lihat detail & ajukan bergabung: $shareUrl',
+      'Buka langsung di Aplikasi TeamMatch: $shareUrl',
     ].join('\n');
   }
 
@@ -167,7 +174,7 @@ class ProjectShareSheet extends StatelessWidget {
                         ),
                         SizedBox(height: 2),
                         Text(
-                          'Ajak rekan yang sesuai untuk bergabung ke tim ini',
+                          'Tautan langsung membuka aplikasi TeamMatch di ponsel',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppColors.textSecondary,

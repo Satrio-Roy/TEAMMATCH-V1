@@ -3,11 +3,53 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
 
 class SharedProjectController extends Controller
 {
+    public const DEFAULT_ANDROID_SHA256 = 'A8:BA:7B:B5:24:13:7A:30:20:E2:78:C9:91:97:AA:AC:13:BA:48:59:65:9A:55:39:F1:B5:87:1A:BE:23:BA:3D';
+
+    public function assetLinks(): JsonResponse
+    {
+        $extra = array_filter(array_map('trim', explode(',', (string) env('ANDROID_APP_SHA256', ''))));
+        $fingerprints = array_values(array_unique(array_merge([self::DEFAULT_ANDROID_SHA256], $extra)));
+
+        return response()->json([
+            [
+                'relation' => ['delegate_permission/common.handle_all_urls'],
+                'target' => [
+                    'namespace' => 'android_app',
+                    'package_name' => 'com.teammatch.team_match_mobile',
+                    'sha256_cert_fingerprints' => $fingerprints,
+                ],
+            ],
+        ]);
+    }
+
+    public function launchMobileApp(string $project): View
+    {
+        $proj = ctype_digit($project)
+            ? Project::with(['category'])->find((int) $project)
+            : null;
+
+        $appSchemeUrl = 'teammatch://proyek/' . rawurlencode($project);
+        $fallbackDownloadUrl = url('/download-aplikasi');
+        $androidIntentUrl = 'intent://proyek/' . rawurlencode($project)
+            . '#Intent;scheme=teammatch;package=com.teammatch.team_match_mobile;S.browser_fallback_url='
+            . rawurlencode($fallbackDownloadUrl)
+            . ';end';
+
+        return view('projects.mobile-app-launch', [
+            'project' => $proj,
+            'projectId' => $project,
+            'appSchemeUrl' => $appSchemeUrl,
+            'androidIntentUrl' => $androidIntentUrl,
+            'downloadUrl' => $fallbackDownloadUrl,
+        ]);
+    }
+
     public function show(int $project): View|Response
     {
         $proj = Project::with(['owner.student', 'category', 'memberCriteria', 'members'])

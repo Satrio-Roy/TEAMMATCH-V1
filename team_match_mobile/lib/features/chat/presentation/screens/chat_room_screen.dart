@@ -4,10 +4,12 @@ import 'package:provider/provider.dart';
 import '../../../../app/router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/constants/app_typography.dart';
+import '../../../../core/services/deep_link_service.dart';
 import '../../../../core/widgets/app_smart_image.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../profile/domain/models/student_profile.dart';
 import '../../../profile/presentation/providers/profile_provider.dart';
+import '../../../projects/presentation/providers/project_provider.dart';
 import '../../domain/models/message.dart';
 import '../providers/chat_provider.dart';
 
@@ -714,7 +716,50 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     );
   }
 
+  Future<void> _openLinkedProject(String projectId) async {
+    final projectProv = context.read<ProjectProvider>();
+    final authProv = context.read<AuthProvider>();
+    final studentId =
+        authProv.currentProfile?.id ?? authProv.currentUser?.id;
+
+    final cached = [
+      ...projectProv.projects,
+      ...projectProv.myProjects,
+      ...projectProv.savedProjects,
+    ].where((p) => p.id == projectId);
+
+    if (cached.isNotEmpty) {
+      await Navigator.of(context).pushNamed(
+        AppRoutes.projectDetail,
+        arguments: cached.first,
+      );
+      return;
+    }
+
+    final fetched = await projectProv.fetchProjectDetail(
+      projectId,
+      userId: studentId,
+    );
+    if (!mounted) return;
+
+    if (fetched != null) {
+      await Navigator.of(context).pushNamed(
+        AppRoutes.projectDetail,
+        arguments: fetched,
+      );
+    } else {
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Lowongan proyek tidak ditemukan atau sudah ditutup.'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+  }
+
   Widget _buildMessageBubble(Message msg, bool isMe) {
+    final linkedProjectId = DeepLinkService.extractProjectIdFromText(msg.body);
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: GestureDetector(
@@ -758,6 +803,50 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   height: 1.35,
                 ),
               ),
+              if (linkedProjectId != null) ...[
+                const SizedBox(height: 8),
+                InkWell(
+                  key: Key('chat_open_project_${msg.id}'),
+                  onTap: () => _openLinkedProject(linkedProjectId),
+                  borderRadius: BorderRadius.circular(10),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isMe
+                          ? Colors.white.withAlpha(38)
+                          : const Color(0xFFEFF6FF),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(
+                        color: isMe
+                            ? Colors.white.withAlpha(90)
+                            : const Color(0xFFBFDBFE),
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.open_in_new_rounded,
+                          size: 14,
+                          color: isMe ? Colors.white : AppColors.primary,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Buka Lowongan Proyek',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: isMe ? Colors.white : AppColors.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               const SizedBox(height: 4),
               Row(
                 mainAxisSize: MainAxisSize.min,

@@ -45,6 +45,7 @@ import '../features/projects/domain/models/project_invitation.dart';
 import '../features/projects/presentation/screens/join_request_detail_screen.dart';
 import '../features/projects/presentation/screens/invitation_detail_screen.dart';
 import '../features/projects/data/repositories/api_project_repository.dart';
+import '../core/services/deep_link_service.dart';
 import '../features/notifications/presentation/providers/notification_provider.dart';
 import 'presentation/main_shell.dart';
 import 'presentation/notifications_screen.dart';
@@ -229,8 +230,19 @@ class TeamMatchApp extends StatelessWidget {
   }
 }
 
-class AuthGate extends StatelessWidget {
+class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
+
+  @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  @override
+  void initState() {
+    super.initState();
+    DeepLinkService.init();
+  }
 
   @override
   Widget build(BuildContext context) {
