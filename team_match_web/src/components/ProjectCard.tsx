@@ -12,14 +12,15 @@ import {
 
 interface ProjectCardProps {
   project: Project;
+  showShare?: boolean;
 }
 
-export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
+export const ProjectCard: React.FC<ProjectCardProps> = ({ project, showShare = true }) => {
   const {
     setSelectedProjectId,
+    setShareProjectId,
     toggleBookmarkProject,
     bookmarkedProjectIds,
-    showToast,
     allProfiles,
   } = useApp();
 
@@ -28,11 +29,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
 
   const handleShare = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const url = `${window.location.origin}/#project-${project.id}`;
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(url);
-    }
-    showToast('Tautan lowongan proyek disalin ke clipboard!');
+    setShareProjectId(project.id);
   };
 
   const handleBookmark = (e: React.MouseEvent) => {
@@ -261,14 +258,16 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
 
         {/* Action Buttons: Share & Bookmark */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <button
-            onClick={handleShare}
-            className="btn-icon"
-            style={{ width: '34px', height: '34px' }}
-            title="Bagikan Lowongan Proyek"
-          >
-            <Share2 size={15} />
-          </button>
+          {showShare && (
+            <button
+              onClick={handleShare}
+              className="btn-icon"
+              style={{ width: '34px', height: '34px' }}
+              title="Bagikan Lowongan Proyek"
+            >
+              <Share2 size={15} />
+            </button>
+          )}
 
           <button
             onClick={handleBookmark}

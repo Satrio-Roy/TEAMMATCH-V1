@@ -221,12 +221,16 @@ void main() {
         await tester.tap(projectCard);
         await tester.pumpAndSettle();
 
-        // Share button
+        // Share button opens ProjectShareSheet
         final shareButton = find.byKey(
           const Key('project_detail_share_button'),
         );
         expect(shareButton, findsOneWidget);
         await tester.tap(shareButton);
+        await tester.pumpAndSettle();
+        expect(find.text('Bagikan Lowongan Proyek'), findsOneWidget);
+
+        await tester.tap(find.text('Salin Tautan'));
         await tester.pumpAndSettle();
         expect(find.textContaining('berhasil disalin!'), findsOneWidget);
 

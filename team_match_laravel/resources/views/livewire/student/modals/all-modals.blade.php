@@ -43,6 +43,15 @@
                     <div style="display: flex; align-items: center; gap: 6px;">
                         <button
                             type="button"
+                            wire:click="shareProject('{{ $selectedProj->id }}')"
+                            class="btn-icon"
+                            title="Bagikan Lowongan Proyek"
+                            style="width: 32px; height: 32px;"
+                        >
+                            <i data-lucide="share-2" style="width: 15px; height: 15px;"></i>
+                        </button>
+                        <button
+                            type="button"
                             wire:click="toggleProjectBookmark('{{ $selectedProj->id }}')"
                             class="btn-icon"
                             title="{{ $isBookmarked ? 'Hapus Simpanan' : 'Simpan Proyek' }}"
@@ -1378,4 +1387,211 @@
             </div>
         </div>
     </div>
+@endif
+
+<!-- ==========================================
+     12. BAGIKAN LOWONGAN PROYEK MODAL
+     ========================================== -->
+@if($shareProjectId)
+    @php
+        $shareProj = \App\Models\Project::with(['owner.student', 'category', 'memberCriteria'])
+            ->withCount(['joinRequests as filled_slots_count' => fn ($q) => $q->whereIn('status', ['diterima', 'accepted'])])
+            ->find($shareProjectId);
+    @endphp
+    @if($shareProj)
+        @php
+            $shareUrl = route('projects.share', ['project' => $shareProj->id]);
+            $shareMessage = \App\Http\Controllers\SharedProjectController::buildShareMessage($shareProj, $shareUrl);
+            $shareRemaining = max(0, (int) $shareProj->member_slots - (int) $shareProj->filled_slots);
+            $whatsappShareUrl = 'https://wa.me/?text=' . rawurlencode($shareMessage);
+            $telegramShareUrl = 'https://t.me/share/url?url=' . rawurlencode($shareUrl) . '&text=' . rawurlencode("Lowongan Proyek TeamMatch: {$shareProj->title}");
+        @endphp
+        <div
+            class="modal-overlay"
+            style="z-index: 1060;"
+            wire:click.self="closeShareModal"
+            x-data="{
+                shareUrl: @js($shareUrl),
+                shareMessage: @js($shareMessage),
+                shareTitle: @js($shareProj->title),
+                copiedKind: null,
+                async copyText(text, kind, toastMsg) {
+                    let ok = false;
+                    if (navigator.clipboard && window.isSecureContext) {
+                        try {
+                            await navigator.clipboard.writeText(text);
+                            ok = true;
+                        } catch (_) {}
+                    }
+                    if (!ok) {
+                        const ta = document.createElement('textarea');
+                        ta.value = text;
+                        ta.setAttribute('readonly', '');
+                        ta.style.position = 'fixed';
+                        ta.style.left = '-9999px';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
+                        document.body.removeChild(ta);
+                    }
+                    if (ok) {
+                        this.copiedKind = kind;
+                        $wire.notifyShareCopied(toastMsg);
+                        setTimeout(() => {
+                            if (this.copiedKind === kind) this.copiedKind = null;
+                        }, 2500);
+                    }
+                },
+                async nativeShare() {
+                    if (typeof navigator.share === 'function') {
+                        try {
+                            await navigator.share({
+                                title: 'Lowongan Proyek: ' + this.shareTitle,
+                                text: this.shareMessage,
+                                url: this.shareUrl,
+                            });
+                        } catch (_) {}
+                    }
+                }
+            }"
+        >
+            <div class="modal-content" style="max-width: 540px; padding: 24px; max-height: 92vh; overflow-y: auto;">
+                <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 16px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="width: 38px; height: 38px; border-radius: 12px; background: var(--color-primary-pale); border: 1px solid var(--color-primary-light); color: var(--color-primary); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                            <i data-lucide="share-2" style="width: 18px; height: 18px;"></i>
+                        </div>
+                        <div>
+                            <h3 style="font-size: 16.5px; font-weight: 800; color: var(--color-text-primary);">
+                                Bagikan Lowongan Proyek
+                            </h3>
+                            <p style="font-size: 12px; color: var(--color-text-secondary);">
+                                Ajak rekan mahasiswa yang sesuai untuk bergabung ke tim ini
+                            </p>
+                        </div>
+                    </div>
+
+                    <button type="button" wire:click="closeShareModal" class="btn-icon" style="width: 32px; height: 32px;" title="Tutup">
+                        <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+                    </button>
+                </div>
+
+                <!-- Ringkasan Proyek -->
+                <div style="padding: 14px 16px; border-radius: 16px; background: linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 100%); border: 1px solid #BFDBFE; margin-bottom: 16px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px;">
+                        <span class="badge badge-sky" style="font-size: 11px;">{{ $shareProj->category ?: 'Kolaborasi Proyek' }}</span>
+                        <span class="badge badge-primary" style="font-size: 11px;">
+                            {{ $shareRemaining > 0 ? "Sisa {$shareRemaining} dari {$shareProj->member_slots} Slot" : 'Kuota Penuh' }}
+                        </span>
+                    </div>
+                    <div style="font-size: 15px; font-weight: 800; color: var(--color-text-primary); margin-bottom: 6px;">
+                        {{ $shareProj->title }}
+                    </div>
+                    <div style="font-size: 12px; color: var(--color-text-secondary); margin-bottom: 8px;">
+                        Inisiator: <strong>{{ $shareProj->owner_name ?: 'Mahasiswa' }}</strong> • Batas: {{ $shareProj->deadline ?: 'Fleksibel' }}
+                    </div>
+                    @if(!empty($shareProj->required_skills))
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                            @foreach($shareProj->required_skills as $skill)
+                                <span style="font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #FFFFFF; border: 1px solid #BFDBFE; color: #1D4ED8;">
+                                    {{ $skill }}
+                                </span>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
+                <!-- Tautan Lowongan -->
+                <div style="margin-bottom: 14px;">
+                    <label style="display: block; font-size: 12px; font-weight: 700; color: var(--color-text-primary); margin-bottom: 6px;">
+                        Tautan Lowongan Proyek
+                    </label>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <input
+                            type="text"
+                            readonly
+                            value="{{ $shareUrl }}"
+                            class="input-field"
+                            style="font-size: 12.5px; background: #F8FAFC; color: var(--color-text-secondary);"
+                            @click="$event.target.select()"
+                        />
+                        <button
+                            type="button"
+                            @click="copyText(shareUrl, 'link', 'Tautan lowongan proyek berhasil disalin!')"
+                            class="btn btn-primary btn-sm"
+                            style="white-space: nowrap; min-width: 108px; justify-content: center;"
+                        >
+                            <i data-lucide="link" style="width: 14px; height: 14px;" x-show="copiedKind !== 'link'"></i>
+                            <i data-lucide="check" style="width: 14px; height: 14px;" x-show="copiedKind === 'link'"></i>
+                            <span x-text="copiedKind === 'link' ? 'Tersalin!' : 'Salin Link'">Salin Link</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pesan Ajakan -->
+                <div style="margin-bottom: 16px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+                        <label style="font-size: 12px; font-weight: 700; color: var(--color-text-primary);">
+                            Pratinjau Pesan Ajakan
+                        </label>
+                        <button
+                            type="button"
+                            @click="copyText(shareMessage, 'message', 'Pesan lowongan proyek berhasil disalin!')"
+                            class="btn btn-outline btn-sm"
+                            style="padding: 4px 10px; font-size: 11.5px;"
+                        >
+                            <i data-lucide="copy" style="width: 13px; height: 13px;" x-show="copiedKind !== 'message'"></i>
+                            <i data-lucide="check" style="width: 13px; height: 13px;" x-show="copiedKind === 'message'"></i>
+                            <span x-text="copiedKind === 'message' ? 'Tersalin!' : 'Salin Pesan'">Salin Pesan</span>
+                        </button>
+                    </div>
+                    <textarea
+                        readonly
+                        rows="4"
+                        class="textarea-field"
+                        style="font-size: 12px; background: #F8FAFC; color: var(--color-text-secondary); line-height: 1.5;"
+                    >{{ $shareMessage }}</textarea>
+                </div>
+
+                <!-- Kanal Bagikan -->
+                <div>
+                    <div style="font-size: 12px; font-weight: 700; color: var(--color-text-primary); margin-bottom: 8px;">
+                        Bagikan Melalui
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 8px;">
+                        <a
+                            href="{{ $whatsappShareUrl }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-outline btn-sm"
+                            style="justify-content: center; text-decoration: none;"
+                        >
+                            <i data-lucide="message-circle" style="width: 15px; height: 15px; color: #16A34A;"></i>
+                            <span>WhatsApp</span>
+                        </a>
+                        <a
+                            href="{{ $telegramShareUrl }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-outline btn-sm"
+                            style="justify-content: center; text-decoration: none;"
+                        >
+                            <i data-lucide="send" style="width: 15px; height: 15px; color: #0284C7;"></i>
+                            <span>Telegram</span>
+                        </a>
+                        <button
+                            type="button"
+                            x-show="typeof navigator.share === 'function'"
+                            @click="nativeShare()"
+                            class="btn btn-outline btn-sm"
+                            style="justify-content: center;"
+                        >
+                            <i data-lucide="external-link" style="width: 15px; height: 15px; color: var(--color-primary);"></i>
+                            <span>Bagikan Lainnya</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 @endif

@@ -8,6 +8,7 @@
         default => 'badge-primary',
     };
     $isBookmarked = in_array($project->id, $bookmarkedProjectIds ?? []);
+    $showShare = $showShare ?? true;
 @endphp
 
 <div
@@ -114,15 +115,17 @@
 
         {{-- Action Buttons: Share & Bookmark & Chevron Right --}}
         <div style="display: flex; align-items: center; gap: 6px;">
-            <button
-                type="button"
-                wire:click.stop="shareProject('{{ $project->id }}')"
-                class="btn-icon"
-                style="width: 34px; height: 34px;"
-                title="Bagikan Lowongan Proyek"
-            >
-                <i data-lucide="share-2" style="width: 15px; height: 15px;"></i>
-            </button>
+            @if($showShare)
+                <button
+                    type="button"
+                    wire:click.stop="shareProject('{{ $project->id }}')"
+                    class="btn-icon"
+                    style="width: 34px; height: 34px;"
+                    title="Bagikan Lowongan Proyek"
+                >
+                    <i data-lucide="share-2" style="width: 15px; height: 15px;"></i>
+                </button>
+            @endif
 
             <button
                 type="button"

@@ -121,6 +121,26 @@ class MainActivity : FlutterActivity() {
                         )
                         result.success(true)
                     }
+                    "shareText" -> {
+                        val text = call.argument<String>("text") ?: ""
+                        val subject = call.argument<String>("subject") ?: "Lowongan Proyek TeamMatch"
+                        if (text.isBlank()) {
+                            result.success(false)
+                            return@setMethodCallHandler
+                        }
+                        try {
+                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_SUBJECT, subject)
+                                putExtra(Intent.EXTRA_TEXT, text)
+                            }
+                            val chooser = Intent.createChooser(sendIntent, "Bagikan Lowongan Proyek")
+                            startActivity(chooser)
+                            result.success(true)
+                        } catch (_: Throwable) {
+                            result.success(false)
+                        }
+                    }
                     else -> result.notImplemented()
                 }
             }

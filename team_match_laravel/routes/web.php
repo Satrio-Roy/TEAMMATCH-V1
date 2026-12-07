@@ -41,6 +41,10 @@ Route::get('/register', function () {
     return redirect()->route('login');
 })->name('register');
 
+Route::get('/proyek/{project}', [\App\Http\Controllers\SharedProjectController::class, 'show'])
+    ->whereNumber('project')
+    ->name('projects.share');
+
 Route::view('/ketentuan-layanan', 'legal.terms')->name('terms');
 Route::view('/kebijakan-privasi', 'legal.privacy')->name('privacy');
 

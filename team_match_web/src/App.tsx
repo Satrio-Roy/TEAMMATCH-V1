@@ -5,6 +5,7 @@ import { TopHeader } from './components/TopHeader';
 import { MobileDock } from './components/MobileDock';
 import { ToastContainer } from './components/ToastContainer';
 import { ProjectDetailModal } from './components/ProjectDetailModal';
+import { ShareProjectModal } from './components/ShareProjectModal';
 import { ProjectFormModal } from './components/ProjectFormModal';
 import { CandidateProfileModal } from './components/CandidateProfileModal';
 import { InviteCandidateModal } from './components/InviteCandidateModal';
@@ -79,6 +80,7 @@ const MainContent: React.FC = () => {
 
         {/* Global Modals & Notifications */}
         <ProjectDetailModal />
+        <ShareProjectModal />
         <ProjectFormModal />
         <CandidateProfileModal />
         <InviteCandidateModal />

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/widgets/app_smart_image.dart';
 import '../../domain/models/project.dart';
+import 'project_share_sheet.dart';
 
 /// Chip informasi kecil reusable (kategori, status, tag skill).
 class InfoChip extends StatelessWidget {
@@ -73,20 +73,7 @@ class SavedProjectCard extends StatelessWidget {
   });
 
   void _handleShare(BuildContext context) {
-    Clipboard.setData(
-      ClipboardData(
-        text:
-            'Ayo bergabung di proyek "${project.title}" pada aplikasi TeamMatch! Kunjungi: https://teammatch.id/projects/${project.id}',
-      ),
-    );
-    ScaffoldMessenger.of(context).hideCurrentSnackBar();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Tautan proyek "${project.title}" berhasil disalin!'),
-        duration: const Duration(seconds: 2),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+    ProjectShareSheet.show(context, project);
   }
 
   @override

@@ -968,6 +968,7 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
               ...recommendedProjects.map(
                 (rec) => ProjectCard(
                   project: rec.project,
+                  showShare: false,
                   matchPercentage: rec.matchPercentage,
                   matchedSkills: rec.matchedSkills,
                   matchReason: rec.matchReason,

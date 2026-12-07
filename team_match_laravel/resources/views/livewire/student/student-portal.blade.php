@@ -1,6 +1,7 @@
 @php
     $hasOpenModal = ($isProjectFormOpen ?? false)
         || !empty($selectedProjectId)
+        || !empty($shareProjectId)
         || !empty($selectedCandidateId)
         || !empty($selectedCompetitionId)
         || !empty($inviteCandidateTargetId)

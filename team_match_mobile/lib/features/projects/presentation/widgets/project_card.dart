@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/utils/date_formatter.dart';
@@ -7,6 +6,7 @@ import '../../../../core/widgets/app_smart_image.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../domain/models/project.dart';
 import '../providers/project_provider.dart';
+import 'project_share_sheet.dart';
 
 /// Kartu Proyek Modern dengan estetika Soft Blue TeamMatch,
 /// visual depth elegan, badge skor kecocokan SPK SAW, dan bebas dari emoji.
@@ -17,6 +17,7 @@ class ProjectCard extends StatelessWidget {
   final VoidCallback? onLikeToggle;
   final VoidCallback? onBookmarkToggle;
   final VoidCallback? onShare;
+  final bool showShare;
   final bool? isLiked;
   final bool? isBookmarked;
 
@@ -33,6 +34,7 @@ class ProjectCard extends StatelessWidget {
     this.onLikeToggle,
     this.onBookmarkToggle,
     this.onShare,
+    this.showShare = true,
     this.isLiked,
     this.isBookmarked,
     this.matchPercentage,
@@ -56,25 +58,7 @@ class ProjectCard extends StatelessWidget {
         (projectProvider?.isProjectBookmarked(project.id) ?? false);
 
     final effectiveOnShare =
-        onShare ??
-        () {
-          Clipboard.setData(
-            ClipboardData(
-              text:
-                  'Ayo bergabung di proyek "${project.title}" pada aplikasi TeamMatch! Kunjungi: https://teammatch.id/projects/${project.id}',
-            ),
-          );
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                'Tautan proyek "${project.title}" berhasil disalin!',
-              ),
-              duration: const Duration(seconds: 2),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
-        };
+        onShare ?? () => ProjectShareSheet.show(context, project);
 
     final effectiveOnBookmark =
         onBookmarkToggle ??
@@ -627,36 +611,38 @@ class ProjectCard extends StatelessWidget {
                       // Action Bar: Share, Bookmark, dan Tombol Pill Detail Proyek
                       Row(
                         children: [
-                          // Tombol Bagikan (Touch Target 48x48 dp)
-                          Tooltip(
-                            message: 'Bagikan Lowongan Proyek',
-                            child: Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                key: Key('project_card_share_${project.id}'),
-                                onTap: effectiveOnShare,
-                                borderRadius: BorderRadius.circular(12),
-                                child: Container(
-                                  width: 48,
-                                  height: 48,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF8FAFC),
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: const Color(0xFFE2E8F0),
-                                      width: 0.9,
+                          if (showShare) ...[
+                            // Tombol Bagikan (Touch Target 48x48 dp)
+                            Tooltip(
+                              message: 'Bagikan Lowongan Proyek',
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  key: Key('project_card_share_${project.id}'),
+                                  onTap: effectiveOnShare,
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Container(
+                                    width: 48,
+                                    height: 48,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFF8FAFC),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(
+                                        color: const Color(0xFFE2E8F0),
+                                        width: 0.9,
+                                      ),
                                     ),
-                                  ),
-                                  child: const Icon(
-                                    Icons.share_outlined,
-                                    size: 19,
-                                    color: AppColors.textSecondary,
+                                    child: const Icon(
+                                      Icons.share_outlined,
+                                      size: 19,
+                                      color: AppColors.textSecondary,
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
-                          const SizedBox(width: 6),
+                            const SizedBox(width: 6),
+                          ],
 
                           // Tombol Simpan (Bookmark) (Touch Target 48x48 dp)
                           Tooltip(

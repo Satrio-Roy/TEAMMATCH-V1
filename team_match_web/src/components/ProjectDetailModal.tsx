@@ -27,6 +27,7 @@ export const ProjectDetailModal: React.FC = () => {
   const {
     selectedProjectId,
     setSelectedProjectId,
+    setShareProjectId,
     projects,
     currentProfile,
     allProfiles,
@@ -106,11 +107,7 @@ export const ProjectDetailModal: React.FC = () => {
     : ['Anggota Tim'];
 
   const handleShare = () => {
-    const shareText = `Ayo bergabung di proyek "${project.title}" pada aplikasi TeamMatch! Kunjungi: https://teammatch.id/projects/${project.id}`;
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(shareText);
-    }
-    showToast(`Tautan proyek "${project.title}" berhasil disalin!`);
+    setShareProjectId(project.id);
   };
 
   const handleToggleBookmark = () => {

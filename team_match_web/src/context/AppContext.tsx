@@ -78,6 +78,8 @@ interface AppContextType {
   setActiveTab: (tab: string) => void;
   selectedProjectId: string | null;
   setSelectedProjectId: (id: string | null) => void;
+  shareProjectId: string | null;
+  setShareProjectId: (id: string | null) => void;
   selectedCandidate: StudentProfile | null;
   setSelectedCandidate: (candidate: StudentProfile | null) => void;
   inviteCandidateTarget: { candidate: StudentProfile; project?: Project } | null;
@@ -162,9 +164,24 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   });
 
   // Navigation & Modals
-  const [activeTab, setActiveTab] = useState<string>('home');
+  const [activeTab, setActiveTab] = useState<string>(() => {
+    if (typeof window === 'undefined') return 'home';
+    const params = new URLSearchParams(window.location.search);
+    return params.get('activeTab') || 'home';
+  });
   const [activeChatPartnerId, setActiveChatPartnerId] = useState<string | null>(null);
-  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
+  const [selectedProjectId, setSelectedProjectId] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const params = new URLSearchParams(window.location.search);
+    const fromQuery = params.get('project');
+    if (fromQuery) return fromQuery;
+    const hash = window.location.hash;
+    if (hash.startsWith('#project-')) {
+      return hash.replace('#project-', '') || null;
+    }
+    return null;
+  });
+  const [shareProjectId, setShareProjectId] = useState<string | null>(null);
   const [selectedCandidate, setSelectedCandidate] = useState<StudentProfile | null>(null);
   const [selectedCompetitionId, setSelectedCompetitionId] = useState<string | null>(null);
   const [isProjectFormOpen, setIsProjectFormOpen] = useState<boolean>(false);
@@ -738,6 +755,8 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
         setActiveTab,
         selectedProjectId,
         setSelectedProjectId,
+        shareProjectId,
+        setShareProjectId,
         selectedCandidate,
         setSelectedCandidate,
         inviteCandidateTarget,

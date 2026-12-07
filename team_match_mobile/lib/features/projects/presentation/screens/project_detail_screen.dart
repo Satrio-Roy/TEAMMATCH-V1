@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../../app/router.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -17,6 +16,7 @@ import '../../../profile/presentation/providers/profile_provider.dart';
 import '../../domain/models/join_request.dart';
 import '../../domain/models/project.dart';
 import '../providers/project_provider.dart';
+import '../widgets/project_share_sheet.dart';
 
 class ProjectDetailScreen extends StatefulWidget {
   final Project project;
@@ -456,22 +456,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
               tooltip: 'Bagikan Proyek',
               icon: const Icon(Icons.share_outlined, size: 22),
               onPressed: () {
-                Clipboard.setData(
-                  ClipboardData(
-                    text:
-                        'Ayo bergabung di proyek "${latestProject.title}" pada aplikasi TeamMatch! Kunjungi: https://teammatch.id/projects/${latestProject.id}',
-                  ),
-                );
-                ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Tautan proyek "${latestProject.title}" berhasil disalin!',
-                    ),
-                    duration: const Duration(seconds: 2),
-                    behavior: SnackBarBehavior.floating,
-                  ),
-                );
+                ProjectShareSheet.show(context, latestProject);
               },
             ),
             IconButton(

@@ -71,7 +71,9 @@ class StudentPortal extends Component
     public ?string $breakdownProjectId = null;
 
     // Modals
+    #[Url(as: 'project')]
     public ?string $selectedProjectId = null;
+    public ?string $shareProjectId = null;
     public ?string $selectedCandidateId = null;
     public ?string $selectedCompetitionId = null;
     public ?array $selectedCertificateItem = null;
@@ -193,6 +195,15 @@ class StudentPortal extends Component
             'experience' => 0.10,
             'gpa' => 0.10,
         ];
+
+        if (!empty($this->selectedProjectId)) {
+            $proj = Project::find($this->selectedProjectId);
+            if ($proj) {
+                $this->openProjectDetail((string) $proj->id);
+            } else {
+                $this->selectedProjectId = null;
+            }
+        }
     }
 
     public function setTab(string $tab)
@@ -1172,7 +1183,23 @@ class StudentPortal extends Component
     // Bookmarks & Reminders & Sharing
     public function shareProject(string $projectId)
     {
-        $this->showToast('Tautan lowongan proyek disalin ke clipboard!');
+        $project = Project::find($projectId);
+        if (!$project) {
+            $this->showToast('Lowongan proyek tidak ditemukan.', 'warning');
+            return;
+        }
+
+        $this->shareProjectId = (string) $project->id;
+    }
+
+    public function closeShareModal(): void
+    {
+        $this->shareProjectId = null;
+    }
+
+    public function notifyShareCopied(string $message = 'Tautan lowongan proyek berhasil disalin!'): void
+    {
+        $this->showToast($message);
     }
 
     public function openRevisionPortfolioModal(string $portfolioId)
@@ -1401,6 +1428,7 @@ class StudentPortal extends Component
     public function closeAllModals()
     {
         $this->selectedProjectId = null;
+        $this->shareProjectId = null;
         $this->selectedCandidateId = null;
         $this->selectedCompetitionId = null;
         $this->isProjectFormOpen = false;

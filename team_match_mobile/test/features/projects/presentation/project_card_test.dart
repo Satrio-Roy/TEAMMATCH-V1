@@ -151,4 +151,78 @@ void main() {
       }
     },
   );
+
+  testWidgets('ProjectCard hides share button when showShare is false', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ProjectCard(
+            project: sampleProject,
+            showShare: false,
+            onTap: () {},
+            isBookmarked: false,
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      find.byKey(const Key('project_card_share_proj-test-1')),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const Key('project_card_bookmark_proj-test-1')),
+      findsOneWidget,
+    );
+    expect(find.text('Detail Proyek'), findsOneWidget);
+  });
+
+  testWidgets(
+    'ProjectCard default share opens ProjectShareSheet without emojis and copies real URL',
+    (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ProjectCard(project: sampleProject, onTap: () {}),
+          ),
+        ),
+      );
+
+      final shareFinder = find.byKey(
+        const Key('project_card_share_proj-test-1'),
+      );
+      expect(shareFinder, findsOneWidget);
+      await tester.tap(shareFinder);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Bagikan Lowongan Proyek'), findsOneWidget);
+      expect(find.textContaining('/proyek/proj-test-1'), findsOneWidget);
+      expect(find.text('Bagikan ke Aplikasi Lain'), findsOneWidget);
+      expect(find.text('Salin Tautan'), findsOneWidget);
+      expect(find.text('Salin Pesan'), findsOneWidget);
+
+      final textWidgets = tester.widgetList<Text>(find.byType(Text));
+      final emojiRegex = RegExp(
+        r'[\u{1F300}-\u{1F5FF}\u{1F600}-\u{1F64F}\u{1F680}-\u{1F6FF}\u{1F700}-\u{1F77F}\u{1F780}-\u{1F7FF}\u{1F800}-\u{1F8FF}\u{1F900}-\u{1F9FF}\u{1FA00}-\u{1FA6F}\u{1FA70}-\u{1FAFF}\u{2600}-\u{26FF}\u{2700}-\u{27BF}]',
+        unicode: true,
+      );
+      for (final textWidget in textWidgets) {
+        final text = textWidget.data ?? '';
+        expect(
+          emojiRegex.hasMatch(text),
+          isFalse,
+          reason: 'Text "$text" contains emoji, which is strictly prohibited.',
+        );
+      }
+
+      await tester.tap(
+        find.byKey(const Key('share_sheet_copy_link_proj-test-1')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('berhasil disalin!'), findsOneWidget);
+    },
+  );
 }
