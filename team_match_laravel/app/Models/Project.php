@@ -17,6 +17,7 @@ class Project extends Model
     protected $fillable = [
         'pembuat_id',
         'kategori_id',
+        'competition_id',
         'nama_proyek',
         'deskripsi',
         'status',

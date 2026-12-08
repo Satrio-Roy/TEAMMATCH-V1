@@ -16,6 +16,27 @@ class CompetitionCard extends StatelessWidget {
     this.onBookmarkToggle,
   });
 
+  static const List<String> _months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
+  ];
+
+  String _formatDate(DateTime date) {
+    final day = date.day.toString().padLeft(2, '0');
+    final month = _months[date.month - 1];
+    return '$day $month ${date.year}';
+  }
+
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -248,31 +269,36 @@ class CompetitionCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Icon(
-                        competition.isReminderSet
-                            ? Icons.notifications_active_rounded
-                            : Icons.access_time_rounded,
-                        size: 14,
-                        color: competition.isReminderSet
-                            ? AppColors.primary
-                            : AppColors.textMuted,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        competition.isReminderSet
-                            ? 'Pengingat Aktif'
-                            : 'Batas Pendaftaran',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Icon(
+                          competition.isReminderSet
+                              ? Icons.notifications_active_rounded
+                              : Icons.access_time_rounded,
+                          size: 14,
                           color: competition.isReminderSet
                               ? AppColors.primary
                               : AppColors.textMuted,
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            competition.isReminderSet
+                                ? 'Pengingat Aktif • ${_formatDate(competition.registrationDeadline)}'
+                                : 'Batas Pendaftaran: ${_formatDate(competition.registrationDeadline)}',
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                              color: competition.isReminderSet
+                                  ? AppColors.primary
+                                  : AppColors.textMuted,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                   Row(
                     children: [

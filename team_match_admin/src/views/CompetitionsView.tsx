@@ -192,9 +192,11 @@ export const CompetitionsView: React.FC = () => {
                       <span style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>{c.deadline}</span>
                     </div>
                     <div style={{ textAlign: 'right' }}>
-                      <span style={{ fontSize: '10px', color: 'var(--color-text-muted)', display: 'block' }}>Delegasi Kampus:</span>
+                      <span style={{ fontSize: '10px', color: 'var(--color-text-muted)', display: 'block' }}>Biaya Pendaftaran:</span>
                       <span style={{ fontWeight: 800, color: 'var(--color-primary)' }}>
-                        {c.registeredTeams || 0} / {c.targetTeams || 3} Tim
+                        {!c.registrationFee || c.registrationFee <= 0
+                          ? 'Gratis'
+                          : `Rp ${Number(c.registrationFee).toLocaleString('id-ID')}`}
                       </span>
                     </div>
                   </div>

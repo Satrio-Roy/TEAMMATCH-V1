@@ -88,7 +88,9 @@ export interface CompetitionItem {
   organizer: string;
   deadline: string;
   status: 'Aktif' | 'Mendesak' | 'Mendatang';
-  targetTeams: number;
+  totalPrize?: string;
+  registrationFee?: number;
+  sourceUrl?: string;
   registeredTeams: number;
   posterUrl: string;
   guidebookUrl: string;

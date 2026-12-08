@@ -4,7 +4,6 @@ import {
   X,
   Tag,
   Calendar,
-  Users,
   Download,
   Building,
   FileText,
@@ -130,22 +129,62 @@ export const CompetitionDetailModal: React.FC = () => {
 
           <div style={{ padding: '14px', backgroundColor: 'var(--color-surface-variant)', borderRadius: '14px', border: '1px solid var(--color-border)' }}>
             <span style={{ fontSize: '10.5px', color: 'var(--color-text-muted)', fontWeight: 700, textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
-              Delegasi Kampus
+              TOTAL HADIAH
             </span>
-            <span style={{ fontSize: '14px', fontWeight: 800, color: 'var(--color-primary)', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <Users size={15} />
-              {comp.registeredTeams || 0} / {comp.targetTeams || 3} Tim
+            <span style={{ fontSize: '14px', fontWeight: 800, color: 'var(--color-text-primary)', display: 'block' }}>
+              {comp.totalPrize
+                ? Number.isFinite(Number(comp.totalPrize))
+                  ? `Rp ${Number(comp.totalPrize).toLocaleString('id-ID')}`
+                  : comp.totalPrize
+                : '-'}
             </span>
           </div>
 
           <div style={{ padding: '14px', backgroundColor: 'var(--color-surface-variant)', borderRadius: '14px', border: '1px solid var(--color-border)' }}>
             <span style={{ fontSize: '10.5px', color: 'var(--color-text-muted)', fontWeight: 700, textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
-              Buku Panduan / Juknis
+              BIAYA PENDAFTARAN
+            </span>
+            <span style={{ fontSize: '14px', fontWeight: 800, color: 'var(--color-text-primary)', display: 'block' }}>
+              {!comp.registrationFee || comp.registrationFee <= 0
+                ? 'Gratis'
+                : `Rp ${Number(comp.registrationFee).toLocaleString('id-ID')}`}
+            </span>
+          </div>
+
+          <div style={{ padding: '14px', backgroundColor: 'var(--color-surface-variant)', borderRadius: '14px', border: '1px solid var(--color-border)' }}>
+            <span style={{ fontSize: '10.5px', color: 'var(--color-text-muted)', fontWeight: 700, textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
+              BUKU PANDUAN / JUKNIS
             </span>
             {comp.guidebookUrl && comp.guidebookUrl !== '#' ? (
-              <a href={comp.guidebookUrl} target="_blank" rel="noopener noreferrer" style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-primary)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <a
+                href={comp.guidebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                download={comp.guidebookUrl.startsWith('data:') ? `${comp.title}-juknis.pdf` : undefined}
+                style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-primary)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+              >
                 <Download size={14} />
                 Unduh Juknis
+              </a>
+            ) : (
+              <span style={{ fontSize: '12px', color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
+                Belum dilampirkan
+              </span>
+            )}
+          </div>
+
+          <div style={{ padding: '14px', backgroundColor: 'var(--color-surface-variant)', borderRadius: '14px', border: '1px solid var(--color-border)' }}>
+            <span style={{ fontSize: '10.5px', color: 'var(--color-text-muted)', fontWeight: 700, textTransform: 'uppercase', display: 'block', marginBottom: '4px' }}>
+              TAUTAN SUMBER
+            </span>
+            {comp.sourceUrl ? (
+              <a
+                href={comp.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ fontSize: '12.5px', fontWeight: 700, color: 'var(--color-primary)', textDecoration: 'none', wordBreak: 'break-all' }}
+              >
+                {comp.sourceUrl}
               </a>
             ) : (
               <span style={{ fontSize: '12px', color: 'var(--color-text-muted)', fontStyle: 'italic' }}>
@@ -173,7 +212,9 @@ export const CompetitionDetailModal: React.FC = () => {
               <Award size={14} color="var(--color-primary)" />
               Tim Delegasi Mahasiswa Terdaftar ({comp.registeredTeamsList?.length || 0})
             </h3>
-            <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>Target: {comp.targetTeams} Tim</span>
+            <span style={{ fontSize: '11px', color: 'var(--color-text-muted)' }}>
+              Target: 3 Tim
+            </span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>

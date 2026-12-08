@@ -448,6 +448,7 @@ export const ProjectFormModal: React.FC = () => {
       showToast('Proyek berhasil diperbarui!');
     } else {
       createProject({
+        competitionId: editingProject?.competitionId,
         title: title.trim(),
         description: description.trim(),
         category,

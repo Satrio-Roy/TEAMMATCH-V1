@@ -8,13 +8,15 @@ class CompetitionTeam extends Model
 {
     protected $fillable = [
         'competition_id',
+        'project_id',
         'name',
         'leader',
         'prodi',
     ];
 
     protected $casts = [
-        'competition_id' => 'string',
+        'competition_id' => 'integer',
+        'project_id' => 'integer',
     ];
 
     public function competition()

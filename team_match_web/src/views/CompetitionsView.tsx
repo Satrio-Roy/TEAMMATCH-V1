@@ -5,10 +5,14 @@ import {
   Search,
   Clock,
   Bookmark,
-  Share2,
   Calendar,
-  ArrowRight,
-  Users,
+  Landmark,
+  SlidersHorizontal,
+  AlertCircle,
+  AlertTriangle,
+  ChevronRight,
+  BellRing,
+  X,
 } from 'lucide-react';
 
 export const CompetitionsView: React.FC = () => {
@@ -16,41 +20,66 @@ export const CompetitionsView: React.FC = () => {
     competitions,
     setSelectedCompetitionId,
     toggleBookmarkCompetition,
-    showToast,
     urgentCompCount,
   } = useApp();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('Semua');
-  const [selectedDeadlineFilter, setSelectedDeadlineFilter] = useState<'semua' | 'urgent' | 'thisMonth' | 'saved'>('semua');
+  const [selectedDeadlineFilter, setSelectedDeadlineFilter] = useState<
+    'semua' | 'urgent' | 'thisMonth' | 'saved'
+  >('semua');
+  const [sortBy, setSortBy] = useState<'deadlineAsc' | 'prizeDesc'>('deadlineAsc');
+  const [selectedLevel, setSelectedLevel] = useState<string>('Semua');
+  const [onlyFree, setOnlyFree] = useState<boolean>(false);
+  const [isFilterModalOpen, setIsFilterModalOpen] = useState<boolean>(false);
 
   const categories = ['Semua', 'UI/UX Design', 'Software Dev', 'Data Science', 'Business', 'KTI'];
 
+  const [referenceNow] = useState(() => Date.now());
+
   const filteredCompetitions = useMemo(() => {
-    return competitions.filter((comp) => {
+    const list = competitions.filter((comp) => {
       // 1. Search Query
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase().trim();
         const matchTitle = comp.title.toLowerCase().includes(q);
         const matchOrg = comp.organizer.toLowerCase().includes(q);
-        if (!matchTitle && !matchOrg) return false;
+        const matchSkill = comp.requiredSkills.some((s) => s.toLowerCase().includes(q));
+        if (!matchTitle && !matchOrg && !matchSkill) return false;
       }
 
       // 2. Category
-      if (selectedCategory !== 'Semua' && comp.category !== selectedCategory) {
+      if (selectedCategory !== 'Semua') {
+        const cat = comp.category.toLowerCase();
+        const target = selectedCategory.toLowerCase();
+        const matchesSoft =
+          (target === 'software dev' && cat.includes('software')) ||
+          (target === 'data science' && cat.includes('data science'));
+        if (cat !== target && !matchesSoft) {
+          return false;
+        }
+      }
+
+      // 3. Level
+      if (selectedLevel !== 'Semua' && comp.level.toLowerCase() !== selectedLevel.toLowerCase()) {
         return false;
       }
 
-      // 3. Deadline Filter
+      // 4. Only Free
+      if (onlyFree && !comp.registrationFee.toLowerCase().includes('gratis')) {
+        return false;
+      }
+
+      // 5. Deadline Filter
       const diffDays = Math.ceil(
-        (new Date(comp.registrationDeadline).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
+        (new Date(comp.registrationDeadline).getTime() - referenceNow) / (1000 * 60 * 60 * 24)
       );
 
-      if (selectedDeadlineFilter === 'urgent') {
-        if (diffDays <= 0 || diffDays > 7) return false;
+      if (selectedDeadlineFilter === 'urgent' && (diffDays <= 0 || diffDays > 7)) {
+        return false;
       }
-      if (selectedDeadlineFilter === 'thisMonth') {
-        if (diffDays <= 0 || diffDays > 30) return false;
+      if (selectedDeadlineFilter === 'thisMonth' && (diffDays <= 0 || diffDays > 30)) {
+        return false;
       }
       if (selectedDeadlineFilter === 'saved' && !comp.isBookmarked) {
         return false;
@@ -58,123 +87,212 @@ export const CompetitionsView: React.FC = () => {
 
       return true;
     });
-  }, [competitions, searchQuery, selectedCategory, selectedDeadlineFilter]);
+
+    if (sortBy === 'prizeDesc') {
+      return [...list].sort((a, b) => {
+        const numA = parseInt(a.prizePool.replace(/\D/g, ''), 10) || 0;
+        const numB = parseInt(b.prizePool.replace(/\D/g, ''), 10) || 0;
+        return numB - numA;
+      });
+    }
+
+    return [...list].sort(
+      (a, b) =>
+        new Date(a.registrationDeadline).getTime() - new Date(b.registrationDeadline).getTime()
+    );
+  }, [
+    competitions,
+    searchQuery,
+    selectedCategory,
+    selectedDeadlineFilter,
+    selectedLevel,
+    onlyFree,
+    sortBy,
+    referenceNow,
+  ]);
+
+  const hasActiveFilter =
+    searchQuery.trim() !== '' ||
+    selectedCategory !== 'Semua' ||
+    selectedDeadlineFilter !== 'semua' ||
+    selectedLevel !== 'Semua' ||
+    onlyFree;
+
+  const resetFilters = () => {
+    setSearchQuery('');
+    setSelectedCategory('Semua');
+    setSelectedDeadlineFilter('semua');
+    setSelectedLevel('Semua');
+    setOnlyFree(false);
+    setSortBy('deadlineAsc');
+    setIsFilterModalOpen(false);
+  };
 
   return (
-    <div style={{ padding: '24px 0 60px' }}>
-      {/* Title */}
+    <div style={{ padding: '16px 0 60px' }}>
+      {/* Header */}
       <div style={{ marginBottom: '18px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--color-primary)', fontWeight: 700, fontSize: '13px', marginBottom: '4px' }}>
-          <Trophy size={16} />
-          <span>Katalog Kompetisi & Prestasi Mahasiswa</span>
-        </div>
-        <h1 style={{ fontSize: '26px', fontWeight: 800, letterSpacing: '-0.5px' }}>
-          Pusat Informasi Lomba Kampus
+        <h1 style={{ fontSize: '22px', fontWeight: 800, color: 'var(--color-text-primary)', letterSpacing: '-0.4px', lineHeight: 1.25 }}>
+          Pusat Informasi Lomba
         </h1>
-        <p style={{ fontSize: '13.5px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
-          Eksplorasi ajang lomba nasional, aktifkan pengingat batas pendaftaran, dan bentuk tim langsung
+        <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
+          Katalog Terpusat &amp; Pengingat Deadline
         </p>
       </div>
 
-      {/* Urgent Warning Banner */}
-      {urgentCompCount > 0 && (
-        <div
+      {/* Search Bar (Pill Rounded) */}
+      <div style={{ position: 'relative', marginBottom: '14px' }}>
+        <Search
+          size={17}
+          color="var(--color-text-muted)"
+          style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)' }}
+        />
+        <input
+          type="text"
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          placeholder="Cari lomba, penyelenggara, atau keahlian"
+          className="input-field"
           style={{
-            padding: '12px 18px',
-            backgroundColor: '#FEF2F2',
-            border: '1.5px solid #FECACA',
-            borderRadius: '16px',
-            marginBottom: '20px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            boxShadow: 'var(--shadow-subtle)',
+            height: '46px',
+            paddingLeft: '44px',
+            paddingRight: searchQuery ? '40px' : '16px',
+            borderRadius: '9999px',
+            fontSize: '13.5px',
+            backgroundColor: '#FFFFFF',
           }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Clock size={18} color="var(--color-error)" />
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#991B1B' }}>
-              Perhatian: Terdapat {urgentCompCount} kompetisi bergengsi dengan batas pendaftaran kurang dari 7 hari lagi!
-            </span>
-          </div>
-
+        />
+        {searchQuery && (
           <button
-            onClick={() => setSelectedDeadlineFilter('urgent')}
-            className="btn btn-danger btn-sm"
+            type="button"
+            onClick={() => setSearchQuery('')}
+            style={{
+              position: 'absolute',
+              right: '14px',
+              top: '50%',
+              transform: 'translateY(-50%)',
+              background: 'transparent',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'var(--color-text-muted)',
+              display: 'inline-flex',
+              alignItems: 'center',
+            }}
           >
-            Filter Lomba Mendesak
+            <X size={16} />
           </button>
-        </div>
-      )}
-
-      {/* Search & Filter Controls */}
-      <div style={{ display: 'flex', gap: '10px', marginBottom: '16px', flexWrap: 'wrap' }}>
-        <div style={{ position: 'relative', flex: 1, minWidth: '260px' }}>
-          <Search
-            size={18}
-            color="var(--color-text-muted)"
-            style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)' }}
-          />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari judul lomba atau penyelenggara (cth: Gemastik, BRI Hackathon)..."
-            className="input-field"
-            style={{ paddingLeft: '44px' }}
-          />
-        </div>
-
-        {/* Deadline Filter Tabs */}
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-          <button
-            onClick={() => setSelectedDeadlineFilter('semua')}
-            className={`btn btn-sm ${selectedDeadlineFilter === 'semua' ? 'btn-primary' : 'btn-outline'}`}
-          >
-            Semua Lomba
-          </button>
-          <button
-            onClick={() => setSelectedDeadlineFilter('urgent')}
-            className={`btn btn-sm ${selectedDeadlineFilter === 'urgent' ? 'btn-danger' : 'btn-outline'}`}
-          >
-            <Clock size={14} />
-            <span>Mendesak (&lt;7 Hari)</span>
-          </button>
-          <button
-            onClick={() => setSelectedDeadlineFilter('thisMonth')}
-            className={`btn btn-sm ${selectedDeadlineFilter === 'thisMonth' ? 'btn-primary' : 'btn-outline'}`}
-          >
-            <Calendar size={14} />
-            <span>Bulan Ini (&lt;30 Hari)</span>
-          </button>
-          <button
-            onClick={() => setSelectedDeadlineFilter('saved')}
-            className={`btn btn-sm ${selectedDeadlineFilter === 'saved' ? 'btn-secondary' : 'btn-outline'}`}
-          >
-            <Bookmark size={14} />
-            <span>Tersimpan</span>
-          </button>
-        </div>
+        )}
       </div>
 
-      {/* Category Pills */}
-      <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '8px', marginBottom: '20px' }}>
+      {/* Row 1: Deadline Filter Chips */}
+      <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '8px', marginBottom: '4px' }}>
+        <button
+          type="button"
+          onClick={() => setSelectedDeadlineFilter('semua')}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '7px 14px',
+            borderRadius: '9999px',
+            fontSize: '12.5px',
+            fontWeight: 700,
+            whiteSpace: 'nowrap',
+            cursor: 'pointer',
+            border: `1.5px solid ${selectedDeadlineFilter === 'semua' ? '#93C5FD' : '#E2E8F0'}`,
+            backgroundColor: selectedDeadlineFilter === 'semua' ? '#EFF6FF' : '#FFFFFF',
+            color: selectedDeadlineFilter === 'semua' ? '#1D4ED8' : 'var(--color-text-secondary)',
+          }}
+        >
+          <span>Semua</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSelectedDeadlineFilter('urgent')}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '7px 14px',
+            borderRadius: '9999px',
+            fontSize: '12.5px',
+            fontWeight: 700,
+            whiteSpace: 'nowrap',
+            cursor: 'pointer',
+            border: `1.5px solid ${selectedDeadlineFilter === 'urgent' ? '#FCA5A5' : '#E2E8F0'}`,
+            backgroundColor: selectedDeadlineFilter === 'urgent' ? '#FEE2E2' : '#FFFFFF',
+            color: selectedDeadlineFilter === 'urgent' ? '#DC2626' : 'var(--color-text-primary)',
+          }}
+        >
+          <BellRing size={14} color="#EF4444" />
+          <span>Mendesak (&lt;7 Hari)</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSelectedDeadlineFilter('thisMonth')}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '7px 14px',
+            borderRadius: '9999px',
+            fontSize: '12.5px',
+            fontWeight: 700,
+            whiteSpace: 'nowrap',
+            cursor: 'pointer',
+            border: `1.5px solid ${selectedDeadlineFilter === 'thisMonth' ? '#93C5FD' : '#E2E8F0'}`,
+            backgroundColor: selectedDeadlineFilter === 'thisMonth' ? '#DBEAFE' : '#FFFFFF',
+            color: selectedDeadlineFilter === 'thisMonth' ? '#1D4ED8' : 'var(--color-text-primary)',
+          }}
+        >
+          <Calendar size={14} />
+          <span>Bulan Ini (&lt;30 Hari)</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setSelectedDeadlineFilter('saved')}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '7px 14px',
+            borderRadius: '9999px',
+            fontSize: '12.5px',
+            fontWeight: 700,
+            whiteSpace: 'nowrap',
+            cursor: 'pointer',
+            border: `1.5px solid ${selectedDeadlineFilter === 'saved' ? '#93C5FD' : '#E2E8F0'}`,
+            backgroundColor: selectedDeadlineFilter === 'saved' ? '#DBEAFE' : '#FFFFFF',
+            color: selectedDeadlineFilter === 'saved' ? '#1D4ED8' : 'var(--color-text-primary)',
+          }}
+        >
+          <Bookmark size={14} />
+          <span>Tersimpan</span>
+        </button>
+      </div>
+
+      {/* Row 2: Category Filter Chips */}
+      <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '10px', marginBottom: '10px' }}>
         {categories.map((cat) => {
           const isSelected = selectedCategory === cat;
           return (
             <button
               key={cat}
+              type="button"
               onClick={() => setSelectedCategory(cat)}
               style={{
                 padding: '6px 14px',
-                borderRadius: 'var(--radius-pill)',
-                border: isSelected ? '1.5px solid var(--color-primary)' : '1px solid var(--color-border)',
-                backgroundColor: isSelected ? 'var(--color-primary)' : '#FFFFFF',
-                color: isSelected ? '#FFFFFF' : 'var(--color-text-secondary)',
+                borderRadius: '9999px',
                 fontSize: '12.5px',
                 fontWeight: isSelected ? 700 : 500,
-                cursor: 'pointer',
                 whiteSpace: 'nowrap',
+                cursor: 'pointer',
+                border: `1.5px solid ${isSelected ? '#6EE7B7' : '#E2E8F0'}`,
+                backgroundColor: isSelected ? '#ECFDF5' : '#FFFFFF',
+                color: isSelected ? '#059669' : 'var(--color-text-secondary)',
               }}
             >
               {cat}
@@ -183,145 +301,282 @@ export const CompetitionsView: React.FC = () => {
         })}
       </div>
 
+      {/* Row 3: Counter & Filter & Urutkan Button */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '14px', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-text-primary)' }}>
+            Menampilkan {filteredCompetitions.length} Lomba
+          </span>
+          {hasActiveFilter && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: 'var(--color-primary)',
+                fontSize: '12px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                textDecoration: 'underline',
+              }}
+            >
+              Reset
+            </button>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setIsFilterModalOpen(true)}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '7px',
+            padding: '7px 14px',
+            borderRadius: '9999px',
+            backgroundColor: '#FFFFFF',
+            border: '1px solid #CBD5E1',
+            fontSize: '12.5px',
+            fontWeight: 700,
+            color: 'var(--color-text-primary)',
+            cursor: 'pointer',
+            boxShadow: '0 2px 6px rgba(15, 23, 42, 0.04)',
+          }}
+        >
+          <SlidersHorizontal size={14} />
+          <span>Filter &amp; Urutkan</span>
+        </button>
+      </div>
+
+      {/* Urgent Warning Banner (Coral-Pink Card) */}
+      {urgentCompCount > 0 && selectedDeadlineFilter !== 'urgent' && (
+        <div
+          style={{
+            padding: '16px 18px',
+            backgroundColor: '#FFF1F2',
+            border: '1px solid #FECDD3',
+            borderRadius: '20px',
+            marginBottom: '18px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '14px',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0, flex: 1 }}>
+            <div
+              style={{
+                width: '42px',
+                height: '42px',
+                borderRadius: '50%',
+                backgroundColor: '#FFFFFF',
+                color: '#F43F5E',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                boxShadow: '0 2px 8px rgba(244, 63, 94, 0.12)',
+              }}
+            >
+              <AlertCircle size={22} />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: '14px', fontWeight: 800, color: '#E11D48', lineHeight: 1.3 }}>
+                Perhatian: {urgentCompCount} Lomba Segera Ditutup!
+              </div>
+              <div style={{ fontSize: '12px', color: 'var(--color-text-primary)', marginTop: '2px' }}>
+                Deadline kurang dari 7 hari. Jangan sampai terlambat mendaftar!
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setSelectedDeadlineFilter('urgent')}
+            style={{
+              padding: '9px 18px',
+              borderRadius: '9999px',
+              backgroundColor: '#F43F5E',
+              color: '#FFFFFF',
+              border: 'none',
+              fontSize: '12.5px',
+              fontWeight: 700,
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+              boxShadow: '0 4px 12px rgba(244, 63, 94, 0.25)',
+            }}
+          >
+            Lihat Lomba
+          </button>
+        </div>
+      )}
+
       {/* Competition Cards Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))', gap: '18px' }}>
         {filteredCompetitions.map((comp) => {
-          const deadlineDate = new Date(comp.registrationDeadline);
-          const diffDays = Math.ceil((deadlineDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-          const isUrgent = diffDays <= 7;
+          const diffDays = Math.ceil(
+            (new Date(comp.registrationDeadline).getTime() - referenceNow) / (1000 * 60 * 60 * 24)
+          );
+          const isExpired = diffDays < 0;
+          const isCritical = !isExpired && diffDays <= 3;
+          const isUrgent = !isExpired && diffDays <= 7;
+          const isFree = comp.registrationFee.toLowerCase().includes('gratis');
+          const parsedDeadline = comp.registrationDeadline ? new Date(comp.registrationDeadline) : null;
+          const deadlineText =
+            parsedDeadline && !Number.isNaN(parsedDeadline.getTime())
+              ? parsedDeadline.toLocaleDateString('id-ID', {
+                  day: 'numeric',
+                  month: 'short',
+                  year: 'numeric',
+                })
+              : comp.registrationDeadline || '-';
+
+          let urgencyText = `Buka s/d ${comp.registrationDeadline}`;
+          if (isExpired) {
+            urgencyText = 'Pendaftaran Ditutup';
+          } else if (diffDays === 0) {
+            urgencyText = 'Tutup Hari Ini';
+          } else if (diffDays === 1) {
+            urgencyText = 'Tutup Besok (H-1)';
+          } else if (diffDays <= 3) {
+            urgencyText = `Tersisa ${diffDays} Hari (Mendesak)`;
+          } else if (diffDays <= 7) {
+            urgencyText = `Tersisa ${diffDays} Hari`;
+          }
 
           return (
             <div
               key={comp.id}
               onClick={() => setSelectedCompetitionId(comp.id)}
-              className="tm-card tm-card-interactive tm-card-blue-stroke"
+              className="tm-card tm-card-interactive"
               style={{
+                borderRadius: '22px',
                 backgroundColor: '#FFFFFF',
+                padding: '18px 20px',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
                 cursor: 'pointer',
-                overflow: 'hidden',
+                border: isCritical
+                  ? '1.5px solid rgba(244, 63, 94, 0.35)'
+                  : '1px solid var(--color-border)',
               }}
             >
-              {/* Poster Cover Banner */}
-              {comp.posterUrl && (
-                <div
-                  style={{
-                    position: 'relative',
-                    height: '140px',
-                    width: '100%',
-                    backgroundColor: '#F1F5F9',
-                  }}
-                >
-                  <img
-                    src={comp.posterUrl}
-                    alt={comp.title}
-                    style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                  <div
+              <div>
+                {/* Header Badges: Category, Level & Urgency */}
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+                    <span style={{ padding: '4px 10px', borderRadius: '9999px', backgroundColor: 'var(--color-primary-pale)', border: '1px solid var(--color-primary-light)', color: 'var(--color-primary)', fontSize: '11px', fontWeight: 700 }}>
+                      {comp.category}
+                    </span>
+                    <span style={{ padding: '4px 10px', borderRadius: '9999px', backgroundColor: 'var(--color-surface-variant)', border: '1px solid var(--color-border)', color: 'var(--color-text-secondary)', fontSize: '10.5px', fontWeight: 600 }}>
+                      {comp.level}
+                    </span>
+                  </div>
+
+                  <span
                     style={{
-                      position: 'absolute',
-                      inset: 0,
-                      background: 'linear-gradient(to top, rgba(15, 23, 42, 0.45) 0%, transparent 60%)',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '4px',
+                      padding: '4px 10px',
+                      borderRadius: '9999px',
+                      fontSize: '11px',
+                      fontWeight: 700,
+                      backgroundColor: isUrgent ? '#FFF1F2' : '#EFF6FF',
+                      border: `1px solid ${isUrgent ? '#FECDD3' : '#BFDBFE'}`,
+                      color: isUrgent ? '#E11D48' : '#1D4ED8',
                     }}
-                  />
-                  {comp.targetTeams && (
-                    <div
-                      style={{
-                        position: 'absolute',
-                        bottom: '10px',
-                        left: '12px',
-                        backgroundColor: 'rgba(15, 23, 42, 0.75)',
-                        backdropFilter: 'blur(4px)',
-                        color: '#FFFFFF',
-                        fontSize: '11px',
-                        fontWeight: 600,
-                        padding: '3px 8px',
-                        borderRadius: '9999px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                      }}
-                    >
-                      <Users size={11} />
-                      <span>Delegasi: {comp.registeredTeams || 0}/{comp.targetTeams} Tim</span>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              <div style={{ padding: '20px 20px 4px 20px', flex: 1 }}>
-                {/* Badges: Category & Urgency */}
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                  <span className="badge badge-sky">{comp.category}</span>
-                  {isUrgent ? (
-                    <span className="badge badge-danger">
-                      <Clock size={11} />
-                      <span>{diffDays} Hari Lagi!</span>
-                    </span>
-                  ) : (
-                    <span className="badge badge-primary">
-                      Batas {comp.registrationDeadline}
-                    </span>
-                  )}
+                  >
+                    {isUrgent && <AlertTriangle size={12} />}
+                    <span>{urgencyText}</span>
+                  </span>
                 </div>
 
-                <h3 style={{ fontSize: '17px', fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: '4px', lineHeight: 1.35 }}>
+                {/* Title */}
+                <h3 style={{ fontSize: '16.5px', fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: '6px', lineHeight: 1.35 }}>
                   {comp.title}
                 </h3>
-                <div style={{ fontSize: '12px', color: 'var(--color-text-secondary)', marginBottom: '12px' }}>
-                  {comp.organizer} • Tingkat {comp.level}
-                </div>
 
-                <p
-                  style={{
-                    fontSize: '13px',
-                    color: 'var(--color-text-secondary)',
-                    lineHeight: 1.45,
-                    marginBottom: '16px',
-                    display: '-webkit-box',
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: 'vertical',
-                    overflow: 'hidden',
-                  }}
-                >
-                  {comp.description}
-                </p>
-
-                {/* Prize Pool & Fee Box */}
-                <div
-                  style={{
-                    backgroundColor: 'var(--color-surface-variant)',
-                    borderRadius: '10px',
-                    padding: '8px 12px',
-                    marginBottom: '14px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  <span style={{ fontSize: '11.5px', color: 'var(--color-text-muted)', fontWeight: 600 }}>
-                    HADIAH:
-                  </span>
-                  <span style={{ fontSize: '13px', fontWeight: 800, color: 'var(--color-primary-dark)' }}>
-                    {comp.prizePool.split('+')[0]}
+                {/* Organizer */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12.5px', color: 'var(--color-text-secondary)', marginBottom: '12px' }}>
+                  <Landmark size={14} color="var(--color-text-muted)" style={{ flexShrink: 0 }} />
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {comp.organizer}
                   </span>
                 </div>
+
+                {/* Prize Pool & Fee Pills */}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+                  {comp.prizePool && (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '4px 11px', borderRadius: '9999px', backgroundColor: '#FEF3C7', border: '1px solid #FDE68A', color: '#B45309', fontSize: '11.5px', fontWeight: 700 }}>
+                      <Trophy size={13} />
+                      <span>{comp.prizePool}</span>
+                    </span>
+                  )}
+
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      padding: '4px 11px',
+                      borderRadius: '9999px',
+                      fontSize: '11.5px',
+                      fontWeight: 700,
+                      backgroundColor: isFree ? '#DCFCE7' : '#EFF6FF',
+                      border: `1px solid ${isFree ? '#BBF7D0' : '#BFDBFE'}`,
+                      color: isFree ? '#15803D' : '#1D4ED8',
+                    }}
+                  >
+                    {comp.registrationFee}
+                  </span>
+                </div>
+
+                {/* Hashtag Skills */}
+                {comp.requiredSkills.length > 0 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '12px' }}>
+                    {comp.requiredSkills.slice(0, 3).map((skill, idx) => (
+                      <span
+                        key={idx}
+                        style={{
+                          padding: '3px 9px',
+                          borderRadius: '9999px',
+                          backgroundColor: 'var(--color-surface-variant)',
+                          border: '1px solid var(--color-border)',
+                          color: 'var(--color-text-secondary)',
+                          fontSize: '10.5px',
+                          fontWeight: 500,
+                        }}
+                      >
+                        #{skill}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
 
-              {/* Bottom Actions */}
+              {/* Footer */}
               <div
                 style={{
                   borderTop: '1px solid var(--color-border-subtle)',
-                  padding: '14px 20px 18px 20px',
+                  paddingTop: '12px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                 }}
               >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '12px', color: comp.hasReminder ? 'var(--color-primary)' : 'var(--color-text-muted)', fontWeight: 600 }}>
+                  {comp.hasReminder ? <BellRing size={14} /> : <Clock size={14} />}
+                  <span>
+                    {comp.hasReminder ? `Pengingat Aktif • ${deadlineText}` : `Batas Pendaftaran: ${deadlineText}`}
+                  </span>
+                </div>
+
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                   <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       toggleBookmarkCompetition(comp.id);
@@ -330,43 +585,72 @@ export const CompetitionsView: React.FC = () => {
                     style={{
                       width: '32px',
                       height: '32px',
-                      color: comp.isBookmarked ? 'var(--color-primary)' : 'inherit',
-                      backgroundColor: comp.isBookmarked ? 'var(--color-primary-light)' : 'transparent',
+                      border: 'none',
+                      backgroundColor: 'transparent',
+                      color: comp.isBookmarked ? 'var(--color-primary)' : 'var(--color-text-muted)',
                     }}
-                    title="Bookmark Lomba"
+                    title="Simpan Lomba"
                   >
-                    <Bookmark size={15} fill={comp.isBookmarked ? 'currentColor' : 'none'} />
+                    <Bookmark size={16} fill={comp.isBookmarked ? 'currentColor' : 'none'} />
                   </button>
-
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      const shareText = `Ikuti kompetisi "${comp.title}" (${comp.organizer})! Batas pendaftaran: ${comp.registrationDeadline}. Kunjungi: https://teammatch.id/competitions/${comp.id}`;
-                      if (navigator.clipboard) {
-                        navigator.clipboard.writeText(shareText);
-                      }
-                      showToast(`Tautan lomba "${comp.title}" berhasil disalin!`);
-                    }}
-                    className="btn-icon"
-                    style={{
-                      width: '32px',
-                      height: '32px',
-                    }}
-                    title="Bagikan Lomba"
-                  >
-                    <Share2 size={15} />
-                  </button>
+                  <ChevronRight size={15} color="var(--color-text-muted)" />
                 </div>
-
-                <span style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-primary)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <span>Detail & Buat Tim</span>
-                  <ArrowRight size={14} />
-                </span>
               </div>
             </div>
           );
         })}
       </div>
+
+      {/* Filter & Urutkan Modal */}
+      {isFilterModalOpen && (
+        <div className="modal-overlay" onClick={() => setIsFilterModalOpen(false)} style={{ zIndex: 1050 }}>
+          <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '440px', padding: '24px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+              <h3 style={{ fontSize: '16px', fontWeight: 800, color: 'var(--color-text-primary)' }}>
+                Filter &amp; Urutkan Lomba
+              </h3>
+              <button type="button" onClick={() => setIsFilterModalOpen(false)} className="btn-icon" style={{ width: '32px', height: '32px' }}>
+                <X size={16} />
+              </button>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--color-text-secondary)', marginBottom: '5px' }}>
+                  Urutkan Berdasarkan
+                </label>
+                <select value={sortBy} onChange={(e) => setSortBy(e.target.value as 'deadlineAsc' | 'prizeDesc')} className="input-field">
+                  <option value="deadlineAsc">Batas Pendaftaran Terdekat</option>
+                  <option value="prizeDesc">Total Hadiah Terbesar</option>
+                </select>
+              </div>
+
+              <div>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--color-text-secondary)', marginBottom: '5px' }}>
+                  Tingkat Kompetisi
+                </label>
+                <select value={selectedLevel} onChange={(e) => setSelectedLevel(e.target.value)} className="input-field">
+                  <option value="Semua">Semua Tingkat</option>
+                  <option value="Nasional">Nasional</option>
+                  <option value="Internasional">Internasional</option>
+                  <option value="Regional">Regional</option>
+                  <option value="Universitas">Universitas</option>
+                </select>
+              </div>
+
+              <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}>
+                <input type="checkbox" checked={onlyFree} onChange={(e) => setOnlyFree(e.target.checked)} />
+                <span>Hanya Tampilkan Lomba Gratis</span>
+              </label>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px', marginTop: '20px' }}>
+              <button type="button" onClick={resetFilters} className="btn btn-sm btn-outline">Reset</button>
+              <button type="button" onClick={() => setIsFilterModalOpen(false)} className="btn btn-sm btn-primary">Terapkan</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

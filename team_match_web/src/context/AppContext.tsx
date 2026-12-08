@@ -343,6 +343,15 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
       ],
     };
     setProjects((prev) => [newProj, ...prev]);
+    if (newProjectData.competitionId) {
+      setCompetitions((prev) =>
+        prev.map((c) =>
+          c.id === newProjectData.competitionId
+            ? { ...c, registeredTeams: (c.registeredTeams || 0) + 1 }
+            : c
+        )
+      );
+    }
     showToast('Lowongan proyek baru berhasil diterbitkan!');
   };
 
@@ -354,7 +363,17 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   };
 
   const deleteProject = (id: string) => {
+    const target = projects.find((p) => p.id === id);
     setProjects((prev) => prev.filter((p) => p.id !== id));
+    if (target?.competitionId) {
+      setCompetitions((prev) =>
+        prev.map((c) =>
+          c.id === target.competitionId
+            ? { ...c, registeredTeams: Math.max(0, (c.registeredTeams || 0) - 1) }
+            : c
+        )
+      );
+    }
     showToast('Proyek berhasil dihapus', 'info');
   };
 

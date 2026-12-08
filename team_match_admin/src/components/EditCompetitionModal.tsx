@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useAdmin } from '../context/AdminContext';
 import { X, Upload } from 'lucide-react';
 import type { CompetitionItem } from '../types';
@@ -12,22 +12,35 @@ export const EditCompetitionModal: React.FC = () => {
   const [category, setCategory] = useState(comp?.category || 'Software Development');
   const [status, setStatus] = useState<CompetitionItem['status']>(comp?.status || 'Aktif');
   const [deadline, setDeadline] = useState(comp?.deadline || '');
-  const [targetTeams, setTargetTeams] = useState(comp?.targetTeams || 3);
+  const [totalHadiah, setTotalHadiah] = useState(comp?.totalPrize || '');
+  const [bukuPanduanName, setBukuPanduanName] = useState('');
+  const [guidebookUrl, setGuidebookUrl] = useState(comp?.guidebookUrl || '');
   const [organizer, setOrganizer] = useState(comp?.organizer || '');
+  const [biayaPendaftaran, setBiayaPendaftaran] = useState(
+    comp?.registrationFee && comp.registrationFee > 0 ? String(comp.registrationFee) : ''
+  );
   const [posterUrl, setPosterUrl] = useState(comp?.posterUrl || '');
   const [description, setDescription] = useState(comp?.description || '');
+  const [tautanSumber, setTautanSumber] = useState(comp?.sourceUrl || '');
 
-  // Update form if comp changes
+  const pdfInputRef = useRef<HTMLInputElement | null>(null);
+
   React.useEffect(() => {
     if (comp) {
       setTitle(comp.title);
       setCategory(comp.category);
       setStatus(comp.status);
       setDeadline(comp.deadline);
-      setTargetTeams(comp.targetTeams);
+      setTotalHadiah(comp.totalPrize || '');
+      setGuidebookUrl(comp.guidebookUrl || '');
+      setBukuPanduanName('');
       setOrganizer(comp.organizer);
+      setBiayaPendaftaran(
+        comp.registrationFee && comp.registrationFee > 0 ? String(comp.registrationFee) : ''
+      );
       setPosterUrl(comp.posterUrl);
       setDescription(comp.description);
+      setTautanSumber(comp.sourceUrl || '');
     }
   }, [comp]);
 
@@ -51,14 +64,63 @@ export const EditCompetitionModal: React.FC = () => {
     reader.readAsDataURL(file);
   };
 
+  const handleGuidebookUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const isPdf =
+      file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (!isPdf) {
+      showToast('Buku Panduan / Juknis hanya menerima file berformat PDF.', 'warning');
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      showToast('Ukuran dokumen PDF maksimal 10MB', 'warning');
+      e.target.value = '';
+      return;
+    }
+
+    setBukuPanduanName(file.name);
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setGuidebookUrl(event.target?.result as string);
+      showToast(`Dokumen "${file.name}" siap diperbarui!`, 'info');
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const isValidHttpUrl = (value: string) => {
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch {
+      return false;
+    }
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedSource = tautanSumber.trim();
+    if (trimmedSource && !isValidHttpUrl(trimmedSource)) {
+      showToast('Format Tautan Sumber tidak valid. Gunakan awalan http:// atau https://', 'warning');
+      return;
+    }
+
+    const numericFee = biayaPendaftaran.trim()
+      ? Math.max(0, parseInt(biayaPendaftaran.replace(/\D/g, ''), 10) || 0)
+      : 0;
+
     updateCompetition(comp.id, {
       title,
       category,
       status,
       deadline,
-      targetTeams: Number(targetTeams),
+      totalPrize: totalHadiah.trim() || undefined,
+      registrationFee: numericFee,
+      guidebookUrl: guidebookUrl || '#',
+      sourceUrl: trimmedSource || undefined,
       organizer,
       posterUrl,
       description,
@@ -71,18 +133,32 @@ export const EditCompetitionModal: React.FC = () => {
       <div
         className="modal-content"
         onClick={(e) => e.stopPropagation()}
-        style={{ maxWidth: '600px', padding: '28px', maxHeight: '92vh' }}
+        style={{ maxWidth: '640px', padding: '28px', maxHeight: '92vh' }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '14px', borderBottom: '1px solid var(--color-border)', marginBottom: '18px' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            paddingBottom: '14px',
+            borderBottom: '1px solid var(--color-border)',
+            marginBottom: '18px',
+          }}
+        >
           <div>
             <h3 style={{ fontSize: '16px', fontWeight: 800, color: 'var(--color-text-primary)' }}>
               Edit Informasi Kompetisi
             </h3>
             <p style={{ fontSize: '12px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
-              Perbarui tanggal deadline, deskripsi, atau foto pamflet lomba.
+              Perbarui tanggal deadline, biaya pendaftaran, dokumen panduan, atau foto pamflet lomba.
             </p>
           </div>
-          <button className="btn-icon" onClick={closeAllModals} style={{ width: '32px', height: '32px' }}>
+          <button
+            type="button"
+            className="btn-icon"
+            onClick={closeAllModals}
+            style={{ width: '32px', height: '32px' }}
+          >
             <X size={16} />
           </button>
         </div>
@@ -101,7 +177,7 @@ export const EditCompetitionModal: React.FC = () => {
             />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div className="comp-form-grid-2">
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--color-text-secondary)', marginBottom: '5px' }}>
                 Kategori Bidang:
@@ -133,10 +209,10 @@ export const EditCompetitionModal: React.FC = () => {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+          <div className="comp-form-grid-2">
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--color-text-secondary)', marginBottom: '5px' }}>
-                Batas Waktu (Deadline):
+                Batas Pendaftaran (Deadline):
               </label>
               <input
                 type="date"
@@ -148,39 +224,97 @@ export const EditCompetitionModal: React.FC = () => {
             </div>
             <div>
               <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--color-text-secondary)', marginBottom: '5px' }}>
-                Target Kuota Delegasi (Tim):
+                Total Hadiah (Opsional):
               </label>
               <input
                 type="number"
-                min="1"
-                max="20"
+                min="0"
                 className="input-field"
-                value={targetTeams}
-                onChange={(e) => setTargetTeams(parseInt(e.target.value, 10) || 1)}
+                placeholder="Contoh: 75000000"
+                value={totalHadiah}
+                onChange={(e) => setTotalHadiah(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="comp-form-grid-2">
+            <div>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--color-text-secondary)', marginBottom: '5px' }}>
+                Instansi Penyelenggara:
+              </label>
+              <input
+                type="text"
+                className="input-field"
+                value={organizer}
+                onChange={(e) => setOrganizer(e.target.value)}
                 required
+              />
+            </div>
+            <div>
+              <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--color-text-secondary)', marginBottom: '5px' }}>
+                Biaya Pendaftaran (Rp):
+              </label>
+              <input
+                type="number"
+                min="0"
+                className="input-field"
+                placeholder="Gratis"
+                value={biayaPendaftaran}
+                onChange={(e) => setBiayaPendaftaran(e.target.value)}
               />
             </div>
           </div>
 
           <div>
             <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--color-text-secondary)', marginBottom: '5px' }}>
-              Instansi Penyelenggara:
+              Buku Panduan / Juknis (PDF, Opsional):
             </label>
             <input
-              type="text"
-              className="input-field"
-              value={organizer}
-              onChange={(e) => setOrganizer(e.target.value)}
-              required
+              ref={pdfInputRef}
+              type="file"
+              accept=".pdf,application/pdf"
+              style={{ display: 'none' }}
+              onChange={handleGuidebookUpload}
             />
+            <button
+              type="button"
+              onClick={() => pdfInputRef.current?.click()}
+              className="input-field"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '8px',
+                cursor: 'pointer',
+                textAlign: 'left',
+              }}
+            >
+              <span
+                style={{
+                  color: bukuPanduanName || (guidebookUrl && guidebookUrl !== '#')
+                    ? 'var(--color-text-primary)'
+                    : 'var(--color-text-muted)',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                  fontSize: '13.5px',
+                }}
+              >
+                {bukuPanduanName
+                  ? bukuPanduanName
+                  : guidebookUrl && guidebookUrl !== '#'
+                  ? 'Dokumen PDF sudah terlampir (klik untuk ganti)'
+                  : 'Pilih dokumen PDF...'}
+              </span>
+              <Upload size={16} color="var(--color-primary)" style={{ flexShrink: 0 }} />
+            </button>
           </div>
 
-          {/* Photo upload with local file support */}
           <div style={{ padding: '14px', backgroundColor: 'var(--color-surface-variant)', borderRadius: '16px', border: '1px solid var(--color-border)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
             <label style={{ fontSize: '12px', fontWeight: 700, color: 'var(--color-text-primary)' }}>
               Poster / Pamflet Lomba:
             </label>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
               <div style={{ width: '60px', height: '60px', borderRadius: '12px', overflow: 'hidden', border: '1px solid var(--color-border)', backgroundColor: '#FFFFFF', flexShrink: 0 }}>
                 <img
                   src={posterUrl}
@@ -191,7 +325,7 @@ export const EditCompetitionModal: React.FC = () => {
                   }}
                 />
               </div>
-              <div style={{ flex: 1 }}>
+              <div style={{ flex: 1, minWidth: '200px' }}>
                 <input
                   type="file"
                   id="editCompFile"
@@ -237,6 +371,19 @@ export const EditCompetitionModal: React.FC = () => {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               required
+            />
+          </div>
+
+          <div>
+            <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: 'var(--color-text-secondary)', marginBottom: '5px' }}>
+              Tautan Sumber (Opsional):
+            </label>
+            <input
+              type="url"
+              className="input-field"
+              placeholder="https://contoh-penyelenggara.id/lomba"
+              value={tautanSumber}
+              onChange={(e) => setTautanSumber(e.target.value)}
             />
           </div>
 

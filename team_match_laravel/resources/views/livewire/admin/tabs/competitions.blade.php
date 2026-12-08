@@ -71,19 +71,22 @@
                             Penyelenggara: <strong>{{ $c->organizer }}</strong>
                         </p>
 
-                        <!-- Progress Delegasi -->
+                        <!-- Biaya Pendaftaran & Total Hadiah -->
                         <div>
                             <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; margin-bottom: 4px;">
-                                <span style="color: var(--color-text-secondary);">Delegasi Kampus Terdaftar:</span>
+                                <span style="color: var(--color-text-secondary);">Biaya Pendaftaran:</span>
                                 <span style="color: var(--color-primary); font-weight: 800;">
-                                    {{ $c->registered_teams }} / {{ $c->target_teams }} Tim
+                                    {{ (int) ($c->biaya_pendaftaran ?? 0) <= 0 ? 'Gratis' : 'Rp ' . number_format((int) $c->biaya_pendaftaran, 0, ',', '.') }}
                                 </span>
                             </div>
-                            <div style="width: 100%; height: 6px; background-color: #F1F5F9; border-radius: 3px; overflow: hidden;">
-                                <div
-                                    style="width: {{ min(100, ($c->registered_teams / max(1, $c->target_teams)) * 100) }}%; height: 100%; background-color: var(--color-primary); border-radius: 3px;"
-                                ></div>
-                            </div>
+                            @if(!empty($c->total_hadiah))
+                                <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 600;">
+                                    <span style="color: var(--color-text-secondary);">Total Hadiah:</span>
+                                    <span style="color: var(--color-text-primary); font-weight: 700;">
+                                        {{ is_numeric($c->total_hadiah) ? 'Rp ' . number_format((float) $c->total_hadiah, 0, ',', '.') : $c->total_hadiah }}
+                                    </span>
+                                </div>
+                            @endif
                         </div>
 
                         <!-- Deadline -->

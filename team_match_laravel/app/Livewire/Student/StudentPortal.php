@@ -85,6 +85,7 @@ class StudentPortal extends Component
     // Project Form Modal
     public bool $isProjectFormOpen = false;
     public ?string $editingProjectId = null;
+    public ?string $formCompetitionId = null;
     public string $formTitle = '';
     public string $formDescription = '';
     public string $formCategory = 'IoT & Lingkungan';
@@ -174,6 +175,11 @@ class StudentPortal extends Component
     // Competitions Filters
     public string $compCategoryFilter = 'Semua';
     public string $compSearchQuery = '';
+    public string $compDeadlineFilter = 'semua'; // 'semua' | 'urgent' | 'thisMonth' | 'saved'
+    public string $compSortBy = 'deadlineAsc';   // 'deadlineAsc' | 'newest' | 'prizeDesc'
+    public string $compLevelFilter = 'Semua';
+    public bool $compOnlyFree = false;
+    public bool $isCompFilterModalOpen = false;
 
     // Toasts
     public array $toasts = [];
@@ -362,6 +368,27 @@ class StudentPortal extends Component
         $this->activeChatPartnerId = $partnerId;
         $this->activeTab = 'chat';
         $this->closeAllModals();
+    }
+
+    public function setCompDeadlineFilter(string $filter): void
+    {
+        $this->compDeadlineFilter = $filter;
+    }
+
+    public function toggleCompFilterModal(): void
+    {
+        $this->isCompFilterModalOpen = !$this->isCompFilterModalOpen;
+    }
+
+    public function resetCompFilters(): void
+    {
+        $this->compSearchQuery = '';
+        $this->compCategoryFilter = 'Semua';
+        $this->compDeadlineFilter = 'semua';
+        $this->compSortBy = 'deadlineAsc';
+        $this->compLevelFilter = 'Semua';
+        $this->compOnlyFree = false;
+        $this->isCompFilterModalOpen = false;
     }
 
     // Apply to Project
@@ -662,6 +689,7 @@ class StudentPortal extends Component
             $proj = Project::find($id);
             if ($proj) {
                 $this->editingProjectId = $proj->id;
+                $this->formCompetitionId = !empty($proj->competition_id) ? (string) $proj->competition_id : null;
                 $this->formTitle = $proj->title;
                 $this->formDescription = $proj->description;
                 $this->formCategory = $proj->category;
@@ -716,6 +744,7 @@ class StudentPortal extends Component
             }
         } else {
             $this->editingProjectId = null;
+            $this->formCompetitionId = null;
             $this->formTitle = '';
             $this->formDescription = '';
             $this->formCategory = 'IoT & Lingkungan';
@@ -806,6 +835,10 @@ class StudentPortal extends Component
                     }
                     $proj->update($updateData);
 
+                    if (Schema::hasTable('competition_teams')) {
+                        \App\Models\CompetitionTeam::where('project_id', $proj->id)->update(['name' => $this->formTitle]);
+                    }
+
                     MemberCriteria::where('proyek_id', $proj->id)->delete();
                     foreach ($skills as $skill) {
                         MemberCriteria::create([
@@ -849,6 +882,9 @@ class StudentPortal extends Component
                 if (Schema::hasColumn('proyek', 'deadline') && trim($this->formDeadline) !== '') {
                     $createData['deadline'] = $this->formDeadline;
                 }
+                if (Schema::hasColumn('proyek', 'competition_id') && !empty($this->formCompetitionId)) {
+                    $createData['competition_id'] = (int) $this->formCompetitionId;
+                }
                 $project = Project::create($createData);
 
                 foreach ($skills as $skill) {
@@ -877,6 +913,25 @@ class StudentPortal extends Component
                         ['proyek_id' => $project->id, 'kriteria_id' => $crit->id],
                         ['bobot' => $wVal]
                     );
+                }
+
+                if (!empty($this->formCompetitionId) && Schema::hasTable('competitions')) {
+                    $comp = \App\Models\Competition::find((int) $this->formCompetitionId);
+                    if ($comp) {
+                        if (Schema::hasTable('competition_teams')) {
+                            \App\Models\CompetitionTeam::create([
+                                'competition_id' => $comp->id,
+                                'project_id' => $project->id,
+                                'name' => $this->formTitle,
+                                'leader' => $curr->full_name ?: ($curr->user?->name ?? 'Mahasiswa'),
+                                'prodi' => $curr->prodi ?: '-',
+                            ]);
+                            $comp->registered_teams = \App\Models\CompetitionTeam::where('competition_id', $comp->id)->count();
+                        } else {
+                            $comp->registered_teams = ((int) $comp->registered_teams) + 1;
+                        }
+                        $comp->save();
+                    }
                 }
 
                 return $project;
@@ -916,6 +971,17 @@ class StudentPortal extends Component
                 ProjectCriteria::where('proyek_id', $proj->id)->delete();
                 MemberCriteria::where('proyek_id', $proj->id)->delete();
                 ProjectMember::where('proyek_id', $proj->id)->delete();
+                if (Schema::hasTable('competition_teams')) {
+                    $compIds = \App\Models\CompetitionTeam::where('project_id', $proj->id)->pluck('competition_id')->unique();
+                    if ($compIds->isNotEmpty()) {
+                        \App\Models\CompetitionTeam::where('project_id', $proj->id)->delete();
+                        foreach ($compIds as $cid) {
+                            \App\Models\Competition::where('id', $cid)->update([
+                                'registered_teams' => \App\Models\CompetitionTeam::where('competition_id', $cid)->count(),
+                            ]);
+                        }
+                    }
+                }
                 $proj->delete();
             });
             $this->showToast("Proyek '{$title}' berhasil dihapus.");
@@ -1406,14 +1472,67 @@ class StudentPortal extends Component
         }
     }
 
+    public function openProjectFormForCompetition(string $compId): void
+    {
+        $this->openProjectForm(null);
+        $this->selectedCompetitionId = null;
+        if (Schema::hasTable('competitions')) {
+            $comp = \App\Models\Competition::find($compId);
+            if ($comp) {
+                $this->formCompetitionId = (string) $comp->id;
+                $this->formTitle = 'Tim Lomba: ' . $comp->title;
+                $this->formDescription = "Pencarian rekan tim kompetisi \"{$comp->title}\" yang diselenggarakan oleh {$comp->organizer}.";
+                if (!empty($comp->deadline)) {
+                    $this->formDeadline = $comp->deadline;
+                }
+            }
+        }
+    }
+
     public function toggleCompetitionBookmark(string $compId)
     {
-        $this->showToast('Tabel kompetisi dan bookmark tidak tersedia pada database ini.', 'warning');
+        $userId = (int) ($this->currentStudentId ?: auth()->id());
+        if (!$userId) {
+            $this->showToast('Silakan login terlebih dahulu.', 'warning');
+            return;
+        }
+
+        $cacheKey = "tm_comp_bookmarks_{$userId}";
+        $ids = array_map('intval', (array) Cache::get($cacheKey, []));
+        $cid = (int) $compId;
+
+        if (in_array($cid, $ids, true)) {
+            $ids = array_values(array_diff($ids, [$cid]));
+            Cache::forever($cacheKey, $ids);
+            $this->showToast('Lomba dihapus dari daftar tersimpan.');
+        } else {
+            $ids[] = $cid;
+            Cache::forever($cacheKey, array_values(array_unique($ids)));
+            $this->showToast('Lomba berhasil disimpan ke daftar favorit!');
+        }
     }
 
     public function toggleCompetitionReminder(string $compId)
     {
-        $this->showToast('Tabel kompetisi dan pengingat tidak tersedia pada database ini.', 'warning');
+        $userId = (int) ($this->currentStudentId ?: auth()->id());
+        if (!$userId) {
+            $this->showToast('Silakan login terlebih dahulu.', 'warning');
+            return;
+        }
+
+        $cacheKey = "tm_comp_reminders_{$userId}";
+        $ids = array_map('intval', (array) Cache::get($cacheKey, []));
+        $cid = (int) $compId;
+
+        if (in_array($cid, $ids, true)) {
+            $ids = array_values(array_diff($ids, [$cid]));
+            Cache::forever($cacheKey, $ids);
+            $this->showToast('Pengingat deadline lomba dinonaktifkan.');
+        } else {
+            $ids[] = $cid;
+            Cache::forever($cacheKey, array_values(array_unique($ids)));
+            $this->showToast('Pengingat deadline lomba berhasil diaktifkan!');
+        }
     }
 
     public function openCompetitionDetail(string $id)
@@ -1432,6 +1551,7 @@ class StudentPortal extends Component
         $this->selectedCandidateId = null;
         $this->selectedCompetitionId = null;
         $this->isProjectFormOpen = false;
+        $this->formCompetitionId = null;
         $this->formPosterFile = null;
         $this->isEditProfileModalOpen = false;
         $this->selectedCertificateItem = null;
@@ -1442,6 +1562,7 @@ class StudentPortal extends Component
         $this->inviteCandidateTargetId = null;
         $this->breakdownCandidateId = null;
         $this->breakdownProjectId = null;
+        $this->isCompFilterModalOpen = false;
     }
 
     public function render()
@@ -1553,16 +1674,89 @@ class StudentPortal extends Component
         }
 
         // 3. Competitions: cache pengecekan tabel & jangan tarik kolom base64 poster di tab selain competitions
+        $userId = (int) ($studentId ?: auth()->id());
+        $bookmarkedCompIds = $userId
+            ? array_map('intval', (array) Cache::get("tm_comp_bookmarks_{$userId}", []))
+            : [];
+        $reminderCompIds = $userId
+            ? array_map('intval', (array) Cache::get("tm_comp_reminders_{$userId}", []))
+            : [];
         $competitions = collect();
         $urgentCompetitions = collect();
+        $urgentCompCount = 0;
         if ($needsCompetitionsFull || $needsHome) {
             $hasCompetitionsTable = Cache::remember('tm_schema_has_competitions', 300, fn () => Schema::hasTable('competitions'));
             if ($hasCompetitionsTable) {
                 if ($needsCompetitionsFull) {
                     $hasCompTeamsTable = Cache::remember('tm_schema_has_competition_teams', 300, fn () => Schema::hasTable('competition_teams'));
-                    $competitions = $hasCompTeamsTable
+                    $allCompetitions = $hasCompTeamsTable
                         ? \App\Models\Competition::with('teams')->orderBy('deadline')->get()
                         : \App\Models\Competition::orderBy('deadline')->get();
+
+                    $nowTs = strtotime(date('Y-m-d'));
+                    $urgentCompCount = $allCompetitions->filter(function ($c) use ($nowTs) {
+                        if (empty($c->deadline)) return false;
+                        $diff = (int) ceil((strtotime($c->deadline) - $nowTs) / 86400);
+                        return $diff >= 0 && $diff <= 7;
+                    })->count();
+
+                    $competitions = $allCompetitions->filter(function ($c) use ($nowTs, $bookmarkedCompIds) {
+                        if ($this->compSearchQuery !== '') {
+                            $q = mb_strtolower(trim($this->compSearchQuery));
+                            $hay = mb_strtolower(implode(' ', [
+                                (string) $c->title,
+                                (string) $c->organizer,
+                                (string) $c->category,
+                                (string) $c->description,
+                            ]));
+                            if (!str_contains($hay, $q)) {
+                                return false;
+                            }
+                        }
+
+                        if ($this->compCategoryFilter !== 'Semua') {
+                            $cat = mb_strtolower((string) $c->category);
+                            $filterCat = mb_strtolower($this->compCategoryFilter);
+                            $matchesSoft = ($filterCat === 'software dev' && str_contains($cat, 'software'))
+                                || ($filterCat === 'data science' && str_contains($cat, 'data science'));
+                            if ($cat !== $filterCat && !$matchesSoft) {
+                                return false;
+                            }
+                        }
+
+                        if ($this->compLevelFilter !== 'Semua') {
+                            if (mb_strtolower((string) ($c->level ?? 'Nasional')) !== mb_strtolower($this->compLevelFilter)) {
+                                return false;
+                            }
+                        }
+
+                        if ($this->compOnlyFree && (int) ($c->biaya_pendaftaran ?? 0) > 0) {
+                            return false;
+                        }
+
+                        if ($this->compDeadlineFilter !== 'semua') {
+                            $diff = !empty($c->deadline)
+                                ? (int) ceil((strtotime($c->deadline) - $nowTs) / 86400)
+                                : 999;
+                            if ($this->compDeadlineFilter === 'urgent' && ($diff < 0 || $diff > 7)) {
+                                return false;
+                            }
+                            if ($this->compDeadlineFilter === 'thisMonth' && ($diff < 0 || $diff > 30)) {
+                                return false;
+                            }
+                            if ($this->compDeadlineFilter === 'saved' && !in_array((int) $c->id, $bookmarkedCompIds, true)) {
+                                return false;
+                            }
+                        }
+
+                        return true;
+                    })->values();
+
+                    if ($this->compSortBy === 'prizeDesc') {
+                        $competitions = $competitions->sortByDesc(fn ($c) => (int) preg_replace('/\D/', '', (string) ($c->total_hadiah ?? '0')))->values();
+                    } elseif ($this->compSortBy === 'newest') {
+                        $competitions = $competitions->sortByDesc('id')->values();
+                    }
                 } else {
                     // Beranda hanya menampilkan jumlah lomba tersedia ($competitions->count())
                     $competitions = \App\Models\Competition::select('id')->get();
@@ -1711,15 +1905,12 @@ class StudentPortal extends Component
         }
 
         // 8. Bookmarks: hanya dimuat pada tab yang menampilkan kartu proyek / profil
-        $userId = (int) ($studentId ?: auth()->id());
         $bookmarkedProjectIds = ($needsBookmarks && $userId)
             ? StudentBookmark::where('user_id', $userId)
                 ->pluck('proyek_id')
                 ->map(fn ($id) => (int) $id)
                 ->toArray()
             : [];
-        $bookmarkedCompIds = [];
-        $reminderCompIds = [];
         $bookmarkedProjects = collect();
         if (!empty($bookmarkedProjectIds) && ($tab === 'profile' || ($tab === 'my-projects' && $this->myProjectsSubTab === 'saved'))) {
             $bookmarkedProjects = Project::with(['owner.student', 'category', 'memberCriteria'])
@@ -1832,7 +2023,7 @@ class StudentPortal extends Component
                     ->count()
                 : 0);
 
-        $urgentCompCount = 0;
+        $urgentCompCount = $urgentCompCount ?? 0;
         $unreadMessageCount = $sidInt
             ? Message::where('penerima_id', $sidInt)->where('dibaca', false)->count()
             : 0;

@@ -310,60 +310,196 @@
 <!-- 5. Competition Detail Modal -->
 @if($selectedCompetitionId)
     @php
-        $comp = \Illuminate\Support\Facades\Schema::hasTable('competition_teams')
+        $hasCompTeamsTable = \Illuminate\Support\Facades\Schema::hasTable('competition_teams');
+        $comp = $hasCompTeamsTable
             ? \App\Models\Competition::with('teams')->find($selectedCompetitionId)
             : \App\Models\Competition::find($selectedCompetitionId);
     @endphp
     @if($comp)
+        @php
+            $teamsList = $hasCompTeamsTable ? ($comp->teams ?? collect()) : collect();
+            $regTeamsCount = $hasCompTeamsTable ? max((int) ($comp->registered_teams ?? 0), $teamsList->count()) : (int) ($comp->registered_teams ?? 0);
+            $targetTeamsCount = (int) ($comp->target_teams ?? 3);
+            $feeInt = (int) ($comp->biaya_pendaftaran ?? 0);
+            $feeText = $feeInt <= 0 ? 'Gratis' : 'Rp ' . number_format($feeInt, 0, ',', '.');
+            $prizeText = !empty($comp->total_hadiah)
+                ? (is_numeric($comp->total_hadiah) ? 'Rp ' . number_format((float) $comp->total_hadiah, 0, ',', '.') : $comp->total_hadiah)
+                : '-';
+            $sourceUrl = $comp->registration_url ?? null;
+        @endphp
         <div class="modal-overlay" wire:click.self="closeAllModals">
-            <div class="modal-content" style="max-width: 600px; padding: 26px;">
-                <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px;">
-                    <div>
-                        <span class="badge badge-sky" style="margin-bottom: 6px;">{{ $comp->category }}</span>
-                        <h2 style="font-size: 18px; font-weight: 900; color: var(--color-text-primary);">
-                            {{ $comp->title }}
-                        </h2>
-                        <p style="font-size: 12px; color: var(--color-text-muted); margin-top: 2px;">
-                            Penyelenggara: {{ $comp->organizer }} • Batas: {{ date('d M Y', strtotime($comp->deadline)) }}
-                        </p>
+            <div class="modal-content" style="max-width: 780px; padding: 28px; max-height: 92vh;">
+                <!-- Top Bar -->
+                <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--color-border); margin-bottom: 18px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span class="badge badge-primary">
+                            <i data-lucide="tag" style="width: 12px; height: 12px;"></i>
+                            <span>{{ $comp->category }}</span>
+                        </span>
+                        <span class="badge {{ $comp->status === 'Mendesak' ? 'badge-danger' : ($comp->status === 'Aktif' ? 'badge-success' : 'badge-sky') }}">
+                            {{ $comp->status }}
+                        </span>
                     </div>
-                    <button wire:click="closeAllModals" class="btn-icon" style="width: 32px; height: 32px;">
+                    <button type="button" wire:click="closeAllModals" class="btn-icon" style="width: 32px; height: 32px;">
                         <i data-lucide="x" style="width: 16px; height: 16px;"></i>
                     </button>
                 </div>
 
+                <!-- Poster Banner -->
                 @if($comp->poster_url)
-                    <div style="height: 180px; border-radius: 14px; overflow: hidden; margin-bottom: 16px;">
-                        <img src="{{ $comp->poster_url }}" alt="Poster" style="width: 100%; height: 100%; object-fit: cover;" />
+                    <div style="position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--color-border); background-color: #0F172A; margin-bottom: 20px; height: 240px;">
+                        <img src="{{ $comp->poster_url }}" alt="{{ $comp->title }}" style="width: 100%; height: 100%; object-fit: cover;" />
+                        <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.2) 60%, transparent 100%); display: flex; align-items: flex-end; justify-content: space-between; padding: 16px;">
+                            <span class="badge badge-primary" style="background-color: rgba(255, 255, 255, 0.95); color: #0F172A;">
+                                <i data-lucide="image" style="width: 13px; height: 13px; color: var(--color-primary);"></i>
+                                <span>Pamflet Resmi Lomba</span>
+                            </span>
+                            <button
+                                type="button"
+                                wire:click="openPosterModal('{{ $comp->poster_url }}', '{{ addslashes($comp->title) }}')"
+                                class="btn btn-sm"
+                                style="background-color: rgba(0, 0, 0, 0.65); color: #FFFFFF; backdrop-filter: blur(4px);"
+                            >
+                                <i data-lucide="zoom-in" style="width: 14px; height: 14px;"></i>
+                                <span>Lihat Ukuran Penuh</span>
+                            </button>
+                        </div>
                     </div>
                 @endif
 
-                <p style="font-size: 13px; color: var(--color-text-secondary); line-height: 1.5; margin-bottom: 18px;">
-                    {{ $comp->description }}
-                </p>
-
-                <!-- Delegasi Tim -->
+                <!-- Title & Organizer Info -->
                 <div style="margin-bottom: 20px;">
-                    <h4 style="font-size: 13.5px; font-weight: 800; color: var(--color-text-primary); margin-bottom: 8px;">
-                        Tim Delegasi Kampus Terdaftar ({{ $comp->teams->count() }})
-                    </h4>
-                    @forelse($comp->teams as $t)
-                        <div style="padding: 10px 14px; background: var(--color-surface-variant); border-radius: 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center;">
-                            <div>
-                                <strong style="font-size: 13px;">{{ $t->name }}</strong>
-                                <div style="font-size: 11px; color: var(--color-text-muted);">Ketua: {{ $t->leader }} ({{ $t->prodi }})</div>
+                    <h2 style="font-size: 20px; font-weight: 800; color: var(--color-text-primary);">
+                        {{ $comp->title }}
+                    </h2>
+                    <p style="font-size: 12.5px; color: var(--color-text-secondary); margin-top: 4px; display: flex; align-items: center; gap: 6px;">
+                        <i data-lucide="building" style="width: 14px; height: 14px;"></i>
+                        <span>Diselenggarakan oleh: <strong style="color: var(--color-text-primary);">{{ $comp->organizer }}</strong></span>
+                    </p>
+                </div>
+
+                <!-- 6 Key Metrics Cards (3x2) -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px;">
+                    <div style="padding: 14px; background-color: var(--color-surface-variant); border-radius: 14px; border: 1px solid var(--color-border);">
+                        <span style="font-size: 10.5px; color: var(--color-text-muted); font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 4px;">
+                            BATAS PENDAFTARAN
+                        </span>
+                        <span style="font-size: 14px; font-weight: 800; color: var(--color-text-primary); display: flex; align-items: center; gap: 6px;">
+                            <i data-lucide="calendar" style="width: 15px; height: 15px; color: var(--color-primary);"></i>
+                            <span>{{ $comp->deadline }}</span>
+                        </span>
+                    </div>
+
+                    <div style="padding: 14px; background-color: var(--color-surface-variant); border-radius: 14px; border: 1px solid var(--color-border);">
+                        <span style="font-size: 10.5px; color: var(--color-text-muted); font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 4px;">
+                            TOTAL HADIAH
+                        </span>
+                        <span style="font-size: 14px; font-weight: 800; color: var(--color-text-primary); display: block;">
+                            {{ $prizeText }}
+                        </span>
+                    </div>
+
+                    <div style="padding: 14px; background-color: var(--color-surface-variant); border-radius: 14px; border: 1px solid var(--color-border);">
+                        <span style="font-size: 10.5px; color: var(--color-text-muted); font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 4px;">
+                            BIAYA PENDAFTARAN
+                        </span>
+                        <span style="font-size: 14px; font-weight: 800; color: var(--color-text-primary); display: block;">
+                            {{ $feeText }}
+                        </span>
+                    </div>
+
+                    <div style="padding: 14px; background-color: var(--color-surface-variant); border-radius: 14px; border: 1px solid var(--color-border);">
+                        <span style="font-size: 10.5px; color: var(--color-text-muted); font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 4px;">
+                            BUKU PANDUAN / JUKNIS
+                        </span>
+                        @if($comp->guidebook_url && $comp->guidebook_url !== '#')
+                            <a href="{{ $comp->guidebook_url }}" target="_blank" rel="noopener noreferrer" style="font-size: 13px; font-weight: 700; color: var(--color-primary); text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+                                <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+                                <span>Unduh Juknis</span>
+                            </a>
+                        @else
+                            <span style="font-size: 12px; color: var(--color-text-muted); font-style: italic;">Belum dilampirkan</span>
+                        @endif
+                    </div>
+
+                    <div style="padding: 14px; background-color: var(--color-surface-variant); border-radius: 14px; border: 1px solid var(--color-border);">
+                        <span style="font-size: 10.5px; color: var(--color-text-muted); font-weight: 700; text-transform: uppercase; display: block; margin-bottom: 4px;">
+                            TAUTAN SUMBER
+                        </span>
+                        @if($sourceUrl)
+                            <a href="{{ $sourceUrl }}" target="_blank" rel="noopener noreferrer" style="font-size: 12.5px; font-weight: 700; color: var(--color-primary); text-decoration: none; word-break: break-all;">
+                                {{ $sourceUrl }}
+                            </a>
+                        @else
+                            <span style="font-size: 12px; color: var(--color-text-muted); font-style: italic;">Belum dilampirkan</span>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div style="margin-bottom: 20px;">
+                    <h3 style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--color-text-muted); margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+                        <i data-lucide="file-text" style="width: 14px; height: 14px; color: var(--color-primary);"></i>
+                        <span>DESKRIPSI &amp; SYARAT DELEGASI</span>
+                    </h3>
+                    <div style="padding: 14px 18px; background-color: var(--color-surface-variant); border-radius: 14px; border: 1px solid var(--color-border); font-size: 13px; color: var(--color-text-secondary); line-height: 1.5;">
+                        {{ $comp->description }}
+                    </div>
+                </div>
+
+                <!-- Registered Teams -->
+                <div style="margin-bottom: 24px;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                        <h3 style="font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--color-text-muted); display: flex; align-items: center; gap: 6px;">
+                            <i data-lucide="award" style="width: 14px; height: 14px; color: var(--color-primary);"></i>
+                            <span>TIM DELEGASI MAHASISWA TERDAFTAR ({{ $teamsList->count() }})</span>
+                        </h3>
+                        <span style="font-size: 11px; color: var(--color-text-muted);">Target: {{ $targetTeamsCount }} Tim</span>
+                    </div>
+
+                    @forelse($teamsList as $idx => $t)
+                        <div style="padding: 10px 14px; background: var(--color-surface-variant); border-radius: 12px; border: 1px solid var(--color-border); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div style="width: 26px; height: 26px; border-radius: 8px; background-color: var(--color-primary-light); color: var(--color-primary-dark); font-size: 11.5px; font-weight: 700; display: flex; align-items: center; justify-content: center;">
+                                    {{ $idx + 1 }}
+                                </div>
+                                <div>
+                                    <div style="font-size: 13px; font-weight: 700; color: var(--color-text-primary);">{{ $t->name }}</div>
+                                    <div style="font-size: 11px; color: var(--color-text-secondary);">Ketua: <strong>{{ $t->leader }}</strong> • {{ $t->prodi }}</div>
+                                </div>
                             </div>
-                            <span class="badge badge-success" style="font-size: 10.5px;">Terdaftar</span>
+                            <span class="badge badge-success" style="font-size: 10px;">Terverifikasi</span>
                         </div>
                     @empty
-                        <p style="font-size: 12px; color: var(--color-text-muted);">Belum ada tim delegasi terdaftar.</p>
+                        <div style="padding: 16px; text-align: center; background-color: var(--color-surface-variant); border-radius: 12px; color: var(--color-text-muted); font-size: 12.5px;">
+                            Belum ada tim mahasiswa yang mendaftar sebagai delegasi resmi.
+                        </div>
                     @endforelse
                 </div>
 
-                <div style="display: flex; justify-content: flex-end;">
-                    <button wire:click="closeAllModals" class="btn btn-sm btn-outline">
+                <!-- Bottom Actions -->
+                <div style="display: flex; align-items: center; justify-content: space-between; padding-top: 16px; border-top: 1px solid var(--color-border);">
+                    <button type="button" wire:click="closeAllModals" class="btn btn-outline btn-sm">
                         Tutup
                     </button>
+                    <div style="display: flex; gap: 8px;">
+                        <button
+                            type="button"
+                            wire:click="openDeleteCompetitionModal('{{ $comp->id }}')"
+                            class="btn btn-danger btn-sm"
+                        >
+                            <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                            <span>Hapus Lomba</span>
+                        </button>
+                        <button
+                            type="button"
+                            wire:click="openEditCompetitionModal('{{ $comp->id }}')"
+                            class="btn btn-primary btn-sm"
+                        >
+                            <i data-lucide="pencil" style="width: 14px; height: 14px;"></i>
+                            <span>Edit Lomba</span>
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -373,81 +509,245 @@
 <!-- 6. Add Competition Modal -->
 @if($isAddCompetitionModalOpen)
     <div class="modal-overlay" wire:click.self="closeAllModals">
-        <div class="modal-content" style="max-width: 560px; padding: 24px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
-                <h3 style="font-size: 17px; font-weight: 800; color: var(--color-text-primary);">
-                    Tambah Kompetisi Baru
-                </h3>
-                <button wire:click="closeAllModals" class="btn-icon" style="width: 30px; height: 30px;">
-                    <i data-lucide="x" style="width: 15px; height: 15px;"></i>
+        <div class="modal-content" style="max-width: 640px; padding: 28px; max-height: 92vh;">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--color-border); margin-bottom: 18px;">
+                <div>
+                    <h3 style="font-size: 16px; font-weight: 800; color: var(--color-text-primary);">
+                        Tambah Kompetisi / Lomba Baru
+                    </h3>
+                    <p style="font-size: 12px; color: var(--color-text-secondary); margin-top: 2px;">
+                        Publikasikan informasi lomba untuk dijajaki oleh tim mahasiswa.
+                    </p>
+                </div>
+                <button type="button" wire:click="closeAllModals" class="btn-icon" style="width: 32px; height: 32px;">
+                    <i data-lucide="x" style="width: 16px; height: 16px;"></i>
                 </button>
             </div>
 
-            <form wire:submit.prevent="submitAddCompetition" style="display: flex; flex-direction: column; gap: 12px;">
+            <form
+                wire:submit.prevent="submitAddCompetition"
+                style="display: flex; flex-direction: column; gap: 14px;"
+                x-data="{
+                    pdfName: @entangle('compGuideFileName'),
+                    handlePosterFile(e) {
+                        const file = e.target.files[0];
+                        if (!file) return;
+                        if (file.size > 8 * 1024 * 1024) {
+                            alert('Ukuran file poster maksimal 8MB');
+                            return;
+                        }
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            $wire.set('compPosterUrl', ev.target.result);
+                        };
+                        reader.readAsDataURL(file);
+                    },
+                    handlePdfFile(e) {
+                        const file = e.target.files[0];
+                        if (!file) return;
+                        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+                        if (!isPdf) {
+                            alert('Buku Panduan / Juknis hanya menerima file berformat PDF.');
+                            e.target.value = '';
+                            return;
+                        }
+                        if (file.size > 10 * 1024 * 1024) {
+                            alert('Ukuran dokumen PDF maksimal 10MB');
+                            e.target.value = '';
+                            return;
+                        }
+                        this.pdfName = file.name;
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            $wire.set('compGuideUrl', ev.target.result);
+                            $wire.set('compGuideFileName', file.name);
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                }"
+            >
+                <!-- 1. Nama Kompetisi -->
                 <div>
-                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">Nama Kompetisi:</label>
-                    <input type="text" wire:model="compTitle" required class="input-field" style="height: 38px;" />
+                    <label style="display: block; font-size: 12px; font-weight: 700; color: var(--color-text-secondary); margin-bottom: 5px;">
+                        Nama Kompetisi:
+                    </label>
+                    <input
+                        type="text"
+                        wire:model="compTitle"
+                        required
+                        class="input-field"
+                        placeholder="Contoh: Gemastik XX 2027"
+                    />
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <!-- 2. Baris 2 kolom: Kategori Bidang & Batas Pendaftaran -->
+                <div class="comp-form-grid-2">
                     <div>
-                        <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">Kategori:</label>
-                        <select wire:model="compCategory" class="input-field" style="height: 38px;">
+                        <label style="display: block; font-size: 12px; font-weight: 700; color: var(--color-text-secondary); margin-bottom: 5px;">
+                            Kategori Bidang:
+                        </label>
+                        <select wire:model="compCategory" class="input-field">
                             <option value="Software Development">Software Development</option>
                             <option value="IoT & Smart City">IoT & Smart City</option>
                             <option value="UI/UX Design">UI/UX Design</option>
                             <option value="AI & Data Science">AI & Data Science</option>
-                            <option value="Bisnis TIK">Bisnis TIK</option>
                         </select>
                     </div>
                     <div>
-                        <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">Batas Pendaftaran:</label>
-                        <input type="date" wire:model="compDeadline" required class="input-field" style="height: 38px;" />
+                        <label style="display: block; font-size: 12px; font-weight: 700; color: var(--color-text-secondary); margin-bottom: 5px;">
+                            Batas Pendaftaran (Deadline):
+                        </label>
+                        <input
+                            type="date"
+                            wire:model="compDeadline"
+                            required
+                            class="input-field"
+                        />
                     </div>
                 </div>
 
+                <!-- 3. Baris 2 kolom (BARU): Total Hadiah & Buku Panduan PDF -->
+                <div class="comp-form-grid-2">
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; color: var(--color-text-secondary); margin-bottom: 5px;">
+                            Total Hadiah (Opsional):
+                        </label>
+                        <input
+                            type="number"
+                            min="0"
+                            wire:model="compTotalHadiah"
+                            class="input-field"
+                            placeholder="Contoh: 75000000"
+                        />
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; color: var(--color-text-secondary); margin-bottom: 5px;">
+                            Buku Panduan / Juknis (PDF, Opsional):
+                        </label>
+                        <input
+                            type="file"
+                            x-ref="pdfInput"
+                            accept=".pdf,application/pdf"
+                            style="display: none;"
+                            @change="handlePdfFile"
+                        />
+                        <button
+                            type="button"
+                            @click="$refs.pdfInput.click()"
+                            class="input-field"
+                            style="display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left;"
+                        >
+                            <span
+                                style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px;"
+                                :style="{ color: pdfName ? 'var(--color-text-primary)' : 'var(--color-text-muted)' }"
+                                x-text="pdfName || 'Pilih dokumen PDF...'"
+                            ></span>
+                            <i data-lucide="upload" style="width: 16px; height: 16px; color: var(--color-primary); flex-shrink: 0;"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4. Baris 2 kolom: Instansi Penyelenggara & Biaya Pendaftaran -->
+                <div class="comp-form-grid-2">
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; color: var(--color-text-secondary); margin-bottom: 5px;">
+                            Instansi Penyelenggara:
+                        </label>
+                        <input
+                            type="text"
+                            wire:model="compOrganizer"
+                            required
+                            class="input-field"
+                            placeholder="Contoh: Puspresnas / Kemendikbud"
+                        />
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 12px; font-weight: 700; color: var(--color-text-secondary); margin-bottom: 5px;">
+                            Biaya Pendaftaran (Rp):
+                        </label>
+                        <input
+                            type="text"
+                            inputmode="numeric"
+                            wire:model="compBiayaPendaftaran"
+                            class="input-field"
+                            placeholder="Gratis"
+                            x-data
+                            x-init="if (!$el.value) $el.value = 'Gratis'"
+                            @focus="if ($el.value.trim().toLowerCase() === 'gratis') $el.value = ''"
+                            @blur="const c = $el.value.replace(/\D/g, ''); if (!c || parseInt(c, 10) === 0) { $el.value = 'Gratis'; $wire.set('compBiayaPendaftaran', ''); } else { $el.value = c; $wire.set('compBiayaPendaftaran', c); }"
+                        />
+                    </div>
+                </div>
+
+                <!-- 5. Poster / Pamflet Lomba -->
+                <div style="padding: 14px; background: var(--color-surface-variant); border-radius: 16px; border: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 10px;">
+                    <label style="font-size: 12px; font-weight: 700; color: var(--color-text-primary);">
+                        Poster / Pamflet Lomba:
+                    </label>
+                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        @if($compPosterUrl)
+                            <div style="width: 60px; height: 60px; border-radius: 12px; overflow: hidden; border: 1px solid var(--color-border); background-color: #FFFFFF; flex-shrink: 0;">
+                                <img
+                                    src="{{ $compPosterUrl }}"
+                                    alt="Poster Preview"
+                                    style="width: 100%; height: 100%; object-fit: cover;"
+                                />
+                            </div>
+                        @endif
+                        <div style="flex: 1; min-width: 200px;">
+                            <input
+                                type="file"
+                                x-ref="posterInput"
+                                accept="image/*"
+                                style="display: none;"
+                                @change="handlePosterFile"
+                            />
+                            <button
+                                type="button"
+                                @click="$refs.posterInput.click()"
+                                class="btn btn-outline btn-sm"
+                                style="background-color: #FFFFFF;"
+                            >
+                                <i data-lucide="upload" style="width: 14px; height: 14px; color: var(--color-primary);"></i>
+                                <span>Pilih Foto dari Komputer (File)</span>
+                            </button>
+                            <div style="font-size: 10.5px; color: var(--color-text-muted); margin-top: 4px;">
+                                Mendukung format JPG, PNG, atau WebP.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6. Deskripsi & Syarat Delegasi -->
                 <div>
-                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">Penyelenggara:</label>
-                    <input type="text" wire:model="compOrganizer" required class="input-field" style="height: 38px;" />
+                    <label style="display: block; font-size: 12px; font-weight: 700; color: var(--color-text-secondary); margin-bottom: 5px;">
+                        Deskripsi & Syarat Delegasi:
+                    </label>
+                    <textarea
+                        wire:model="compDescription"
+                        rows="3"
+                        class="textarea-field"
+                        placeholder="Tuliskan gambaran lomba dan divisi yang dilombakan..."
+                    ></textarea>
                 </div>
 
-                <div
-                    x-data="{
-                        handleFile(e) {
-                            const file = e.target.files[0];
-                            if (file) {
-                                if (file.size > 8 * 1024 * 1024) {
-                                    alert('Ukuran file maksimal 8MB');
-                                    return;
-                                }
-                                const reader = new FileReader();
-                                reader.onload = (ev) => {
-                                    $wire.set('compPosterUrl', ev.target.result);
-                                };
-                                reader.readAsDataURL(file);
-                            }
-                        }
-                    }"
-                    style="padding: 12px; background: var(--color-surface-variant); border-radius: 12px; border: 1px solid var(--color-border); display: flex; flex-direction: column; gap: 8px;"
-                >
-                    <label style="font-size: 12px; font-weight: 700; display: block;">Poster / Pamflet Lomba:</label>
-                    <div style="display: flex; align-items: center; gap: 10px;">
-                        <input type="file" accept="image/*" @change="handleFile" style="font-size: 11.5px; flex: 1;" />
-                    </div>
-                    <div style="font-size: 11px; color: var(--color-text-muted);">
-                        Atau masukkan URL gambar langsung:
-                    </div>
-                    <input type="text" wire:model="compPosterUrl" placeholder="https://..." class="input-field" style="height: 36px; font-size: 12px;" />
-                </div>
-
+                <!-- 7. Tautan Sumber (Opsional) -->
                 <div>
-                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 4px;">Deskripsi Singkat:</label>
-                    <textarea wire:model="compDescription" class="textarea-field" style="min-height: 70px;"></textarea>
+                    <label style="display: block; font-size: 12px; font-weight: 700; color: var(--color-text-secondary); margin-bottom: 5px;">
+                        Tautan Sumber (Opsional):
+                    </label>
+                    <input
+                        type="url"
+                        wire:model="compTautanSumber"
+                        class="input-field"
+                        placeholder="https://contoh-penyelenggara.id/lomba"
+                    />
                 </div>
 
-                <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px;">
+                <!-- 8. Footer -->
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px;">
                     <button type="button" wire:click="closeAllModals" class="btn btn-sm btn-outline">Batal</button>
-                    <button type="submit" class="btn btn-sm btn-primary">Simpan & Publikasikan</button>
+                    <button type="submit" class="btn btn-sm btn-primary">Publikasikan Lomba</button>
                 </div>
             </form>
         </div>

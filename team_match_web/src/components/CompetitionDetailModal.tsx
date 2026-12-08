@@ -2,10 +2,11 @@ import React from 'react';
 import { useApp } from '../context/AppContext';
 import {
   X,
-  Clock,
-  Bell,
   Bookmark,
+  Bell,
   Users,
+  FileText,
+  ExternalLink,
 } from 'lucide-react';
 
 export const CompetitionDetailModal: React.FC = () => {
@@ -29,9 +30,15 @@ export const CompetitionDetailModal: React.FC = () => {
     setEditingProject({
       id: '',
       ownerId: '',
+      competitionId: comp.id,
       title: `Tim Lomba: ${comp.title}`,
       description: `Pencarian rekan tim kompetisi "${comp.title}" yang diselenggarakan oleh ${comp.organizer}. Fokus pada kategori ${comp.category} dengan target prestasi maksimal.`,
-      category: comp.category === 'UI/UX Design' ? 'EdTech' : comp.category === 'KTI' ? 'IoT & Lingkungan' : 'Artificial Intelligence',
+      category:
+        comp.category === 'UI/UX Design'
+          ? 'EdTech'
+          : comp.category === 'KTI'
+          ? 'IoT & Lingkungan'
+          : 'Artificial Intelligence',
       requiredSkills: comp.requiredSkills,
       skillSlots: comp.requiredSkills.reduce((acc, s) => ({ ...acc, [s]: 1 }), {}),
       targetPrograms: ['TRPL', 'TRI', 'TRE', 'MI'],
@@ -53,234 +60,236 @@ export const CompetitionDetailModal: React.FC = () => {
     setIsProjectFormOpen(true);
   };
 
-  const deadlineDate = new Date(comp.registrationDeadline);
-  const diffDays = Math.ceil((deadlineDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-
   return (
     <div className="modal-overlay" onClick={() => setSelectedCompetitionId(null)}>
       <div
         className="modal-content"
-        style={{ maxWidth: '640px' }}
+        style={{ maxWidth: '640px', padding: '26px', maxHeight: '90vh' }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+        {/* Top Bar */}
         <div
           style={{
-            padding: '24px',
-            background: 'linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%)',
-            borderBottom: '1px solid #BFDBFE',
-            position: 'relative',
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            marginBottom: '16px',
           }}
         >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-            <span className="badge badge-sky">{comp.category}</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <button
-                onClick={() => toggleBookmarkCompetition(comp.id)}
-                className="btn-icon"
-                style={{
-                  width: '36px',
-                  height: '36px',
-                  color: comp.isBookmarked ? 'var(--color-primary)' : 'inherit',
-                  backgroundColor: comp.isBookmarked ? 'var(--color-primary-light)' : '#FFFFFF',
-                }}
-              >
-                <Bookmark size={16} fill={comp.isBookmarked ? 'currentColor' : 'none'} />
-              </button>
-              <button
-                onClick={() => setSelectedCompetitionId(null)}
-                className="btn-icon"
-                style={{ width: '36px', height: '36px' }}
-              >
-                <X size={18} />
-              </button>
-            </div>
-          </div>
-
-          <h3 style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-text-primary)', marginBottom: '6px' }}>
-            {comp.title}
-          </h3>
-          <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)' }}>
-            Penyelenggara: <strong>{comp.organizer}</strong> • Tingkat {comp.level}
-          </p>
-
-          {/* Countdown & Deadline Banner */}
-          <div
-            style={{
-              marginTop: '16px',
-              backgroundColor: '#FFFFFF',
-              borderRadius: '12px',
-              padding: '10px 14px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              boxShadow: 'var(--shadow-subtle)',
-              border: '1px solid var(--color-border)',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <Clock size={16} color="var(--color-error)" />
-              <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-text-primary)' }}>
-                {diffDays > 0 ? `Sisa ${diffDays} Hari Menuju Deadline` : 'Pendaftaran Ditutup'}
-              </span>
-            </div>
-            <span style={{ fontSize: '12px', color: 'var(--color-text-secondary)' }}>
-              Batas: {comp.registrationDeadline}
+          <div>
+            <span className="badge badge-sky" style={{ marginBottom: '6px' }}>
+              {comp.category}
             </span>
-          </div>
-        </div>
-
-        {/* Body */}
-        <div style={{ padding: '24px' }}>
-          {/* Poster Banner */}
-          {comp.posterUrl && (
-            <div
+            <h2
               style={{
-                width: '100%',
-                maxHeight: '220px',
-                borderRadius: '14px',
-                overflow: 'hidden',
-                border: '1.5px solid #BFDBFE',
-                marginBottom: '20px',
-                backgroundColor: '#F1F5F9',
-                cursor: 'pointer',
-              }}
-              onClick={() => window.open(comp.posterUrl, '_blank')}
-              title="Klik untuk melihat poster penuh"
-            >
-              <img
-                src={comp.posterUrl}
-                alt={comp.title}
-                style={{ width: '100%', height: '100%', maxHeight: '220px', objectFit: 'cover' }}
-              />
-            </div>
-          )}
-
-          {/* Key Metrics: Biaya, Hadiah & Kuota Delegasi */}
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: comp.targetTeams ? 'repeat(3, 1fr)' : '1fr 1fr',
-              gap: '12px',
-              marginBottom: '20px',
-            }}
-          >
-            <div
-              style={{
-                padding: '12px',
-                borderRadius: '12px',
-                backgroundColor: 'var(--color-surface-variant)',
-                border: '1.5px solid #BFDBFE',
+                fontSize: '19px',
+                fontWeight: 900,
+                color: 'var(--color-text-primary)',
               }}
             >
-              <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', fontWeight: 600 }}>
-                TOTAL HADIAH:
-              </div>
-              <div style={{ fontSize: '14px', fontWeight: 800, color: 'var(--color-primary-dark)', marginTop: '2px' }}>
-                {comp.prizePool.split('+')[0]}
-              </div>
-            </div>
-
-            <div
+              {comp.title}
+            </h2>
+            <p
               style={{
-                padding: '12px',
-                borderRadius: '12px',
-                backgroundColor: 'var(--color-surface-variant)',
-                border: '1.5px solid #BFDBFE',
+                fontSize: '12.5px',
+                color: 'var(--color-text-secondary)',
+                marginTop: '2px',
               }}
             >
-              <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', fontWeight: 600 }}>
-                BIAYA PENDAFTARAN:
-              </div>
-              <div style={{ fontSize: '14px', fontWeight: 800, color: '#166534', marginTop: '2px' }}>
-                {comp.registrationFee}
-              </div>
-            </div>
-
-            {comp.targetTeams && (
-              <div
-                style={{
-                  padding: '12px',
-                  borderRadius: '12px',
-                  backgroundColor: 'var(--color-surface-variant)',
-                  border: '1.5px solid #BFDBFE',
-                }}
-              >
-                <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', fontWeight: 600 }}>
-                  DELEGASI KAMPUS:
-                </div>
-                <div style={{ fontSize: '14px', fontWeight: 800, color: 'var(--color-primary)', marginTop: '2px' }}>
-                  {comp.registeredTeams || 0} / {comp.targetTeams} Tim
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Description */}
-          <div style={{ marginBottom: '20px' }}>
-            <h4 style={{ fontSize: '14px', fontWeight: 700, marginBottom: '6px' }}>
-              Deskripsi Kompetisi
-            </h4>
-            <p style={{ fontSize: '13.5px', color: 'var(--color-text-secondary)', lineHeight: 1.55 }}>
-              {comp.description}
+              Penyelenggara: <strong>{comp.organizer}</strong> • Batas:{' '}
+              {comp.registrationDeadline}
             </p>
           </div>
 
-          {/* Required Skills */}
-          <div style={{ marginBottom: '20px' }}>
-            <h4 style={{ fontSize: '14px', fontWeight: 700, marginBottom: '8px' }}>
-              Keahlian yang Dibutuhkan untuk Lomba Ini
-            </h4>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-              {comp.requiredSkills.map((s, idx) => (
-                <span key={idx} className="badge badge-sky">
-                  {s}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Reminder Toggle Button */}
-          <div
-            style={{
-              padding: '12px 16px',
-              borderRadius: '14px',
-              backgroundColor: comp.hasReminder ? 'var(--color-primary-pale)' : '#F8FAFC',
-              border: `1px solid ${comp.hasReminder ? 'var(--color-primary-light)' : 'var(--color-border)'}`,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '24px',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-              <Bell size={18} color={comp.hasReminder ? 'var(--color-primary)' : 'var(--color-text-secondary)'} />
-              <div>
-                <div style={{ fontSize: '13px', fontWeight: 700 }}>
-                  Pengingat Deadline Lomba (H-7, H-3, H-1)
-                </div>
-                <div style={{ fontSize: '11.5px', color: 'var(--color-text-secondary)' }}>
-                  {comp.hasReminder ? 'Pengingat aktif pada pusat notifikasi' : 'Aktifkan untuk menerima alert deadline'}
-                </div>
-              </div>
-            </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
             <button
-              onClick={() => toggleReminderCompetition(comp.id)}
-              className={`btn btn-sm ${comp.hasReminder ? 'btn-primary' : 'btn-outline'}`}
+              type="button"
+              onClick={() => toggleBookmarkCompetition(comp.id)}
+              className="btn-icon"
+              title={comp.isBookmarked ? 'Hapus Simpanan' : 'Simpan Lomba'}
+              style={{
+                width: '34px',
+                height: '34px',
+                color: comp.isBookmarked ? 'var(--color-primary)' : 'inherit',
+              }}
             >
-              {comp.hasReminder ? 'Aktif' : 'Nyalakan'}
+              <Bookmark size={15} fill={comp.isBookmarked ? 'currentColor' : 'none'} />
+            </button>
+            <button
+              type="button"
+              onClick={() => setSelectedCompetitionId(null)}
+              className="btn-icon"
+              style={{ width: '34px', height: '34px' }}
+            >
+              <X size={16} />
             </button>
           </div>
+        </div>
 
-          {/* Main Action: Buat Tim Lomba Ini */}
-          <button
-            onClick={handleCreateTeamForCompetition}
-            className="btn btn-primary btn-lg"
-            style={{ width: '100%', justifyContent: 'center' }}
+        {/* Poster */}
+        {comp.posterUrl && (
+          <div
+            style={{
+              height: '200px',
+              borderRadius: '14px',
+              overflow: 'hidden',
+              marginBottom: '16px',
+              border: '1px solid var(--color-border)',
+            }}
           >
-            <Users size={18} />
-            <span>Buat Tim Lomba Ini Sekarang</span>
+            <img
+              src={comp.posterUrl}
+              alt={comp.title}
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+            />
+          </div>
+        )}
+
+        {/* Description */}
+        <p
+          style={{
+            fontSize: '13.5px',
+            color: 'var(--color-text-secondary)',
+            lineHeight: 1.55,
+            marginBottom: '18px',
+          }}
+        >
+          {comp.description}
+        </p>
+
+        {/* Summary Info Box */}
+        <div
+          style={{
+            backgroundColor: 'var(--color-surface-variant)',
+            padding: '14px 16px',
+            borderRadius: '14px',
+            marginBottom: '18px',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '8px',
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              fontSize: '12.5px',
+            }}
+          >
+            <span style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>
+              Total Hadiah:
+            </span>
+            <span style={{ fontWeight: 800, color: 'var(--color-text-primary)' }}>
+              {comp.prizePool || '-'}
+            </span>
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              fontSize: '12.5px',
+            }}
+          >
+            <span style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>
+              Biaya Pendaftaran:
+            </span>
+            <span style={{ fontWeight: 800, color: 'var(--color-text-primary)' }}>
+              {comp.registrationFee || 'Gratis'}
+            </span>
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              fontSize: '12.5px',
+            }}
+          >
+            <span style={{ fontWeight: 700, color: 'var(--color-text-primary)' }}>
+              Target Tim Delegasi Kampus:
+            </span>
+            <span style={{ fontWeight: 800, color: 'var(--color-primary)' }}>
+              {comp.registeredTeams || 0}/{comp.targetTeams || 3} Tim
+            </span>
+          </div>
+          <div style={{ fontSize: '11.5px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
+            Delegasi resmi difasilitasi oleh Koordinator Kampus.
+          </div>
+        </div>
+
+        {/* Primary CTA Pill */}
+        <div style={{ marginBottom: '18px' }}>
+          <button
+            type="button"
+            onClick={handleCreateTeamForCompetition}
+            className="btn btn-primary btn-sm"
+            style={{ padding: '8px 18px', fontSize: '13px', fontWeight: 700 }}
+          >
+            <Users size={15} />
+            <span>Buat Tim Lomba</span>
           </button>
+        </div>
+
+        {/* Bottom Bar */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: '8px',
+            flexWrap: 'wrap',
+            borderTop: '1px solid var(--color-border)',
+            paddingTop: '16px',
+          }}
+        >
+          <button
+            type="button"
+            onClick={() => toggleReminderCompetition(comp.id)}
+            className="btn btn-sm btn-outline"
+            style={{
+              color: comp.hasReminder ? 'var(--color-warning)' : 'inherit',
+              fontSize: '12px',
+            }}
+          >
+            <Bell size={14} fill={comp.hasReminder ? 'currentColor' : 'none'} />
+            <span>{comp.hasReminder ? 'Pengingat Aktif' : 'Pasang Pengingat'}</span>
+          </button>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+            {comp.guidebookUrl && comp.guidebookUrl !== '#' && (
+              <a
+                href={comp.guidebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-sm btn-outline"
+                style={{ fontSize: '12px', textDecoration: 'none' }}
+              >
+                <FileText size={13} />
+                <span>Unduh Juknis</span>
+              </a>
+            )}
+            {comp.registrationUrl && comp.registrationUrl !== '#' && (
+              <a
+                href={comp.registrationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-sm btn-outline"
+                style={{ fontSize: '12px', textDecoration: 'none' }}
+              >
+                <ExternalLink size={13} />
+                <span>Tautan Sumber</span>
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={() => setSelectedCompetitionId(null)}
+              className="btn btn-sm btn-primary"
+            >
+              Tutup
+            </button>
+          </div>
         </div>
       </div>
     </div>

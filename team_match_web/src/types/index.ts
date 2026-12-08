@@ -61,6 +61,7 @@ export type ProjectCategory =
 export interface Project {
   id: string;
   ownerId: string;
+  competitionId?: string;
   title: string;
   description: string;
   category: ProjectCategory;

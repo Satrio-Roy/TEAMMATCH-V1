@@ -46,10 +46,13 @@ class AdminPortal extends Component
     public string $compCategory = 'Software Development';
     public string $compOrganizer = '';
     public string $compDeadline = '';
+    public string $compTotalHadiah = '';
+    public string $compBiayaPendaftaran = '';
     public string $compPosterUrl = '';
     public string $compGuideUrl = '';
+    public string $compGuideFileName = '';
     public string $compDescription = '';
-    public int $compTargetTeams = 5;
+    public string $compTautanSumber = '';
 
     // SAW Weights
     public array $sawWeights = [];
@@ -224,12 +227,63 @@ class AdminPortal extends Component
 
     public function openAddCompetitionModal()
     {
-        $this->showToast('Tabel kompetisi tidak tersedia pada database ini.', 'warning');
+        if (!\Illuminate\Support\Facades\Schema::hasTable('competitions')) {
+            $this->showToast('Tabel kompetisi tidak tersedia pada database ini.', 'warning');
+            return;
+        }
+        $this->compTitle = '';
+        $this->compCategory = 'Software Development';
+        $this->compOrganizer = '';
+        $this->compDeadline = '';
+        $this->compTotalHadiah = '';
+        $this->compBiayaPendaftaran = '';
+        $this->compPosterUrl = '';
+        $this->compGuideUrl = '';
+        $this->compGuideFileName = '';
+        $this->compDescription = '';
+        $this->compTautanSumber = '';
+        $this->isAddCompetitionModalOpen = true;
     }
 
     public function submitAddCompetition()
     {
-        $this->showToast('Tabel kompetisi tidak tersedia pada database ini.', 'warning');
+        if (!\Illuminate\Support\Facades\Schema::hasTable('competitions')) {
+            $this->showToast('Tabel kompetisi tidak tersedia pada database ini.', 'warning');
+            return;
+        }
+
+        if (trim($this->compTitle) === '' || trim($this->compOrganizer) === '' || trim($this->compDeadline) === '') {
+            $this->showToast('Mohon lengkapi nama kompetisi, penyelenggara, dan batas pendaftaran!', 'warning');
+            return;
+        }
+
+        $sourceUrl = trim($this->compTautanSumber);
+        if ($sourceUrl !== '' && !filter_var($sourceUrl, FILTER_VALIDATE_URL)) {
+            $this->showToast('Format Tautan Sumber tidak valid.', 'warning');
+            return;
+        }
+
+        $cleanFee = preg_replace('/\D/', '', $this->compBiayaPendaftaran);
+        $feeInt = $cleanFee !== '' ? (int) $cleanFee : 0;
+
+        \App\Models\Competition::create([
+            'title' => trim($this->compTitle),
+            'category' => $this->compCategory ?: 'Software Development',
+            'organizer' => trim($this->compOrganizer),
+            'level' => 'Nasional',
+            'deadline' => $this->compDeadline,
+            'status' => 'Aktif',
+            'registered_teams' => 0,
+            'poster_url' => trim($this->compPosterUrl) !== '' ? trim($this->compPosterUrl) : null,
+            'guidebook_url' => trim($this->compGuideUrl) !== '' ? trim($this->compGuideUrl) : null,
+            'description' => trim($this->compDescription) !== '' ? trim($this->compDescription) : 'Kompetisi kemahasiswaan nasional.',
+            'total_hadiah' => trim($this->compTotalHadiah) !== '' ? trim($this->compTotalHadiah) : null,
+            'biaya_pendaftaran' => $feeInt,
+            'registration_url' => $sourceUrl !== '' ? $sourceUrl : null,
+        ]);
+
+        $this->closeAllModals();
+        $this->showToast('Kompetisi baru berhasil dipublikasikan!');
     }
 
     public function openEditCompetitionModal(string $id)

@@ -1243,7 +1243,8 @@
      ========================================== -->
 @if($selectedCompetitionId)
     @php
-        $comp = \Illuminate\Support\Facades\Schema::hasTable('competition_teams')
+        $hasCompTeamsTable = \Illuminate\Support\Facades\Schema::hasTable('competition_teams');
+        $comp = $hasCompTeamsTable
             ? \App\Models\Competition::with('teams')->find($selectedCompetitionId)
             : \App\Models\Competition::find($selectedCompetitionId);
     @endphp
@@ -1251,9 +1252,19 @@
         @php
             $isBookmarked = in_array($comp->id, $bookmarkedCompIds);
             $hasReminder = in_array($comp->id, $reminderCompIds);
+            $teamsList = $hasCompTeamsTable ? ($comp->teams ?? collect()) : collect();
+            $regTeamsCount = $hasCompTeamsTable ? max((int) ($comp->registered_teams ?? 0), $teamsList->count()) : (int) ($comp->registered_teams ?? 0);
+            $targetTeamsCount = (int) ($comp->target_teams ?? 3);
+            $feeInt = (int) ($comp->biaya_pendaftaran ?? 0);
+            $feeText = $feeInt <= 0 ? 'Gratis' : 'Rp ' . number_format($feeInt, 0, ',', '.');
+            $prizeText = !empty($comp->total_hadiah)
+                ? (is_numeric($comp->total_hadiah) ? 'Rp ' . number_format((float) $comp->total_hadiah, 0, ',', '.') : $comp->total_hadiah)
+                : '-';
+            $sourceUrl = $comp->registration_url ?? null;
         @endphp
         <div class="modal-overlay" wire:click.self="closeAllModals">
             <div class="modal-content" style="max-width: 640px; padding: 26px; max-height: 90vh; overflow-y: auto;">
+                <!-- Top Bar -->
                 <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 16px;">
                     <div>
                         <span class="badge badge-sky" style="margin-bottom: 6px;">{{ $comp->category }}</span>
@@ -1270,38 +1281,63 @@
                             type="button"
                             wire:click="toggleCompetitionBookmark('{{ $comp->id }}')"
                             class="btn-icon"
-                            style="width: 32px; height: 32px; color: {{ $isBookmarked ? 'var(--color-primary)' : 'inherit' }};"
+                            title="{{ $isBookmarked ? 'Hapus Simpanan' : 'Simpan Lomba' }}"
+                            style="width: 34px; height: 34px; color: {{ $isBookmarked ? 'var(--color-primary)' : 'inherit' }};"
                         >
                             <i data-lucide="bookmark" style="width: 15px; height: 15px; {{ $isBookmarked ? 'fill: currentColor;' : '' }}"></i>
                         </button>
-                        <button type="button" wire:click="closeAllModals" class="btn-icon" style="width: 32px; height: 32px;">
+                        <button type="button" wire:click="closeAllModals" class="btn-icon" style="width: 34px; height: 34px;">
                             <i data-lucide="x" style="width: 16px; height: 16px;"></i>
                         </button>
                     </div>
                 </div>
 
+                <!-- Poster -->
                 @if($comp->poster_url)
                     <div style="height: 200px; border-radius: 14px; overflow: hidden; margin-bottom: 16px; border: 1px solid var(--color-border);">
-                        <img src="{{ $comp->poster_url }}" alt="Poster" style="width: 100%; height: 100%; object-fit: cover;" />
+                        <img src="{{ $comp->poster_url }}" alt="{{ $comp->title }}" style="width: 100%; height: 100%; object-fit: cover;" />
                     </div>
                 @endif
 
+                <!-- Description -->
                 <p style="font-size: 13.5px; color: var(--color-text-secondary); line-height: 1.55; margin-bottom: 18px;">
                     {{ $comp->description }}
                 </p>
 
-                <!-- Teams registered -->
-                <div style="background-color: var(--color-surface-variant); padding: 14px; border-radius: 12px; margin-bottom: 20px;">
-                    <div style="display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 4px;">
-                        <span>Target Tim Delegasi Kampus:</span>
-                        <span style="color: var(--color-primary);">{{ $comp->registered_teams }}/{{ $comp->target_teams }} Tim</span>
+                <!-- Summary Info Box -->
+                <div style="background-color: var(--color-surface-variant); padding: 14px 16px; border-radius: 14px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;">
+                        <span style="font-weight: 700; color: var(--color-text-primary);">Total Hadiah:</span>
+                        <span style="font-weight: 800; color: var(--color-text-primary);">{{ $prizeText }}</span>
                     </div>
-                    <div style="font-size: 11.5px; color: var(--color-text-muted);">
-                        Delegasi resmi difasilitasi oleh Koordinator  Kampus.
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;">
+                        <span style="font-weight: 700; color: var(--color-text-primary);">Biaya Pendaftaran:</span>
+                        <span style="font-weight: 800; color: var(--color-text-primary);">{{ $feeText }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12.5px;">
+                        <span style="font-weight: 700; color: var(--color-text-primary);">Target Tim Delegasi Kampus:</span>
+                        <span style="font-weight: 800; color: var(--color-primary);">{{ $regTeamsCount }}/{{ $targetTeamsCount }} Tim</span>
+                    </div>
+                    <div style="font-size: 11.5px; color: var(--color-text-muted); margin-top: 2px;">
+                        Delegasi resmi difasilitasi oleh Koordinator Kampus.
                     </div>
                 </div>
 
-                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 16px;">
+                <!-- Primary CTA Pill -->
+                <div style="margin-bottom: 18px;">
+                    <button
+                        type="button"
+                        wire:click="openProjectFormForCompetition('{{ $comp->id }}')"
+                        class="btn btn-primary btn-sm"
+                        style="padding: 8px 18px; font-size: 13px; font-weight: 700;"
+                    >
+                        <i data-lucide="users" style="width: 15px; height: 15px;"></i>
+                        <span>Buat Tim Lomba</span>
+                    </button>
+                </div>
+
+                <!-- Bottom Bar -->
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--color-border); padding-top: 16px;">
                     <button
                         type="button"
                         wire:click="toggleCompetitionReminder('{{ $comp->id }}')"
@@ -1312,17 +1348,29 @@
                         <span>{{ $hasReminder ? 'Pengingat Aktif' : 'Pasang Pengingat' }}</span>
                     </button>
 
-                    <div style="display: flex; align-items: center; gap: 8px;">
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                         @if($comp->guidebook_url && $comp->guidebook_url !== '#')
                             <a
                                 href="{{ $comp->guidebook_url }}"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 class="btn btn-sm btn-outline"
-                                style="font-size: 12px;"
+                                style="font-size: 12px; text-decoration: none;"
                             >
                                 <i data-lucide="file-text" style="width: 13px; height: 13px;"></i>
                                 <span>Unduh Juknis</span>
+                            </a>
+                        @endif
+                        @if($sourceUrl)
+                            <a
+                                href="{{ $sourceUrl }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="btn btn-sm btn-outline"
+                                style="font-size: 12px; text-decoration: none;"
+                            >
+                                <i data-lucide="external-link" style="width: 13px; height: 13px;"></i>
+                                <span>Tautan Sumber</span>
                             </a>
                         @endif
                         <button type="button" wire:click="closeAllModals" class="btn btn-sm btn-primary">
