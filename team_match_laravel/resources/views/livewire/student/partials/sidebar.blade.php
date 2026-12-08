@@ -103,9 +103,7 @@
                             <span style="white-space: nowrap;">Permintaan Bergabung</span>
                         </div>
                         @if($incomingJoinRequestCount > 0)
-                            <span style="flex-shrink: 0; background-color: #F59E0B; color: #FFFFFF; font-size: 9.5px; font-weight: 700; border-radius: 999px; padding: 1px 6px;">
-                                {{ $incomingJoinRequestCount }}
-                            </span>
+                            <span style="flex-shrink: 0; width: 8px; height: 8px; background-color: #EF4444; border-radius: 999px; display: inline-block;"></span>
                         @endif
                     </button>
 
