@@ -1,4 +1,4 @@
-<aside class="app-sidebar" :class="{ 'open': mobileSidebarOpen }" style="width: 195px; min-width: 195px; max-width: 195px; background: #FFFFFF; border-right: 1px solid #E5E9F2; font-family: 'Inter', system-ui, sans-serif; z-index: 1000;">
+<aside class="app-sidebar" :class="{ 'open': mobileSidebarOpen }" style="width: 210px; min-width: 210px; max-width: 210px; background: #FFFFFF; border-right: 1px solid #E5E9F2; font-family: 'Inter', system-ui, sans-serif; z-index: 1000;">
     <!-- Top Fixed: Brand & Quick Action -->
     <div style="flex-shrink: 0;">
         <!-- Brand Header -->
@@ -96,14 +96,14 @@
 
                     <button
                         wire:click="setTab('join-requests')"
-                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 6px; border: none; font-size: 12px; font-weight: {{ $activeTab === 'join-requests' ? '700' : '500' }}; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'join-requests' ? '#E8F0FE' : 'transparent' }}; color: {{ $activeTab === 'join-requests' ? '#2563EB' : '#475569' }};"
+                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 10px; border-radius: 6px; border: none; text-align: left; font-size: 12px; font-weight: {{ $activeTab === 'join-requests' ? '700' : '500' }}; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'join-requests' ? '#E8F0FE' : 'transparent' }}; color: {{ $activeTab === 'join-requests' ? '#2563EB' : '#475569' }};"
                     >
-                        <div style="display: flex; align-items: center; gap: 9px;">
+                        <div style="display: flex; align-items: center; gap: 9px; min-width: 0;">
                             <i data-lucide="user-plus" style="width: 15px; height: 15px; flex-shrink: 0; color: {{ $activeTab === 'join-requests' ? '#2563EB' : '#64748B' }};"></i>
-                            <span>Permintaan Bergabung</span>
+                            <span style="white-space: nowrap;">Permintaan Bergabung</span>
                         </div>
                         @if($incomingJoinRequestCount > 0)
-                            <span style="background-color: #F59E0B; color: #FFFFFF; font-size: 9.5px; font-weight: 700; border-radius: 999px; padding: 1px 6px;">
+                            <span style="flex-shrink: 0; background-color: #F59E0B; color: #FFFFFF; font-size: 9.5px; font-weight: 700; border-radius: 999px; padding: 1px 6px;">
                                 {{ $incomingJoinRequestCount }}
                             </span>
                         @endif
@@ -111,14 +111,14 @@
 
                     <button
                         wire:click="setTab('invitations')"
-                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; border-radius: 6px; border: none; font-size: 12px; font-weight: {{ $activeTab === 'invitations' ? '700' : '500' }}; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'invitations' ? '#E8F0FE' : 'transparent' }}; color: {{ $activeTab === 'invitations' ? '#2563EB' : '#475569' }};"
+                        style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 7px 10px; border-radius: 6px; border: none; text-align: left; font-size: 12px; font-weight: {{ $activeTab === 'invitations' ? '700' : '500' }}; cursor: pointer; transition: all 0.15s ease; background-color: {{ $activeTab === 'invitations' ? '#E8F0FE' : 'transparent' }}; color: {{ $activeTab === 'invitations' ? '#2563EB' : '#475569' }};"
                     >
-                        <div style="display: flex; align-items: center; gap: 9px;">
+                        <div style="display: flex; align-items: center; gap: 9px; min-width: 0;">
                             <i data-lucide="mail" style="width: 15px; height: 15px; flex-shrink: 0; color: {{ $activeTab === 'invitations' ? '#2563EB' : '#64748B' }};"></i>
-                            <span>Undangan Bergabung</span>
+                            <span style="white-space: nowrap;">Undangan Bergabung</span>
                         </div>
                         @if($pendingInvitationCount > 0)
-                            <span style="background-color: #2563EB; color: #FFFFFF; font-size: 9.5px; font-weight: 700; border-radius: 999px; padding: 1px 6px;">
+                            <span style="flex-shrink: 0; background-color: #2563EB; color: #FFFFFF; font-size: 9.5px; font-weight: 700; border-radius: 999px; padding: 1px 6px;">
                                 {{ $pendingInvitationCount }}
                             </span>
                         @endif
