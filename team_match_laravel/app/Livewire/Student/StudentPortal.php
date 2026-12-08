@@ -375,6 +375,11 @@ class StudentPortal extends Component
         $this->compDeadlineFilter = $filter;
     }
 
+    public function setCompCategoryFilter(string $category): void
+    {
+        $this->compCategoryFilter = $category;
+    }
+
     public function toggleCompFilterModal(): void
     {
         $this->isCompFilterModalOpen = !$this->isCompFilterModalOpen;
@@ -1715,17 +1720,22 @@ class StudentPortal extends Component
                         }
 
                         if ($this->compCategoryFilter !== 'Semua') {
-                            $cat = mb_strtolower((string) $c->category);
-                            $filterCat = mb_strtolower($this->compCategoryFilter);
-                            $matchesSoft = ($filterCat === 'software dev' && str_contains($cat, 'software'))
-                                || ($filterCat === 'data science' && str_contains($cat, 'data science'));
-                            if ($cat !== $filterCat && !$matchesSoft) {
+                            $cat = mb_strtolower(trim((string) $c->category));
+                            $filterCat = mb_strtolower(trim($this->compCategoryFilter));
+                            $matchesAlias = ($filterCat === 'software dev' && str_contains($cat, 'software'))
+                                || ($filterCat === 'data science' && str_contains($cat, 'data science'))
+                                || ($filterCat === 'iot & smart city' && str_contains($cat, 'iot'))
+                                || ($filterCat === 'ui/ux design' && str_contains($cat, 'ui/ux'))
+                                || ($filterCat === 'business' && (str_contains($cat, 'business') || str_contains($cat, 'bisnis')))
+                                || ($filterCat === 'kti' && str_contains($cat, 'kti'));
+                            if ($cat !== $filterCat && !$matchesAlias) {
                                 return false;
                             }
                         }
 
                         if ($this->compLevelFilter !== 'Semua') {
-                            if (mb_strtolower((string) ($c->level ?? 'Nasional')) !== mb_strtolower($this->compLevelFilter)) {
+                            $levelVal = trim((string) ($c->level ?? '')) ?: 'Nasional';
+                            if (mb_strtolower($levelVal) !== mb_strtolower($this->compLevelFilter)) {
                                 return false;
                             }
                         }

@@ -71,13 +71,14 @@
     <!-- Row 2: Category Filter Chips -->
     <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px;">
         @php
-            $compCategories = ['Semua', 'UI/UX Design', 'Software Dev', 'Data Science', 'Business', 'KTI'];
+            $compCategories = ['Semua', 'UI/UX Design', 'Software Dev', 'Data Science', 'IoT & Smart City', 'Business', 'KTI'];
         @endphp
         @foreach($compCategories as $cat)
             @php $isCatSelected = $compCategoryFilter === $cat; @endphp
             <button
                 type="button"
-                wire:click="$set('compCategoryFilter', '{{ $cat }}')"
+                wire:key="comp-cat-{{ $loop->index }}"
+                wire:click="setCompCategoryFilter('{{ $cat }}')"
                 style="padding: 6px 14px; border-radius: 9999px; font-size: 12.5px; font-weight: {{ $isCatSelected ? '700' : '500' }}; white-space: nowrap; cursor: pointer; transition: all 0.15s ease; border: 1.5px solid {{ $isCatSelected ? '#6EE7B7' : '#E2E8F0' }}; background-color: {{ $isCatSelected ? '#ECFDF5' : '#FFFFFF' }}; color: {{ $isCatSelected ? '#059669' : 'var(--color-text-secondary)' }};"
             >
                 {{ $cat }}
@@ -173,6 +174,7 @@
             @endphp
 
             <div
+                wire:key="comp-card-{{ $c->id }}"
                 wire:click="openCompetitionDetail('{{ $c->id }}')"
                 class="tm-card tm-card-interactive"
                 style="border-radius: 22px; background-color: #FFFFFF; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; border: {{ $isCritical ? '1.5px solid rgba(244, 63, 94, 0.35)' : '1px solid var(--color-border)' }};"

@@ -33,7 +33,7 @@ export const CompetitionsView: React.FC = () => {
   const [onlyFree, setOnlyFree] = useState<boolean>(false);
   const [isFilterModalOpen, setIsFilterModalOpen] = useState<boolean>(false);
 
-  const categories = ['Semua', 'UI/UX Design', 'Software Dev', 'Data Science', 'Business', 'KTI'];
+  const categories = ['Semua', 'UI/UX Design', 'Software Dev', 'Data Science', 'IoT & Smart City', 'Business', 'KTI'];
 
   const [referenceNow] = useState(() => Date.now());
 
@@ -44,24 +44,30 @@ export const CompetitionsView: React.FC = () => {
         const q = searchQuery.toLowerCase().trim();
         const matchTitle = comp.title.toLowerCase().includes(q);
         const matchOrg = comp.organizer.toLowerCase().includes(q);
+        const matchCat = comp.category.toLowerCase().includes(q);
+        const matchDesc = comp.description.toLowerCase().includes(q);
         const matchSkill = comp.requiredSkills.some((s) => s.toLowerCase().includes(q));
-        if (!matchTitle && !matchOrg && !matchSkill) return false;
+        if (!matchTitle && !matchOrg && !matchCat && !matchDesc && !matchSkill) return false;
       }
 
       // 2. Category
       if (selectedCategory !== 'Semua') {
-        const cat = comp.category.toLowerCase();
-        const target = selectedCategory.toLowerCase();
-        const matchesSoft =
+        const cat = comp.category.toLowerCase().trim();
+        const target = selectedCategory.toLowerCase().trim();
+        const matchesAlias =
           (target === 'software dev' && cat.includes('software')) ||
-          (target === 'data science' && cat.includes('data science'));
-        if (cat !== target && !matchesSoft) {
+          (target === 'data science' && cat.includes('data science')) ||
+          (target === 'iot & smart city' && cat.includes('iot')) ||
+          (target === 'ui/ux design' && cat.includes('ui/ux')) ||
+          (target === 'business' && (cat.includes('business') || cat.includes('bisnis'))) ||
+          (target === 'kti' && cat.includes('kti'));
+        if (cat !== target && !matchesAlias) {
           return false;
         }
       }
 
       // 3. Level
-      if (selectedLevel !== 'Semua' && comp.level.toLowerCase() !== selectedLevel.toLowerCase()) {
+      if (selectedLevel !== 'Semua' && (comp.level || 'Nasional').toLowerCase() !== selectedLevel.toLowerCase()) {
         return false;
       }
 
@@ -75,10 +81,10 @@ export const CompetitionsView: React.FC = () => {
         (new Date(comp.registrationDeadline).getTime() - referenceNow) / (1000 * 60 * 60 * 24)
       );
 
-      if (selectedDeadlineFilter === 'urgent' && (diffDays <= 0 || diffDays > 7)) {
+      if (selectedDeadlineFilter === 'urgent' && (diffDays < 0 || diffDays > 7)) {
         return false;
       }
-      if (selectedDeadlineFilter === 'thisMonth' && (diffDays <= 0 || diffDays > 30)) {
+      if (selectedDeadlineFilter === 'thisMonth' && (diffDays < 0 || diffDays > 30)) {
         return false;
       }
       if (selectedDeadlineFilter === 'saved' && !comp.isBookmarked) {
