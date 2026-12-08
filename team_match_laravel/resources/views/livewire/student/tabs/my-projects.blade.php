@@ -106,19 +106,20 @@
                     </div>
 
                     <!-- Anggota Tim Bergabung Box -->
+                    @php $teamMembers = $p->team_members_list; @endphp
                     <div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; padding: 12px 16px; margin-bottom: 14px;">
                         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
                             <span style="font-size: 12px; font-weight: 700; color: #475569;">Anggota Tim Bergabung:</span>
-                            <span style="font-size: 11.5px; color: #64748B;">{{ $p->members->count() }} Orang</span>
+                            <span style="font-size: 11.5px; color: #64748B;">{{ count($teamMembers) }} Orang</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                            @forelse($p->members as $m)
+                            @forelse($teamMembers as $m)
                                 <div style="display: flex; align-items: center; gap: 8px; background: #FFFFFF; border: 1px solid #E2E8F0; padding: 4px 12px 4px 6px; border-radius: 999px;">
                                     <div style="width: 24px; height: 24px; border-radius: 50%; background-color: #2563EB; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800;">
-                                        {{ strtoupper(substr($m->name, 0, 1)) }}
+                                        {{ strtoupper(substr($m['name'] ?? 'M', 0, 1)) }}
                                     </div>
-                                    <span style="font-size: 12px; font-weight: 700; color: #0F172A;">{{ $m->name }}</span>
-                                    <span style="font-size: 11px; color: #64748B;">({{ $m->role }})</span>
+                                    <span style="font-size: 12px; font-weight: 700; color: #0F172A;">{{ $m['name'] }}</span>
+                                    <span style="font-size: 11px; color: #64748B;">({{ $m['role'] }})</span>
                                 </div>
                             @empty
                                 <span style="font-size: 12px; color: #94A3B8; font-style: italic;">Belum ada anggota tambahan yang bergabung</span>

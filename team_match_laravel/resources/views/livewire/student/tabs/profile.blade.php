@@ -322,11 +322,16 @@
                                 @endif
 
                                 <div style="padding: 16px;">
+                                    @php
+                                        $rawDate = $item['date'] ?? $item['uploaded_at'] ?? '';
+                                        $dateTs = $rawDate ? strtotime((string) $rawDate) : false;
+                                        $formattedItemDate = $dateTs ? date('d M Y', $dateTs) : (string) $rawDate;
+                                    @endphp
                                     <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
                                         <span style="font-size: 11px; font-weight: 700; background: {{ $statusBg }}; color: {{ $statusColor }}; border: 1px solid {{ $statusBorder }}; padding: 3px 10px; border-radius: 999px;">
                                             {{ $statusLabel }}
                                         </span>
-                                        <span style="font-size: 10.5px; color: #94A3B8;">{{ $item['date'] ?? '' }}</span>
+                                        <span style="font-size: 10.5px; color: #94A3B8;">{{ $formattedItemDate }}</span>
                                     </div>
                                     <h4 style="font-size: 14.5px; font-weight: 700; color: #0F172A; margin: 0 0 6px 0; line-height: 1.35;">
                                         {{ $item['title'] }}

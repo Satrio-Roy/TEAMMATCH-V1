@@ -49,7 +49,9 @@ export const DashboardView: React.FC = () => {
   const studentsWithTeam = students.filter((s) => s.statusTeam !== 'Belum Ada Tim').length;
   const unassignedStudents = students.filter((s) => s.statusTeam === 'Belum Ada Tim');
   const assignedRatio = students.length > 0 ? Math.round((studentsWithTeam / students.length) * 100) : 0;
-  const pendingPortfoliosCount = students.filter((s) => s.portfolioVerificationStatus === 'pending').length;
+  const pendingPortfoliosCount = students
+    .flatMap((s) => s.portfolioItems || [])
+    .filter((item) => item.verificationStatus === 'pending').length;
 
   // Urgent projects that need coordinator review or members
   const urgentProjs = useMemo(() => {

@@ -623,7 +623,7 @@ Route::get('/mahasiswa/{id}', function ($id) {
 // Endpoint untuk mengambil data seluruh mahasiswa
 Route::get('/mahasiswa', function () {
     $users = DB::table('users as u')
-        ->leftJoin('mahasiswa as m', 'u.id', '=', 'm.id')
+        ->join('mahasiswa as m', 'u.id', '=', 'm.id')
         ->leftJoin('profil as pr', 'u.id', '=', 'pr.user_id')
         ->select('u.id as user_id', 'u.nama', 'u.email', 'u.foto_profil', 'm.nim', 'm.jurusan', 'm.angkatan', 'pr.bio', 'pr.keahlian', 'pr.portofolio', 'pr.pengalaman')
         ->orderBy('u.id')

@@ -35,8 +35,13 @@
                         <h2 style="font-size: 20px; font-weight: 900; color: var(--color-text-primary); line-height: 1.3;">
                             {{ $selectedProj->title }}
                         </h2>
+                        @php
+                            $projDeadlineText = !empty($selectedProj->deadline) && strtotime((string) $selectedProj->deadline)
+                                ? date('d M Y', strtotime((string) $selectedProj->deadline))
+                                : (!empty($selectedProj->deadline) ? $selectedProj->deadline : 'Fleksibel');
+                        @endphp
                         <p style="font-size: 12.5px; color: var(--color-text-secondary); margin-top: 4px;">
-                            Inisiator: <strong>{{ $selectedProj->owner_name }}</strong> ({{ $selectedProj->prodi }}) • Batas: {{ $selectedProj->deadline }}
+                            Inisiator: <strong>{{ $selectedProj->owner_name }}</strong> ({{ $selectedProj->prodi }}) • Batas: {{ $projDeadlineText }}
                         </p>
                     </div>
 
@@ -97,27 +102,28 @@
                 </div>
 
                 <!-- Current Members -->
+                @php $projTeamMembers = $selectedProj->team_members_list; @endphp
                 <div style="margin-bottom: 22px;">
                     <h4 style="font-size: 13px; font-weight: 800; color: var(--color-text-primary); margin-bottom: 8px;">
-                        Susunan Anggota Tim ({{ $selectedProj->filled_slots }}/{{ $selectedProj->member_slots }} Terisi):
+                        Susunan Anggota Tim ({{ count($projTeamMembers) }}/{{ $selectedProj->member_slots }} Terisi):
                     </h4>
                     <div style="display: flex; flex-direction: column; gap: 8px;">
-                        @foreach($selectedProj->members as $m)
+                        @foreach($projTeamMembers as $m)
                             <div style="display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--color-surface-variant); border-radius: 10px; border: 1px solid var(--color-border-subtle);">
                                 <div style="display: flex; align-items: center; gap: 10px;">
                                     <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--color-primary); color: #FFF; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800;">
-                                        {{ $m->name[0] ?? 'M' }}
+                                        {{ strtoupper(substr($m['name'] ?? 'M', 0, 1)) }}
                                     </div>
                                     <div>
                                         <div style="font-size: 13px; font-weight: 700; color: var(--color-text-primary);">
-                                            {{ $m->name }}
+                                            {{ $m['name'] }}
                                         </div>
                                         <div style="font-size: 11px; color: var(--color-text-muted);">
-                                            {{ $m->student_id === $selectedProj->owner_id ? 'Ketua Tim & Inisiator' : 'Anggota Tim' }}
+                                            {{ !empty($m['is_owner']) ? 'Ketua Tim & Inisiator' : 'Anggota Tim' }}
                                         </div>
                                     </div>
                                 </div>
-                                <span class="badge badge-sky" style="font-size: 11px;">{{ $m->role }}</span>
+                                <span class="badge badge-sky" style="font-size: 11px;">{{ $m['role'] }}</span>
                             </div>
                         @endforeach
                     </div>

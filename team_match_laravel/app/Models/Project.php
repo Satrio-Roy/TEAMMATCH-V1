@@ -97,6 +97,45 @@ class Project extends Model
         return (string) ($this->owner?->nama ?? '');
     }
 
+    public function getTeamMembersListAttribute(): array
+    {
+        $list = [];
+        $seenUserIds = [];
+
+        if ($this->pembuat_id) {
+            $ownerName = trim((string) ($this->owner?->nama ?? ''));
+            $list[] = [
+                'student_id' => (int) $this->pembuat_id,
+                'name' => $ownerName !== '' ? $ownerName : 'Inisiator Proyek',
+                'role' => 'Ketua Tim',
+                'is_owner' => true,
+            ];
+            $seenUserIds[(int) $this->pembuat_id] = true;
+        }
+
+        $accepted = $this->relationLoaded('joinRequests')
+            ? $this->joinRequests->filter(fn ($jr) => in_array(strtolower((string) $jr->status), ['diterima', 'accepted'], true))
+            : $this->joinRequests()->with('student.user')->whereIn('status', ['diterima', 'accepted'])->get();
+
+        foreach ($accepted as $jr) {
+            $uid = (int) $jr->user_id;
+            if (!$uid || isset($seenUserIds[$uid])) {
+                continue;
+            }
+            $memberName = trim((string) ($jr->student?->full_name ?: $jr->student?->user?->nama ?? ''));
+            $role = trim((string) ($jr->role_applied ?? '')) ?: 'Anggota Tim';
+            $list[] = [
+                'student_id' => $uid,
+                'name' => $memberName !== '' ? $memberName : 'Anggota Tim',
+                'role' => $role,
+                'is_owner' => false,
+            ];
+            $seenUserIds[$uid] = true;
+        }
+
+        return $list;
+    }
+
     public function getProdiAttribute(): ?string
     {
         $programs = $this->target_programs;

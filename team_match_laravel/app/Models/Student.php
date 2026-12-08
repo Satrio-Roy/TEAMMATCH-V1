@@ -99,12 +99,30 @@ class Student extends Model
         return $this->asList($minat);
     }
 
+    private function normalizeAssetUrl(?string $raw): string
+    {
+        $val = trim((string) $raw);
+        if ($val === '' || $val === '#') {
+            return '';
+        }
+        if (str_starts_with($val, 'data:') || str_starts_with($val, 'blob:')) {
+            return $val;
+        }
+        // Hilangkan host localhost/127.0.0.1 agar tidak memicu Mixed Content di HTTPS production
+        $val = preg_replace('#^https?://(127\.0\.0\.1|localhost)(:\d+)?#i', '', $val) ?? $val;
+        $val = preg_replace('#/api/uploads/#i', '/uploads/', $val) ?? $val;
+        if (!preg_match('#^https?://#i', $val) && !str_starts_with($val, '/')) {
+            $val = '/' . ltrim($val, '/');
+        }
+        return $val;
+    }
+
     public function getPortfolioLinksAttribute(): array
     {
         $links = [];
         foreach ($this->portfolio_items as $item) {
             if (!empty($item['link'])) {
-                $links[] = $item['link'];
+                $links[] = $this->normalizeAssetUrl($item['link']);
             }
         }
         $tautan = $this->profile?->tautan;
@@ -113,9 +131,14 @@ class Student extends Model
             $tautan = $extra['tautan'] ?? null;
         }
         if (!empty($tautan)) {
-            $links = array_merge($links, $this->asList($tautan));
+            foreach ($this->asList($tautan) as $tLink) {
+                $norm = $this->normalizeAssetUrl($tLink);
+                if ($norm !== '') {
+                    $links[] = $norm;
+                }
+            }
         }
-        return array_values(array_unique($links));
+        return array_values(array_unique(array_filter($links)));
     }
 
     public function getPortfolioItemsAttribute(): array
@@ -127,11 +150,14 @@ class Student extends Model
         $decoded = json_decode($raw, true);
         if (is_array($decoded)) {
             return array_map(function ($it) {
-                if (!empty($it['link']) && !str_starts_with($it['link'], 'http')) {
-                    $it['link'] = asset($it['link']);
+                if (!empty($it['link'])) {
+                    $it['link'] = $this->normalizeAssetUrl($it['link']);
                 }
-                if (!empty($it['file_url']) && !str_starts_with($it['file_url'], 'http')) {
-                    $it['file_url'] = asset($it['file_url']);
+                if (!empty($it['file_url'])) {
+                    $it['file_url'] = $this->normalizeAssetUrl($it['file_url']);
+                }
+                if (!empty($it['imageUrl'])) {
+                    $it['imageUrl'] = $this->normalizeAssetUrl($it['imageUrl']);
                 }
                 $status = $it['verification_status'] ?? $it['status'] ?? 'menunggu';
                 $it['verification_status'] = $status;
@@ -142,12 +168,13 @@ class Student extends Model
                 return $it;
             }, $decoded);
         }
+        $normRaw = $this->normalizeAssetUrl($raw);
         return [
             [
                 'id' => 'porto-' . $this->id,
                 'title' => 'Portofolio Mahasiswa',
-                'link' => str_starts_with($raw, 'http') ? $raw : asset($raw),
-                'file_url' => str_starts_with($raw, 'http') ? $raw : asset($raw),
+                'link' => $normRaw,
+                'file_url' => $normRaw,
                 'description' => $this->profile?->pengalaman ?: 'Berkas portofolio',
                 'verification_status' => 'menunggu',
                 'status' => 'menunggu',

@@ -1699,11 +1699,12 @@ class StudentPortal extends Component
                         : \App\Models\Competition::orderBy('deadline')->get();
 
                     $nowTs = strtotime(date('Y-m-d'));
-                    $urgentCompCount = $allCompetitions->filter(function ($c) use ($nowTs) {
+                    $urgentCompetitions = $allCompetitions->filter(function ($c) use ($nowTs) {
                         if (empty($c->deadline)) return false;
                         $diff = (int) ceil((strtotime($c->deadline) - $nowTs) / 86400);
                         return $diff >= 0 && $diff <= 7;
-                    })->count();
+                    })->values();
+                    $urgentCompCount = $urgentCompetitions->count();
 
                     $competitions = $allCompetitions->filter(function ($c) use ($nowTs, $bookmarkedCompIds) {
                         if ($this->compSearchQuery !== '') {
@@ -1768,8 +1769,17 @@ class StudentPortal extends Component
                         $competitions = $competitions->sortByDesc('id')->values();
                     }
                 } else {
-                    // Beranda hanya menampilkan jumlah lomba tersedia ($competitions->count())
-                    $competitions = \App\Models\Competition::select('id')->get();
+                    // Beranda menampilkan jumlah lomba tersedia dan daftar lomba mendesak (<= 7 hari)
+                    $nowTs = strtotime(date('Y-m-d'));
+                    $competitions = \App\Models\Competition::select(['id', 'title', 'organizer', 'category', 'deadline'])
+                        ->orderBy('deadline')
+                        ->get();
+                    $urgentCompetitions = $competitions->filter(function ($c) use ($nowTs) {
+                        if (empty($c->deadline)) return false;
+                        $diff = (int) ceil((strtotime($c->deadline) - $nowTs) / 86400);
+                        return $diff >= 0 && $diff <= 7;
+                    })->values();
+                    $urgentCompCount = $urgentCompetitions->count();
                 }
             }
         }

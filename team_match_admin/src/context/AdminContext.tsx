@@ -12,7 +12,46 @@ import type {
   ToastItem,
 } from '../types';
 
-const API_URL = 'http://127.0.0.1:8000/api';
+const API_URL = (
+  import.meta.env.VITE_API_URL ||
+  (typeof window !== 'undefined' && window.location.hostname.endsWith('teamfinder.web.id')
+    ? 'https://teamfinder.web.id/api'
+    : 'http://127.0.0.1:8000/api')
+).replace(/\/+$/, '');
+
+const ASSET_ORIGIN = API_URL.replace(/\/api\/?$/, '');
+
+const resolveAssetUrl = (raw?: string | null): string => {
+  const value = String(raw || '').trim();
+  if (!value || value === '#') return '';
+  if (value.startsWith('data:') || value.startsWith('blob:')) return value;
+
+  let normalized = value
+    .replace(/^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?/i, ASSET_ORIGIN)
+    .replace(/\/api\/uploads\//i, '/uploads/');
+
+  if (!/^https?:\/\//i.test(normalized)) {
+    normalized = `${ASSET_ORIGIN}/${normalized.replace(/^\/+/, '')}`;
+  }
+  return normalized;
+};
+
+const isAdminAccount = (row: any): boolean => {
+  const role = String(row?.role || row?.peran || '').toLowerCase().trim();
+  const email = String(row?.email || '').toLowerCase().trim();
+  const name = String(row?.nama || row?.name || '').toLowerCase().trim();
+  if (role === 'admin' || role === 'koordinator' || role === 'dosen') return true;
+  if (
+    email === 'admin@teammatch.ac.id' ||
+    email === 'admin.pjbl@kampus.ac.id' ||
+    email.startsWith('admin@') ||
+    email.startsWith('admin.')
+  ) {
+    return true;
+  }
+  if (name === 'koordinator pjbl') return true;
+  return false;
+};
 
 interface ApiProject {
   id: number;
@@ -47,10 +86,7 @@ interface ApiProject {
 }
 
 const mapApiProject = (project: ApiProject): ProjectItem => {
-  let posterUrl = project.poster_url || null;
-  if (posterUrl && !posterUrl.startsWith('http')) {
-    posterUrl = `http://127.0.0.1:8000/${posterUrl.replace(/^\/+/, '')}`;
-  }
+  const posterUrl = resolveAssetUrl(project.poster_url) || null;
 
   const prodiStr = project.prodi || project.jurusan || project.program_studi || project.jurusan_pembuat || '-';
   const membersList: ProjectMember[] = Array.isArray(project.members)
@@ -185,10 +221,7 @@ const mapApiStudent = (student: ApiStudent): StudentProfile => {
   const gpaVal = Number(student.gpa ?? student.ipk ?? 3.5);
 
   // Parsing Avatar URL
-  let avatarUrl = student.avatar_url || student.foto_profil || student.avatar || '';
-  if (avatarUrl && !avatarUrl.startsWith('http')) {
-    avatarUrl = `http://127.0.0.1:8000/${avatarUrl.replace(/^\/+/, '')}`;
-  }
+  const avatarUrl = resolveAssetUrl(student.avatar_url || student.foto_profil || student.avatar || '');
 
   // Parsing Portfolios
   let rawPortos: ApiPortfolioRaw[] = [];
@@ -203,15 +236,13 @@ const mapApiStudent = (student: ApiStudent): StudentProfile => {
   }
 
   const portfolioItems: PortfolioItem[] = rawPortos.map((p, idx) => {
-    let pLink = p.file_url || p.link || '';
-    if (pLink && !pLink.startsWith('http')) {
-      pLink = `http://127.0.0.1:8000/${pLink.replace(/^\/+/, '')}`;
-    }
+    const pLink = resolveAssetUrl(p.file_url || p.link || '');
+    const resolvedImg = resolveAssetUrl(p.imageUrl || '');
     const isImage = /\.(jpeg|jpg|png|webp|gif)$/i.test(pLink);
     return {
       id: p.id || `porto-${student.id}-${idx}`,
       title: p.title || p.file_name || 'Portofolio Mahasiswa',
-      imageUrl: isImage ? pLink : p.imageUrl,
+      imageUrl: isImage ? pLink : resolvedImg || undefined,
       link: pLink,
       description: p.description || '',
       date: p.uploaded_at || p.date || new Date().toISOString(),
@@ -843,7 +874,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const result = await response.json();
 
         if (result.success && Array.isArray(result.data)) {
-          setStudents(result.data.map(mapApiStudent));
+          setStudents(result.data.filter((row: any) => !isAdminAccount(row)).map(mapApiStudent));
         }
       } catch (error) {
         console.error('Error mengambil data mahasiswa:', error);
@@ -851,7 +882,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
 
     fetchStudents();
-    const interval = setInterval(fetchStudents, 4000);
+    const interval = setInterval(() => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        fetchStudents();
+      }
+    }, 30000);
     return () => clearInterval(interval);
   }, []);
 
@@ -876,7 +911,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
 
     fetchProjects();
-    const interval = setInterval(fetchProjects, 4000);
+    const interval = setInterval(() => {
+      if (typeof document === 'undefined' || !document.hidden) {
+        fetchProjects();
+      }
+    }, 30000);
     return () => clearInterval(interval);
   }, []);
 
@@ -895,8 +934,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     registrationFee: Number(raw.biaya_pendaftaran ?? raw.registration_fee ?? raw.registrationFee ?? 0),
     sourceUrl: raw.registration_url ?? raw.source_url ?? raw.sourceUrl ?? '',
     registeredTeams: Number(raw.registered_teams ?? raw.registeredTeams ?? (Array.isArray(raw.teams) ? raw.teams.length : 0)),
-    posterUrl: raw.poster_url ?? raw.posterUrl ?? '',
-    guidebookUrl: raw.guidebook_url ?? raw.guidebookUrl ?? '',
+    posterUrl: resolveAssetUrl(raw.poster_url ?? raw.posterUrl ?? ''),
+    guidebookUrl: resolveAssetUrl(raw.guidebook_url ?? raw.guidebookUrl ?? ''),
     description: String(raw.description || ''),
     registeredTeamsList: Array.isArray(raw.teams)
       ? raw.teams.map((t: any) => ({
@@ -910,7 +949,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const fetchCompetitionsFromApi = async () => {
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/competitions', {
+      const res = await fetch(`${API_URL}/competitions`, {
         headers: { Accept: 'application/json' },
       });
       if (!res.ok) return;
@@ -976,7 +1015,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     try {
       const tempPass = '123456789';
       const numericId = String(student.id).replace(/\D/g, '') || student.id;
-      const res = await fetch(`http://127.0.0.1:8000/api/admin/mahasiswa/${numericId}/reset-password`, {
+      const res = await fetch(`${API_URL}/admin/mahasiswa/${numericId}/reset-password`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1135,7 +1174,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const addCompetition = async (compData: Omit<CompetitionItem, 'id' | 'registeredTeams' | 'registeredTeamsList'>) => {
     try {
-      const res = await fetch('http://127.0.0.1:8000/api/competitions', {
+      const res = await fetch(`${API_URL}/competitions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
@@ -1167,7 +1206,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   const updateCompetition = async (id: string, updated: Partial<CompetitionItem>) => {
     try {
-      const res = await fetch(`http://127.0.0.1:8000/api/competitions/${id}`, {
+      const res = await fetch(`${API_URL}/competitions/${id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
@@ -1200,7 +1239,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const deleteCompetition = async (id: string) => {
     const compToDelete = competitions.find((c) => c.id === id);
     try {
-      const res = await fetch(`http://127.0.0.1:8000/api/competitions/${id}`, {
+      const res = await fetch(`${API_URL}/competitions/${id}`, {
         method: 'DELETE',
         headers: { Accept: 'application/json' },
       });

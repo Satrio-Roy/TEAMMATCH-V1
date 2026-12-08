@@ -8,6 +8,15 @@ export const StudentsView: React.FC = () => {
   const [prodiFilter, setProdiFilter] = useState('all');
   const [cohortFilter, setCohortFilter] = useState('all');
   const [verificationFilter, setVerificationFilter] = useState<'all' | 'pending' | 'verified' | 'revision'>('all');
+  const [failedAvatarIds, setFailedAvatarIds] = useState<Record<string, boolean>>({});
+
+  const getInitials = (name: string) =>
+    name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() || '')
+      .join('') || 'M';
 
   const prodiOptions = useMemo(() => {
     const set = new Set<string>();
@@ -218,11 +227,36 @@ export const StudentsView: React.FC = () => {
                   {/* Avatar, Name & NIM */}
                   <td>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                      <img
-                        src={s.avatar}
-                        alt={s.name}
-                        style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--color-border)' }}
-                      />
+                      {s.avatar && !failedAvatarIds[s.id] ? (
+                        <img
+                          src={s.avatar}
+                          alt={s.name}
+                          onError={() =>
+                            setFailedAvatarIds((prev) => (prev[s.id] ? prev : { ...prev, [s.id]: true }))
+                          }
+                          style={{ width: '38px', height: '38px', borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--color-border)', flexShrink: 0 }}
+                        />
+                      ) : (
+                        <div
+                          aria-label={s.name}
+                          style={{
+                            width: '38px',
+                            height: '38px',
+                            borderRadius: '50%',
+                            backgroundColor: 'var(--color-primary-pale)',
+                            color: 'var(--color-primary)',
+                            border: '1px solid var(--color-primary-light)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            fontSize: '12.5px',
+                            fontWeight: 800,
+                            flexShrink: 0,
+                          }}
+                        >
+                          {getInitials(s.name)}
+                        </div>
+                      )}
                       <div>
                         <p style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--color-text-primary)' }}>
                           {s.name}

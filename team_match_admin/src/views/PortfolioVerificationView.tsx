@@ -400,12 +400,13 @@ export const PortfolioVerificationView: React.FC = () => {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', flex: '1 1 320px', justifyContent: 'flex-end' }}>
           {/* Prodi Filter */}
           <div style={{ position: 'relative' }}>
+            <Filter size={13} style={{ position: 'absolute', left: '11px', top: '50%', transform: 'translateY(-50%)', color: '#94A3B8', pointerEvents: 'none' }} />
             <select
               value={selectedProdi}
               onChange={(e) => setSelectedProdi(e.target.value)}
               className="input-field"
               style={{
-                padding: '7px 28px 7px 12px',
+                padding: '7px 14px 7px 30px',
                 fontSize: '12px',
                 height: '38px',
                 borderRadius: '10px',
@@ -420,7 +421,6 @@ export const PortfolioVerificationView: React.FC = () => {
                 </option>
               ))}
             </select>
-            <Filter size={13} style={{ position: 'absolute', right: '10px', top: '13px', color: '#94A3B8', pointerEvents: 'none' }} />
           </div>
 
           {/* Search Box */}
