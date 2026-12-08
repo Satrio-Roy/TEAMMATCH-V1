@@ -691,19 +691,22 @@ class StudentPortal extends Component
         $this->formPosterFile = null;
         $curr = Student::find($this->currentStudentId);
         if ($id) {
-            $proj = Project::find($id);
+            $proj = Project::with(['category', 'projectCriteria.criterion'])->find($id);
             if ($proj) {
-                $this->editingProjectId = $proj->id;
+                $catVal = is_string($proj->category)
+                    ? $proj->category
+                    : ($proj->category?->nama_kategori ?? '');
+                $this->editingProjectId = (string) $proj->id;
                 $this->formCompetitionId = !empty($proj->competition_id) ? (string) $proj->competition_id : null;
-                $this->formTitle = $proj->title;
-                $this->formDescription = $proj->description;
-                $this->formCategory = $proj->category;
-                $this->formMemberSlots = $proj->member_slots;
-                $this->formDeadline = $proj->deadline ?: date('Y-m-d', strtotime('+30 days'));
-                $this->formPosterUrl = $proj->poster_url ?: '';
+                $this->formTitle = (string) ($proj->title ?? '');
+                $this->formDescription = (string) ($proj->description ?? '');
+                $this->formCategory = trim((string) $catVal) !== '' ? (string) $catVal : 'IoT & Lingkungan';
+                $this->formMemberSlots = (int) ($proj->member_slots ?: 4);
+                $this->formDeadline = !empty($proj->deadline) ? (string) $proj->deadline : date('Y-m-d', strtotime('+30 days'));
+                $this->formPosterUrl = (string) ($proj->poster_url ?? '');
                 $this->formRequiredSkillsInput = implode(', ', $proj->required_skills ?: []);
-                $this->formTargetPrograms = $proj->target_programs ?: [$curr->prodi];
-                $this->formTargetCohorts = $proj->target_cohorts ?: [$curr->cohort];
+                $this->formTargetPrograms = !empty($proj->target_programs) ? (array) $proj->target_programs : ($curr?->prodi ? [$curr->prodi] : ['TRPL']);
+                $this->formTargetCohorts = !empty($proj->target_cohorts) ? (array) $proj->target_cohorts : ($curr?->cohort ? [$curr->cohort] : [2024]);
 
                 // Load existing project criteria weights if any (5 criteria without C2 interest_match)
                 $this->formSawPercentages = [
