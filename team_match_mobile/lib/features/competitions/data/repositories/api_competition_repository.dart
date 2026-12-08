@@ -11,15 +11,76 @@ class ApiCompetitionRepository implements CompetitionRepository {
   String? _resolveUrl(String? raw) {
     if (raw == null || raw.trim().isEmpty) return null;
     final trimmed = raw.trim();
+    if (trimmed == '#') return null;
+    if (trimmed.startsWith('data:') || trimmed.startsWith('blob:')) {
+      return trimmed;
+    }
     if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
       final parsed = Uri.tryParse(trimmed);
       if (parsed != null &&
           (parsed.host == 'localhost' || parsed.host == '127.0.0.1')) {
-        return '${ApiService.serverOrigin}${parsed.path}';
+        return '${ApiService.serverOrigin}${parsed.path.replaceFirst(RegExp(r'^/api/uploads/'), '/uploads/')}';
       }
-      return trimmed;
+      return trimmed.replaceFirst(RegExp(r'/api/uploads/'), '/uploads/');
     }
-    return '${ApiService.serverOrigin}/${trimmed.replaceFirst(RegExp(r'^/'), '')}';
+    final cleanPath = trimmed
+        .replaceFirst(RegExp(r'^/+'), '')
+        .replaceFirst(RegExp(r'^api/uploads/'), 'uploads/');
+    return '${ApiService.serverOrigin}/$cleanPath';
+  }
+
+  String _formatRupiahNumber(int amount) {
+    final s = amount.toString();
+    final buf = StringBuffer();
+    for (int i = 0; i < s.length; i++) {
+      final idxFromEnd = s.length - i;
+      buf.write(s[i]);
+      if (idxFromEnd > 1 && idxFromEnd % 3 == 1) {
+        buf.write('.');
+      }
+    }
+    return 'Rp $buf';
+  }
+
+  String _formatPrize(dynamic raw) {
+    final text = (raw ?? '').toString().trim();
+    if (text.isEmpty || text == '-') return '-';
+    final numeric = int.tryParse(text);
+    if (numeric != null) {
+      return numeric <= 0 ? '-' : _formatRupiahNumber(numeric);
+    }
+    return text;
+  }
+
+  String _formatFee(dynamic raw) {
+    final text = (raw ?? '').toString().trim();
+    if (text.isEmpty) return 'Gratis';
+    if (text.toLowerCase().contains('gratis')) return 'Gratis';
+    final numeric = int.tryParse(text);
+    if (numeric != null) {
+      return numeric <= 0 ? 'Gratis' : _formatRupiahNumber(numeric);
+    }
+    return text;
+  }
+
+  int _parseNumericPrize(String prizePool) {
+    final digits = prizePool.replaceAll(RegExp(r'\D'), '');
+    return int.tryParse(digits) ?? 0;
+  }
+
+  bool _matchesCategory(String itemCategory, String filterCategory) {
+    final cat = itemCategory.toLowerCase().trim();
+    final target = filterCategory.toLowerCase().trim();
+    if (cat == target) return true;
+    if (target == 'software dev' && cat.contains('software')) return true;
+    if (target == 'data science' && cat.contains('data science')) return true;
+    if (target == 'iot & smart city' && cat.contains('iot')) return true;
+    if (target == 'ui/ux design' && cat.contains('ui/ux')) return true;
+    if (target == 'business' && (cat.contains('business') || cat.contains('bisnis'))) {
+      return true;
+    }
+    if (target == 'kti' && cat.contains('kti')) return true;
+    return false;
   }
 
   Competition _mapFromApi(Map<String, dynamic> json) {
@@ -37,14 +98,14 @@ class ApiCompetitionRepository implements CompetitionRepository {
     final rawSource = json['registration_url']?.toString() ??
         json['source_url']?.toString() ??
         json['sourceUrl']?.toString();
-    final rawPrize = json['total_hadiah']?.toString() ??
-        json['total_prize']?.toString() ??
-        json['totalPrize']?.toString() ??
-        '-';
-    final rawFee = json['biaya_pendaftaran']?.toString() ??
-        json['registration_fee']?.toString() ??
-        json['registrationFee']?.toString() ??
-        'Gratis';
+    final rawPrize = _formatPrize(
+      json['total_hadiah'] ?? json['total_prize'] ?? json['totalPrize'],
+    );
+    final rawFee = _formatFee(
+      json['biaya_pendaftaran'] ??
+          json['registration_fee'] ??
+          json['registrationFee'],
+    );
     final regTeams = json['registered_teams'] is int
         ? json['registered_teams'] as int
         : int.tryParse('${json['registered_teams'] ?? 0}') ?? 0;
@@ -118,7 +179,7 @@ class ApiCompetitionRepository implements CompetitionRepository {
 
     if (category != null && category.isNotEmpty && category != 'Semua') {
       list = list
-          .where((c) => c.category.toLowerCase() == category.toLowerCase())
+          .where((c) => _matchesCategory(c.category, category))
           .toList();
     }
 
@@ -151,7 +212,10 @@ class ApiCompetitionRepository implements CompetitionRepository {
         list = list.reversed.toList();
         break;
       case CompetitionSortBy.prizeDesc:
-        list.sort((a, b) => b.prizePool.compareTo(a.prizePool));
+        list.sort(
+          (a, b) =>
+              _parseNumericPrize(b.prizePool).compareTo(_parseNumericPrize(a.prizePool)),
+        );
         break;
     }
 

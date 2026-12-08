@@ -812,7 +812,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     _label('Prodi'),
                     DropdownButtonFormField<String>(
                       key: const Key('dropdown_study_program'),
-                      value: _studyProgram,
+                      initialValue: _studyProgram,
                       isExpanded: true,
                       decoration: _dropdownDecoration(),
                       items: AppConstants.studyPrograms.map((prog) {
@@ -849,7 +849,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     _label('Indeks Prestasi Kumulatif (IPK)'),
                     DropdownButtonFormField<double>(
                       key: const Key('dropdown_gpa'),
-                      value: _selectedGpa,
+                      initialValue: _selectedGpa,
                       isExpanded: true,
                       menuMaxHeight: 320,
                       decoration: _dropdownDecoration(),
@@ -884,7 +884,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     _label('Status Ketersediaan Kolaborasi'),
                     DropdownButtonFormField<String>(
                       key: const Key('dropdown_availability'),
-                      value: _availability,
+                      initialValue: _availability,
                       isExpanded: true,
                       decoration: _dropdownDecoration(),
                       items: AppConstants.availabilityOptions.map((opt) {

@@ -24,6 +24,7 @@ class _CompetitionCatalogScreenState extends State<CompetitionCatalogScreen> {
     'UI/UX Design',
     'Software Dev',
     'Data Science',
+    'IoT & Smart City',
     'Business',
     'KTI',
   ];

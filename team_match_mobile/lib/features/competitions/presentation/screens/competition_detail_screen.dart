@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../../app/router.dart';
 import '../../../../core/constants/app_colors.dart';
@@ -141,6 +143,13 @@ class CompetitionDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
 
+              // Poster / Pamflet Lomba
+              if (currentComp.posterUrl != null &&
+                  currentComp.posterUrl!.trim().isNotEmpty) ...[
+                _buildPosterBanner(currentComp.posterUrl!),
+                const SizedBox(height: 18),
+              ],
+
               // Deadline Countdown Card
               _buildDeadlineCountdownCard(context, currentComp),
               const SizedBox(height: 20),
@@ -196,6 +205,52 @@ class CompetitionDetailScreen extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 12),
+
+              // Target Tim Delegasi Kampus (selaras dengan Web Mahasiswa)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceVariant,
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Target Tim Delegasi Kampus:',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        Text(
+                          '${currentComp.participantCount}/3 Tim',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Delegasi resmi difasilitasi oleh Koordinator Kampus.',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 24),
 
@@ -292,6 +347,51 @@ class CompetitionDetailScreen extends StatelessWidget {
                   _showGuidebookDialog(context, currentComp);
                 },
               ),
+              if (currentComp.registrationUrl != null &&
+                  currentComp.registrationUrl!.trim().isNotEmpty &&
+                  currentComp.registrationUrl!.trim() != '#') ...[
+                const SizedBox(height: 10),
+                ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 4,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: BorderSide(color: Colors.grey.shade200),
+                  ),
+                  leading: const CircleAvatar(
+                    backgroundColor: AppColors.primaryPale,
+                    child: Icon(
+                      Icons.link_rounded,
+                      color: AppColors.primary,
+                      size: 20,
+                    ),
+                  ),
+                  title: const Text(
+                    'Tautan Sumber Lomba',
+                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
+                  ),
+                  subtitle: Text(
+                    currentComp.registrationUrl!,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 11),
+                  ),
+                  trailing: const Icon(Icons.copy_rounded, size: 18),
+                  onTap: () {
+                    Clipboard.setData(
+                      ClipboardData(text: currentComp.registrationUrl!),
+                    );
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Tautan sumber berhasil disalin'),
+                        duration: Duration(seconds: 2),
+                      ),
+                    );
+                  },
+                ),
+              ],
               const SizedBox(height: 32),
             ],
           ),
@@ -383,6 +483,60 @@ class CompetitionDetailScreen extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildPosterBanner(String posterUrl) {
+    Widget imageWidget;
+    if (posterUrl.startsWith('data:image')) {
+      try {
+        final commaIndex = posterUrl.indexOf(',');
+        final b64 = commaIndex != -1
+            ? posterUrl.substring(commaIndex + 1)
+            : posterUrl;
+        imageWidget = Image.memory(
+          base64Decode(b64),
+          width: double.infinity,
+          height: 190,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => _posterFallback(),
+        );
+      } catch (_) {
+        imageWidget = _posterFallback();
+      }
+    } else {
+      imageWidget = Image.network(
+        posterUrl,
+        width: double.infinity,
+        height: 190,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => _posterFallback(),
+      );
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: imageWidget,
+      ),
+    );
+  }
+
+  Widget _posterFallback() {
+    return Container(
+      width: double.infinity,
+      height: 150,
+      color: AppColors.surfaceVariant,
+      alignment: Alignment.center,
+      child: const Icon(
+        Icons.image_not_supported_outlined,
+        color: AppColors.textMuted,
+        size: 32,
       ),
     );
   }

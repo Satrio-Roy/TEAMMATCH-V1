@@ -2399,7 +2399,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
 
                           DropdownButtonFormField<String>(
 
-                            value: activePreset,
+                            initialValue: activePreset,
 
                             isExpanded: true,
 
