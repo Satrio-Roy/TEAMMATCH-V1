@@ -30,7 +30,6 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     .join('') || 'A';
 
   const pendingCount = projects.filter((p) => p.status === 'pending').length;
-  const unassignedCount = students.filter((s) => s.statusTeam === 'Belum Ada Tim').length;
   const pendingPortfoliosCount = students
     .flatMap((s) => s.portfolioItems || [])
     .filter((item) => item.verificationStatus === 'pending').length;
@@ -214,17 +213,13 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
             {pendingCount > 0 && (
               <span
                 style={{
-                  fontSize: '10.5px',
-                  fontWeight: 800,
-                  padding: '2px 7px',
-                  borderRadius: '999px',
+                  width: '8px',
+                  height: '8px',
+                  borderRadius: '50%',
                   backgroundColor: '#EF4444',
-                  color: '#FFFFFF',
-                  boxShadow: '0 1px 3px rgba(239, 68, 68, 0.35)',
+                  flexShrink: 0,
                 }}
-              >
-                {pendingCount}
-              </span>
+              />
             )}
           </button>
 
@@ -251,11 +246,6 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               <Users size={18} />
               <span>Data Mahasiswa</span>
             </div>
-            {unassignedCount > 0 && (
-              <span className="badge badge-sky" style={{ fontSize: '10.5px', padding: '2px 7px' }}>
-                {unassignedCount}
-              </span>
-            )}
           </button>
 
           <div style={{ padding: '16px 12px 4px', fontSize: '10px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--color-text-muted)' }}>

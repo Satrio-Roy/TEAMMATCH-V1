@@ -46,9 +46,7 @@
                     </div>
                     @php $pendingCount = \App\Models\Project::where('status', 'menunggu')->count(); @endphp
                     @if($pendingCount > 0)
-                        <span style="background-color: #EF4444; color: #FFFFFF; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px; box-shadow: 0 1px 3px rgba(239, 68, 68, 0.35);">
-                            {{ $pendingCount }}
-                        </span>
+                        <span style="width: 8px; height: 8px; border-radius: 50%; background-color: #EF4444; flex-shrink: 0;"></span>
                     @endif
                 </button>
 
@@ -61,12 +59,6 @@
                         <i data-lucide="users" style="width: 18px; height: 18px; color: {{ $activeTab === 'students' ? 'var(--color-primary)' : 'inherit' }};"></i>
                         <span>Basis Data Mahasiswa</span>
                     </div>
-                    @php $studentCount = \App\Models\Student::count(); @endphp
-                    @if($studentCount > 0)
-                        <span style="background-color: #FEF3C7; color: #B45309; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 7px;">
-                            {{ $studentCount }}
-                        </span>
-                    @endif
                 </button>
             </nav>
         </div>
