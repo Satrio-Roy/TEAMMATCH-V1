@@ -11,7 +11,12 @@
         @php
             $currentUserId = (int) ($currentStudentId ?: auth()->id());
             $isOwner = (int) $selectedProj->pembuat_id === $currentUserId || (int) $selectedProj->owner_id === $currentUserId;
-            $isMember = $selectedProj->members->pluck('student_id')->contains($currentUserId) || $selectedProj->members->pluck('user_id')->contains($currentUserId);
+            $isMember = collect($selectedProj->team_members_list ?? [])->contains(
+                fn ($m) => (int) ($m['student_id'] ?? $m['user_id'] ?? 0) === $currentUserId
+            ) || \App\Models\JoinRequest::where('proyek_id', $selectedProj->id)
+                ->where('user_id', $currentUserId)
+                ->whereIn('status', ['diterima', 'accepted'])
+                ->exists();
             $isBookmarked = in_array($selectedProj->id, $bookmarkedProjectIds);
             $remainingSlots = max(0, $selectedProj->member_slots - $selectedProj->filled_slots);
             $availableRoles = !empty($selectedProj->required_skills) ? $selectedProj->required_skills : ['Anggota Tim'];

@@ -424,6 +424,16 @@ class StudentPortal extends Component
             return;
         }
 
+        $alreadyMember = JoinRequest::where('proyek_id', $projectId)
+            ->where('user_id', $myUserId)
+            ->whereIn('status', ['diterima', 'accepted'])
+            ->exists();
+
+        if ($alreadyMember) {
+            $this->showToast('Anda sudah terdaftar sebagai anggota tim pada proyek ini.', 'warning');
+            return;
+        }
+
         $existing = JoinRequest::where('proyek_id', $projectId)
             ->where('user_id', $this->currentStudentId)
             ->where('jenis_pengajuan', 'lamaran')

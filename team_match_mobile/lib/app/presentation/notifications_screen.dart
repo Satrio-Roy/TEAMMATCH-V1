@@ -58,7 +58,7 @@ class NotificationsScreen extends StatefulWidget {
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
-  NotificationCategoryFilter _selectedFilter = NotificationCategoryFilter.all;
+  NotificationCategoryFilter _selectedFilter = NotificationCategoryFilter.invitations;
 
   @override
   void initState() {
@@ -287,20 +287,6 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               physics: const BouncingScrollPhysics(),
               child: Row(
                 children: [
-                  _buildFilterPill(
-                    key: const Key('filter_pill_all'),
-                    label: 'Semua',
-                    icon: Icons.notifications_active_outlined,
-                    isSelected:
-                        _selectedFilter == NotificationCategoryFilter.all,
-                    count: allItems.length,
-                    onTap: () {
-                      setState(() {
-                        _selectedFilter = NotificationCategoryFilter.all;
-                      });
-                    },
-                  ),
-                  const SizedBox(width: 8),
                   _buildFilterPill(
                     key: const Key('filter_pill_invitations'),
                     label: 'Undangan Bergabung',

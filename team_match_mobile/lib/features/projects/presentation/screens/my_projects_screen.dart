@@ -13,7 +13,6 @@ import '../../../chat/presentation/providers/chat_provider.dart';
 import '../../../profile/domain/models/student_profile.dart';
 import '../../domain/models/project.dart';
 import '../providers/project_provider.dart';
-import '../widgets/project_card.dart';
 
 class MyProjectsScreen extends StatefulWidget {
   final int initialTabIndex;
@@ -36,9 +35,9 @@ class _MyProjectsScreenState extends State<MyProjectsScreen>
   void initState() {
     super.initState();
     _tabController = TabController(
-      length: 3,
+      length: 2,
       vsync: this,
-      initialIndex: widget.initialTabIndex.clamp(0, 2),
+      initialIndex: widget.initialTabIndex.clamp(0, 1),
     );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadData();
@@ -73,7 +72,6 @@ class _MyProjectsScreenState extends State<MyProjectsScreen>
       final projectProv = context.read<ProjectProvider>();
       projectProv.fetchUserProjects(studentId);
       projectProv.fetchIncomingJoinRequests(studentId);
-      projectProv.fetchSavedProjects(studentId);
     }
   }
 
@@ -95,7 +93,6 @@ class _MyProjectsScreenState extends State<MyProjectsScreen>
     final projectProv = context.watch<ProjectProvider>();
     final myProjects = projectProv.myProjects;
     final joinedProjects = projectProv.joinedProjects;
-    final savedProjects = projectProv.savedProjects;
 
     return Container(
       decoration: AppColors.atmosphericDecoration,
@@ -160,16 +157,6 @@ class _MyProjectsScreenState extends State<MyProjectsScreen>
                   ),
                 ),
               ),
-              Tab(
-                key: const Key('tab_saved_projects'),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    'Tersimpan (${savedProjects.length})',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
-              ),
             ],
           ),
         ),
@@ -178,7 +165,6 @@ class _MyProjectsScreenState extends State<MyProjectsScreen>
           children: [
             _buildOwnedProjectsTab(context),
             _buildJoinedProjectsTab(context),
-            _buildSavedProjectsTab(context),
           ],
         ),
       ),
@@ -975,66 +961,6 @@ class _MyProjectsScreenState extends State<MyProjectsScreen>
                   ],
                 ),
               ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildSavedProjectsTab(BuildContext context) {
-    final projectProv = context.watch<ProjectProvider>();
-    final savedProjects = projectProv.savedProjects;
-
-    if (savedProjects.isEmpty) {
-      return EmptyView(
-        icon: Icons.bookmark_border_rounded,
-        title: 'Belum Ada Proyek Tersimpan',
-        message:
-            'Klik ikon bookmark pada kartu proyek di Beranda atau Jelajah Proyek untuk menyimpannya di sini.',
-        actionLabel: 'Jelajah Lowongan Proyek',
-        onAction: () {
-          Navigator.of(context).pushNamedAndRemoveUntil(
-            AppRoutes.mainShell,
-            (route) => false,
-          );
-        },
-      );
-    }
-
-    return RefreshIndicator(
-      onRefresh: () async => _loadData(),
-      child: ListView.builder(
-        padding: const EdgeInsets.all(16),
-        itemCount: savedProjects.length,
-        itemBuilder: (context, index) {
-          final p = savedProjects[index];
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: ProjectCard(
-              project: p,
-              isBookmarked: true,
-              onTap: () {
-                Navigator.of(context)
-                    .pushNamed(AppRoutes.projectDetail, arguments: p)
-                    .then((_) => _loadData());
-              },
-              onBookmarkToggle: () async {
-                final studentId =
-                    context.read<AuthProvider>().currentProfile?.id;
-                if (studentId != null) {
-                  await projectProv.toggleBookmark(p.id, studentId);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Lowongan proyek dihapus dari simpanan'),
-                        duration: Duration(seconds: 2),
-                        behavior: SnackBarBehavior.floating,
-                      ),
-                    );
-                  }
-                }
-              },
             ),
           );
         },
