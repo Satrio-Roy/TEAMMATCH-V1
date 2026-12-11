@@ -45,97 +45,6 @@ class _InvitationsScreenState extends State<InvitationsScreen>
     invProv.fetchSentInvitations(studentId);
   }
 
-  Future<void> _showDeclineIncomingDialog(ProjectInvitation inv) async {
-    final reasonController = TextEditingController();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Tolak Undangan',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Tolak tawaran bergabung ke proyek "${inv.projectTitle}"?'),
-            const SizedBox(height: 12),
-            TextField(
-              controller: reasonController,
-              maxLines: 2,
-              decoration: InputDecoration(
-                hintText: 'Alasan penolakan (opsional)...',
-                contentPadding: const EdgeInsets.all(12),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(color: AppColors.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(8),
-                  borderSide: const BorderSide(
-                    color: AppColors.primary,
-                    width: 1.5,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Batal'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Tolak'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true && mounted) {
-      final reason = reasonController.text.trim();
-      final ok = await context.read<InvitationProvider>().respondInvitation(
-        inv.id,
-        InvitationStatus.declined,
-        declineReason: reason.isNotEmpty ? reason : null,
-      );
-      if (ok && mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Undangan berhasil ditolak.'),
-            backgroundColor: AppColors.error,
-          ),
-        );
-      }
-    }
-  }
-
-  Future<void> _acceptIncoming(ProjectInvitation inv) async {
-    final ok = await context.read<InvitationProvider>().respondInvitation(
-      inv.id,
-      InvitationStatus.accepted,
-    );
-    if (ok && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Selamat! Anda telah bergabung di "${inv.projectTitle}".'),
-          backgroundColor: AppColors.success,
-        ),
-      );
-    }
-  }
-
   void _openChatWith(String otherUserId, {String? defaultName}) async {
     final authProvider = context.read<AuthProvider>();
     final currentStudent = authProvider.currentProfile;
@@ -248,7 +157,6 @@ class _InvitationsScreenState extends State<InvitationsScreen>
                 indicator: BoxDecoration(
                   color: AppColors.primaryPale,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.primaryLight, width: 1.0),
                 ),
                 indicatorSize: TabBarIndicatorSize.tab,
                 dividerColor: Colors.transparent,
@@ -310,7 +218,7 @@ class _InvitationsScreenState extends State<InvitationsScreen>
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.secondary,
+                                color: AppColors.primary,
                                 borderRadius: BorderRadius.circular(999),
                               ),
                               child: Text(
@@ -372,16 +280,12 @@ class _InvitationsScreenState extends State<InvitationsScreen>
       itemCount: invitations.length,
       itemBuilder: (context, index) {
         final inv = invitations[index];
-        final isPending = inv.isPending;
 
         return Card(
           margin: const EdgeInsets.only(bottom: 14.0),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
-            side: BorderSide(
-              color: isPending ? AppColors.primaryLight : AppColors.border,
-              width: 1.2,
-            ),
+            side: const BorderSide(color: AppColors.border, width: 1.0),
           ),
           child: Padding(
             padding: const EdgeInsets.all(16.0),
@@ -512,60 +416,32 @@ class _InvitationsScreenState extends State<InvitationsScreen>
                 ],
                 const SizedBox(height: 14),
 
-                if (isPending) ...[
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          key: Key('btn_decline_inv_${inv.id}'),
-                          onPressed: () => _showDeclineIncomingDialog(inv),
-                          icon: const Icon(Icons.close_rounded, size: 16, color: AppColors.error),
-                          label: const Text('Tolak', style: TextStyle(color: AppColors.error, fontWeight: FontWeight.bold)),
-                          style: OutlinedButton.styleFrom(
-                            minimumSize: const Size(0, 40),
-                            side: const BorderSide(color: Color(0xFFFECACA)),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          key: Key('btn_accept_inv_${inv.id}'),
-                          onPressed: () => _acceptIncoming(inv),
-                          icon: const Icon(Icons.check_rounded, size: 16),
-                          label: const Text('Terima', style: TextStyle(fontWeight: FontWeight.bold)),
-                          style: ElevatedButton.styleFrom(
-                            minimumSize: const Size(0, 40),
-                            backgroundColor: AppColors.success,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                            elevation: 0,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                ],
-
                 // Tombol Lihat Detail Undangan
                 SizedBox(
                   width: double.infinity,
-                  child: OutlinedButton.icon(
+                  child: ElevatedButton.icon(
                     key: Key('btn_view_invitation_detail_${inv.id}'),
                     onPressed: () {
                       Navigator.of(
                         context,
                       ).pushNamed(AppRoutes.invitationDetail, arguments: inv);
                     },
-                    icon: const Icon(Icons.visibility_outlined, size: 16),
-                    label: const Text('Lihat Detail Undangan'),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size(0, 40),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
+                    icon: const Icon(Icons.visibility_outlined, size: 18),
+                    label: const Text(
+                      'Lihat Detail Undangan',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w700,
                       ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(0, 44),
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      elevation: 0,
                     ),
                   ),
                 ),

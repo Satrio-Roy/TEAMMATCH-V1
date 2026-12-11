@@ -5,7 +5,7 @@
     >
         <div>
             <h1 style="font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">
-                Jelajah Lowongan Proyek 
+                Jelajah Proyek
             </h1>
             <p style="font-size: 13.5px; color: var(--color-text-secondary); margin-top: 2px;">
                 Temukan lowongan tim yang sedang mencari keahlian Anda atau inisiasi proyek baru
@@ -23,56 +23,28 @@
         </button>
     </div>
 
-    <!-- Search Bar & Filter Drawer Toggle -->
-    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
-        <div style="flex: 1; min-width: 260px; position: relative;">
-            <i data-lucide="search" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--color-text-muted);"></i>
+    <!-- Search Bar -->
+    <div style="margin-bottom: 14px;">
+        <div style="position: relative; width: 100%;">
+            <i data-lucide="search" style="position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--color-text-muted);"></i>
             <input
                 type="text"
                 wire:model.live.debounce.250ms="searchQuery"
-                placeholder="Cari judul proyek, topik penelitian, atau keahlian (contoh: Flutter, IoT)..."
+                placeholder="Cari proyek, deskripsi, atau keahlian..."
                 class="input-field"
-                style="height: 44px; padding-left: 40px; border-radius: 14px; font-size: 13.5px;"
+                style="height: 46px; padding-left: 44px; padding-right: 40px; border-radius: 9999px; font-size: 13.5px; background-color: #FFFFFF;"
             />
             @if(!empty($searchQuery))
                 <button
                     type="button"
                     wire:click="$set('searchQuery', '')"
                     class="btn-icon"
-                    style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border: none;"
+                    style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border: none;"
                 >
                     <i data-lucide="x" style="width: 14px; height: 14px;"></i>
                 </button>
             @endif
         </div>
-
-        @php
-            $hasActiveFilters = $filterProgram !== 'Semua' || $filterCohort !== 'Semua' || $filterStatus !== 'Semua';
-        @endphp
-        <button
-            type="button"
-            wire:click="toggleFilterDrawer"
-            class="btn {{ $hasActiveFilters ? 'btn-primary' : 'btn-outline' }}"
-            style="height: 44px; border-radius: 14px; padding: 0 18px; display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; flex-shrink: 0;"
-        >
-            <i data-lucide="sliders-horizontal" style="width: 16px; height: 16px;"></i>
-            <span>{{ $hasActiveFilters ? 'Filter Aktif' : 'Buka Filter' }}</span>
-            @if($hasActiveFilters)
-                <span style="width: 8px; height: 8px; border-radius: 50%; background-color: #FFFFFF;"></span>
-            @endif
-        </button>
-
-        @if($hasActiveFilters)
-            <button
-                type="button"
-                wire:click="resetDiscoveryFilters"
-                class="btn btn-sm btn-outline"
-                style="height: 44px; border-radius: 14px; padding: 0 14px; font-size: 12px; color: var(--color-error); border-color: #FECACA;"
-            >
-                <i data-lucide="rotate-ccw" style="width: 14px; height: 14px;"></i>
-                <span>Reset</span>
-            </button>
-        @endif
     </div>
 
     <!-- Category Filter Chips -->
@@ -103,6 +75,41 @@
                 {{ $cat }}
             </button>
         @endforeach
+    </div>
+
+    <!-- Count & Filter Lanjutan Row (Sama dengan Mobile) -->
+    @php
+        $hasActiveFilters = $filterProgram !== 'Semua' || $filterCohort !== 'Semua' || $filterStatus !== 'Semua';
+    @endphp
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
+        <span style="font-size: 13px; font-weight: 700; color: var(--color-text-primary);">
+            Menampilkan {{ $discoveryProjects->count() }} Proyek
+        </span>
+
+        <div style="display: flex; align-items: center; gap: 8px;">
+            @if($hasActiveFilters)
+                <button
+                    type="button"
+                    wire:click="resetDiscoveryFilters"
+                    style="height: 36px; border-radius: 9999px; padding: 0 12px; font-size: 12px; font-weight: 600; color: var(--color-error); border: 1px solid #FECACA; background-color: #FFFFFF; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;"
+                >
+                    <i data-lucide="rotate-ccw" style="width: 13px; height: 13px;"></i>
+                    <span>Reset</span>
+                </button>
+            @endif
+
+            <button
+                type="button"
+                wire:click="toggleFilterDrawer"
+                style="height: 36px; border-radius: 9999px; padding: 0 14px; display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid {{ $hasActiveFilters ? '#2563EB' : '#CBD5E1' }}; background-color: {{ $hasActiveFilters ? '#EFF6FF' : '#FFFFFF' }}; color: {{ $hasActiveFilters ? '#1D4ED8' : '#0F172A' }};"
+            >
+                <i data-lucide="sliders-horizontal" style="width: 14px; height: 14px;"></i>
+                <span>Filter Lanjutan</span>
+                @if($hasActiveFilters)
+                    <span style="width: 7px; height: 7px; border-radius: 50%; background-color: #2563EB;"></span>
+                @endif
+            </button>
+        </div>
     </div>
 
     <!-- Active Filters Summary Tag Bar -->

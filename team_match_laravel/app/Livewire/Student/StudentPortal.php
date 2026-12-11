@@ -94,6 +94,7 @@ class StudentPortal extends Component
     public string $formPosterUrl = '';
     public $formPosterFile = null;
     public string $formRequiredSkillsInput = '';
+    public array $formSkillSlots = [];
     public array $formTargetPrograms = ['TRPL'];
     public array $formTargetCohorts = [2022];
     public string $formSawPreset = 'Standar Berimbang';
@@ -704,8 +705,16 @@ class StudentPortal extends Component
                 $this->formMemberSlots = (int) ($proj->member_slots ?: 4);
                 $this->formDeadline = !empty($proj->deadline) ? (string) $proj->deadline : date('Y-m-d', strtotime('+30 days'));
                 $this->formPosterUrl = (string) ($proj->poster_url ?? '');
-                $this->formRequiredSkillsInput = implode(', ', $proj->required_skills ?: []);
-                $this->formTargetPrograms = !empty($proj->target_programs) ? (array) $proj->target_programs : ($curr?->prodi ? [$curr->prodi] : ['TRPL']);
+                $existingSlots = $proj->skill_slots;
+                if (empty($existingSlots) && !empty($proj->required_skills)) {
+                    $existingSlots = array_fill_keys($proj->required_skills, 1);
+                }
+                $this->formSkillSlots = $existingSlots;
+                $this->formRequiredSkillsInput = implode(', ', array_keys($existingSlots));
+                $this->formTargetPrograms = !empty($proj->target_programs)
+                    ? (array) $proj->target_programs
+                    : ($curr?->prodi ? [strtoupper(trim((string) $curr->prodi))] : ['TRPL']);
+                $this->formTargetPrograms = array_values(array_unique(array_filter(array_map(fn ($p) => strtoupper(trim((string) $p)), $this->formTargetPrograms))));
                 $this->formTargetCohorts = !empty($proj->target_cohorts) ? (array) $proj->target_cohorts : ($curr?->cohort ? [$curr->cohort] : [2024]);
 
                 // Load existing project criteria weights if any (5 criteria without C2 interest_match)
@@ -759,8 +768,10 @@ class StudentPortal extends Component
             $this->formMemberSlots = 4;
             $this->formDeadline = date('Y-m-d', strtotime('+30 days'));
             $this->formPosterUrl = 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800';
-            $this->formRequiredSkillsInput = 'Flutter, UI/UX, Backend API';
-            $this->formTargetPrograms = [$curr->prodi];
+            $this->formSkillSlots = ['Backend' => 2, 'UIUX' => 2];
+            $this->formRequiredSkillsInput = 'Backend, UIUX';
+            $defaultProdi = $curr?->prodi ? strtoupper(trim((string) $curr->prodi)) : 'TRPL';
+            $this->formTargetPrograms = [$defaultProdi !== '' ? $defaultProdi : 'TRPL'];
             $this->formTargetCohorts = [$curr->cohort];
             $this->formSawPreset = 'Standar Berimbang';
             $this->formSawPercentages = [
@@ -774,7 +785,7 @@ class StudentPortal extends Component
         $this->isProjectFormOpen = true;
     }
 
-    public function submitProjectForm(?array $sawWeights = null, ?string $sawPreset = null)
+    public function submitProjectForm(?array $sawWeights = null, ?string $sawPreset = null, ?array $skillSlots = null, ?array $targetPrograms = null)
     {
         if ($sawWeights) {
             $this->formSawPercentages = $sawWeights;
@@ -789,7 +800,34 @@ class StudentPortal extends Component
             return;
         }
 
-        $skills = array_filter(array_map('trim', explode(',', $this->formRequiredSkillsInput)));
+        if ($skillSlots !== null) {
+            $normalizedSlots = [];
+            foreach ($skillSlots as $skillName => $slotCount) {
+                $trimmedSkill = trim((string) $skillName);
+                if ($trimmedSkill === '') {
+                    continue;
+                }
+                $count = (int) $slotCount;
+                $normalizedSlots[$trimmedSkill] = $count > 0 ? $count : 1;
+            }
+            $this->formSkillSlots = $normalizedSlots;
+            $this->formRequiredSkillsInput = implode(', ', array_keys($normalizedSlots));
+        } else {
+            $parsedSkills = array_filter(array_map('trim', explode(',', $this->formRequiredSkillsInput)));
+            $this->formSkillSlots = !empty($parsedSkills) ? array_fill_keys($parsedSkills, 1) : [];
+        }
+
+        if (empty($this->formSkillSlots)) {
+            $this->showToast('Minimal masukkan 1 keahlian yang dibutuhkan', 'warning');
+            return;
+        }
+
+        if ($targetPrograms !== null) {
+            $this->formTargetPrograms = array_values(array_unique(array_filter(array_map(fn ($p) => strtoupper(trim((string) $p)), $targetPrograms))));
+        }
+
+        $skillSlotsToSave = $this->formSkillSlots;
+        $targetProgramsToSave = $this->formTargetPrograms;
         $category = Category::firstOrCreate(['nama_kategori' => $this->formCategory]);
 
         $normalizedWeights = [
@@ -831,13 +869,16 @@ class StudentPortal extends Component
         if ($this->editingProjectId) {
             $proj = Project::find($this->editingProjectId);
             if ($proj) {
-                DB::transaction(function () use ($proj, $category, $skills, $criteriaDefs, $normalizedWeights, $posterPath) {
+                DB::transaction(function () use ($proj, $category, $skillSlotsToSave, $targetProgramsToSave, $criteriaDefs, $normalizedWeights, $posterPath) {
                     $updateData = [
                         'nama_proyek' => $this->formTitle,
                         'deskripsi' => $this->formDescription,
                         'kategori_id' => $category->id,
                         'poster_url' => $posterPath,
                     ];
+                    if (Schema::hasColumn('proyek', 'jurusan')) {
+                        $updateData['jurusan'] = !empty($targetProgramsToSave) ? implode(', ', $targetProgramsToSave) : null;
+                    }
                     if (Schema::hasColumn('proyek', 'deadline') && trim($this->formDeadline) !== '') {
                         $updateData['deadline'] = $this->formDeadline;
                     }
@@ -848,11 +889,11 @@ class StudentPortal extends Component
                     }
 
                     MemberCriteria::where('proyek_id', $proj->id)->delete();
-                    foreach ($skills as $skill) {
+                    foreach ($skillSlotsToSave as $skill => $slotCount) {
                         MemberCriteria::create([
                             'proyek_id' => $proj->id,
                             'keahlian' => $skill,
-                            'jumlah_anggota' => 1,
+                            'jumlah_anggota' => $slotCount,
                         ]);
                     }
 
@@ -878,7 +919,7 @@ class StudentPortal extends Component
                 $this->showToast("Proyek '{$this->formTitle}' berhasil diperbarui!");
             }
         } else {
-            $newProj = DB::transaction(function () use ($curr, $category, $skills, $criteriaDefs, $normalizedWeights, $posterPath) {
+            $newProj = DB::transaction(function () use ($curr, $category, $skillSlotsToSave, $targetProgramsToSave, $criteriaDefs, $normalizedWeights, $posterPath) {
                 $createData = [
                     'pembuat_id' => $curr->id,
                     'kategori_id' => $category->id,
@@ -887,6 +928,9 @@ class StudentPortal extends Component
                     'status' => 'aktif',
                     'poster_url' => $posterPath,
                 ];
+                if (Schema::hasColumn('proyek', 'jurusan') && !empty($targetProgramsToSave)) {
+                    $createData['jurusan'] = implode(', ', $targetProgramsToSave);
+                }
                 if (Schema::hasColumn('proyek', 'deadline') && trim($this->formDeadline) !== '') {
                     $createData['deadline'] = $this->formDeadline;
                 }
@@ -895,11 +939,11 @@ class StudentPortal extends Component
                 }
                 $project = Project::create($createData);
 
-                foreach ($skills as $skill) {
+                foreach ($skillSlotsToSave as $skill => $slotCount) {
                     MemberCriteria::create([
                         'proyek_id' => $project->id,
                         'keahlian' => $skill,
-                        'jumlah_anggota' => 1,
+                        'jumlah_anggota' => $slotCount,
                     ]);
                 }
 

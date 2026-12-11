@@ -189,7 +189,7 @@
                                 style="width: 100%; justify-content: center; font-size: 13px; font-weight: 700; height: 40px;"
                             >
                                 <i data-lucide="send" style="width: 15px; height: 15px;"></i>
-                                <span>Kirim Pengajuan Lamaran</span>
+                                <span>Ajukan Minat Bergabung</span>
                             </button>
                         </div>
                     @endif
@@ -257,11 +257,68 @@
                 x-data="{
                     presets: {
                         'Standar Berimbang': { skill_match: 30, study_program_match: 25, availability: 15, experience: 25, gpa: 5 },
-                        'Fokus Akademik / Lomba Ilmiah': { skill_match: 20, study_program_match: 35, availability: 10, experience: 15, gpa: 20 },
-                        'Fokus Pengalaman / Portofolio': { skill_match: 20, study_program_match: 10, availability: 10, experience: 50, gpa: 10 },
-                        'Fokus Keahlian Teknis': { skill_match: 50, study_program_match: 15, availability: 15, experience: 15, gpa: 5 }
+                        'Fokus Akademik': { skill_match: 20, study_program_match: 35, availability: 10, experience: 15, gpa: 20 },
+                        'Fokus Portofolio': { skill_match: 20, study_program_match: 10, availability: 10, experience: 50, gpa: 10 },
+                        'Fokus Keahlian': { skill_match: 50, study_program_match: 15, availability: 15, experience: 15, gpa: 5 }
                     },
-                    selectedPreset: '{{ $formSawPreset }}',
+                    officialPresets: ['Standar Berimbang', 'Fokus Akademik', 'Fokus Portofolio', 'Fokus Keahlian'],
+                    presetDescriptions: {
+                        'Standar Berimbang': 'Bobot merata dengan fokus seimbang antara keahlian dan kriteria pendukung.',
+                        'Fokus Akademik': 'Memprioritaskan kesesuaian program studi dan pencapaian akademik (IPK).',
+                        'Fokus Portofolio': 'Mengutamakan karya portofolio dan pengalaman terverifikasi.',
+                        'Fokus Keahlian': 'Menitikberatkan kecocokan teknis (hard skills) sebagai prioritas utama tim.',
+                        'Custom': 'Atur bobot 5 kriteria secara manual dengan slider.'
+                    },
+                    criteriaSummary: [
+                        { key: 'skill_match', label: 'Skill' },
+                        { key: 'study_program_match', label: 'Program Studi' },
+                        { key: 'availability', label: 'Ketersediaan Waktu' },
+                        { key: 'experience', label: 'Portofolio' },
+                        { key: 'gpa', label: 'IPK' }
+                    ],
+                    selectedPreset: '{{ $formSawPreset === "Kustom" ? "Custom" : $formSawPreset }}',
+                    targetPrograms: @js($formTargetPrograms),
+                    allPrograms: [
+                        { code: 'TRPL', label: 'Teknologi Rekayasa Perangkat Lunak (TRPL)' },
+                        { code: 'TRI', label: 'Teknologi Rekayasa Internet (TRI)' },
+                        { code: 'TRE', label: 'Teknologi Rekayasa Elektronik (TRE)' },
+                        { code: 'MI', label: 'Manajemen Informatika (MI)' }
+                    ],
+                    toggleTargetProgram(code) {
+                        if (this.targetPrograms.includes(code)) {
+                            this.targetPrograms = this.targetPrograms.filter(p => p !== code);
+                        } else {
+                            this.targetPrograms = [...this.targetPrograms, code];
+                        }
+                    },
+                    get isCustom() {
+                        return this.selectedPreset === 'Custom' || this.selectedPreset === 'Kustom';
+                    },
+                    skillSlots: @js($formSkillSlots),
+                    skillInput: '',
+                    skillCount: 1,
+                    showSkillDropdown: false,
+                    suggestedSkills: [
+                        'Backend', 'Frontend', 'UIUX', 'Mobile Dev', 'Flutter',
+                        'IoT', 'Machine Learning', 'Data Science', 'DevOps',
+                        'Database / SQL', 'System Analyst', 'Project Manager',
+                        'Cyber Security', 'Academic Writing', 'Figma'
+                    ],
+                    addSkillSlot() {
+                        const text = String(this.skillInput || '').trim();
+                        if (!text) return;
+                        const parsed = parseInt(this.skillCount, 10);
+                        const count = (!isNaN(parsed) && parsed > 0) ? parsed : 1;
+                        this.skillSlots = { ...this.skillSlots, [text]: count };
+                        this.skillInput = '';
+                        this.skillCount = 1;
+                        this.showSkillDropdown = false;
+                    },
+                    removeSkillSlot(skillName) {
+                        const next = { ...this.skillSlots };
+                        delete next[skillName];
+                        this.skillSlots = next;
+                    },
                     weights: {
                         skill_match: {{ $formSawPercentages['skill_match'] ?? 30 }},
                         study_program_match: {{ $formSawPercentages['study_program_match'] ?? 25 }},
@@ -296,7 +353,7 @@
                         }
                     },
                     toggleLock(key) {
-                        this.selectedPreset = 'Kustom';
+                        this.selectedPreset = 'Custom';
                         this.locked[key] = !this.locked[key];
                     },
                     selectPreset(name) {
@@ -310,7 +367,7 @@
                         }
                     },
                     updateWeight(key, val, el = null) {
-                        this.selectedPreset = 'Kustom';
+                        this.selectedPreset = 'Custom';
 
                         // Kriteria terkunci tidak dapat diubah atau dikurangi nilainya
                         if (this.locked[key]) {
@@ -415,7 +472,7 @@
                         }
                     }
                 }"
-                @submit.prevent="$wire.submitProjectForm(weights, selectedPreset)"
+                @submit.prevent="$wire.submitProjectForm(weights, selectedPreset, skillSlots, targetPrograms)"
                 style="display: flex; flex-direction: column; gap: 14px;"
             >
                 <div>
@@ -485,23 +542,146 @@
                     </div>
                 </div>
 
-                <!-- Suggested Skills -->
+                <!-- Keahlian Yang Dibutuhkan (Sama dengan Mobile) -->
                 <div>
-                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 5px;">
-                        Keahlian yang Dibutuhkan (Ketik dipisah koma):
+                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 6px;">
+                        Keahlian Yang Dibutuhkan:
                     </label>
-                    <input type="text" wire:model="formRequiredSkillsInput" class="input-field" style="height: 40px; margin-bottom: 6px;" />
-                    <div style="display: flex; flex-wrap: wrap; gap: 5px;">
-                        <span style="font-size: 11px; color: var(--color-text-muted); align-self: center;">Saran Cepat:</span>
-                        @foreach(['Flutter', 'Python', 'IoT', 'UI/UX', 'Figma', 'Node.js', 'Machine Learning', 'Docker'] as $sg)
+                    <div style="border: 1px solid var(--color-border); border-radius: 14px; padding: 12px 14px; background: #FFFFFF; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);">
+                        <!-- Top Input Row: Skill + Dropdown, Count (Org), and '+' Button -->
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div style="position: relative; flex: 1; min-width: 0;" @click.outside="showSkillDropdown = false">
+                                <input
+                                    type="text"
+                                    x-model="skillInput"
+                                    @keydown.enter.prevent="addSkillSlot()"
+                                    placeholder="Skill"
+                                    style="width: 100%; height: 38px; padding: 6px 34px 6px 10px; border: none; border-bottom: 1.5px solid #CBD5E1; font-size: 13px; color: #0F172A; background: transparent; outline: none; box-sizing: border-box;"
+                                    onfocus="this.style.borderBottomColor='#2563EB'"
+                                    onblur="this.style.borderBottomColor='#CBD5E1'"
+                                />
+                                <button
+                                    type="button"
+                                    @click="showSkillDropdown = !showSkillDropdown"
+                                    title="Pilih Keahlian"
+                                    style="position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; border: none; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #1E293B; border-radius: 6px;"
+                                >
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                                        <path d="M7 10l5 5 5-5z"/>
+                                    </svg>
+                                </button>
+
+                                <div
+                                    x-show="showSkillDropdown"
+                                    x-transition
+                                    style="display: none; position: absolute; left: 0; right: 0; top: 42px; z-index: 60; background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 10px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12); max-height: 210px; overflow-y: auto; padding: 4px;"
+                                >
+                                    <template x-for="s in suggestedSkills" :key="s">
+                                        <button
+                                            type="button"
+                                            @click="skillInput = s; showSkillDropdown = false"
+                                            x-text="s"
+                                            style="width: 100%; text-align: left; padding: 7px 10px; border: none; background: transparent; font-size: 12.5px; color: #1E293B; border-radius: 6px; cursor: pointer;"
+                                            onmouseenter="this.style.backgroundColor='#F1F5F9'"
+                                            onmouseleave="this.style.backgroundColor='transparent'"
+                                        ></button>
+                                    </template>
+                                </div>
+                            </div>
+
+                            <div style="display: flex; align-items: center; width: 88px; border-bottom: 1.5px solid #CBD5E1; height: 38px; padding: 0 6px; box-sizing: border-box;">
+                                <input
+                                    type="number"
+                                    min="1"
+                                    x-model="skillCount"
+                                    @keydown.enter.prevent="addSkillSlot()"
+                                    placeholder="1"
+                                    style="width: 100%; border: none; background: transparent; text-align: center; font-size: 13px; color: #0F172A; outline: none;"
+                                />
+                                <span style="font-size: 12px; color: #64748B; font-weight: 500; flex-shrink: 0;">Org</span>
+                            </div>
+
                             <button
                                 type="button"
-                                onclick="let el = document.querySelector('input[wire\\:model=\'formRequiredSkillsInput\']'); if(!el.value.includes('{{ $sg }}')) { el.value = el.value ? el.value + ', {{ $sg }}' : '{{ $sg }}'; el.dispatchEvent(new Event('input')); }"
-                                style="font-size: 10.5px; padding: 2px 7px; border-radius: 6px; border: 1px solid var(--color-border); background: #FFF; cursor: pointer;"
+                                @click="addSkillSlot()"
+                                title="Tambah Keahlian"
+                                style="width: 36px; height: 36px; border-radius: 8px; border: none; background: #F1F5F9; color: #0F172A; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background-color 0.15s ease;"
+                                onmouseenter="this.style.backgroundColor='#E2E8F0'"
+                                onmouseleave="this.style.backgroundColor='#F1F5F9'"
                             >
-                                + {{ $sg }}
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M5 12h14"/><path d="M12 5v14"/>
+                                </svg>
                             </button>
-                        @endforeach
+                        </div>
+
+                        <!-- Skill List -->
+                        <div style="margin-top: 6px;">
+                            <template x-if="Object.keys(skillSlots).length === 0">
+                                <div style="padding: 12px 4px; text-align: center; font-size: 12px; color: #64748B;">
+                                    Belum ada keahlian ditambahkan. Pilih atau ketik skill di atas lalu klik +
+                                </div>
+                            </template>
+
+                            <template x-for="[skillName, count] in Object.entries(skillSlots)" :key="skillName">
+                                <div style="display: flex; align-items: center; justify-content: space-between; padding: 9px 2px; border-bottom: 1.2px solid #1E293B;">
+                                    <span x-text="skillName" style="font-size: 13.5px; font-weight: 500; color: #0F172A;"></span>
+                                    <div style="display: flex; align-items: center; gap: 6px;">
+                                        <span x-text="count + ' Orang'" style="font-size: 13px; font-weight: 500; color: #0F172A;"></span>
+                                        <button
+                                            type="button"
+                                            @click="removeSkillSlot(skillName)"
+                                            title="Hapus keahlian"
+                                            style="width: 24px; height: 24px; border-radius: 999px; border: none; background: transparent; color: #64748B; cursor: pointer; display: flex; align-items: center; justify-content: center;"
+                                            onmouseenter="this.style.backgroundColor='#FEE2E2'; this.style.color='#DC2626';"
+                                            onmouseleave="this.style.backgroundColor='transparent'; this.style.color='#64748B';"
+                                        >
+                                            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Target Program Studi (Sama dengan Mobile) -->
+                <div>
+                    <label style="font-size: 12px; font-weight: 700; display: block; margin-bottom: 6px;">
+                        Target Program Studi:
+                    </label>
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                        <template x-for="prog in allPrograms" :key="prog.code">
+                            <button
+                                type="button"
+                                @click="toggleTargetProgram(prog.code)"
+                                :style="{
+                                    backgroundColor: targetPrograms.includes(prog.code) ? '#EFF6FF' : '#FFFFFF',
+                                    border: targetPrograms.includes(prog.code) ? '1.5px solid #2563EB' : '1px solid #CBD5E1',
+                                    color: targetPrograms.includes(prog.code) ? '#1D4ED8' : '#334155'
+                                }"
+                                style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;"
+                            >
+                                <svg
+                                    x-show="targetPrograms.includes(prog.code)"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                    width="14"
+                                    height="14"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    style="flex-shrink: 0;"
+                                >
+                                    <path d="M20 6 9 17l-5-5"/>
+                                </svg>
+                                <span x-text="prog.label"></span>
+                            </button>
+                        </template>
                     </div>
                 </div>
 
@@ -510,116 +690,165 @@
                     <textarea wire:model="formDescription" required rows="3" class="textarea-field" placeholder="Ceritakan tujuan proyek, teknologi yang dipakai, dan pembagian tugas dalam tim..."></textarea>
                 </div>
 
-                <!-- Prioritas Rekomendasi (SPK SAW) -->
-                <div style="background-color: #EFF6FF; border: 1.5px solid #BFDBFE; border-radius: 16px; padding: 20px; box-sizing: border-box;">
+                <!-- Prioritas Rekomendasi (SPK SAW - Sama dengan Mobile) -->
+                <div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 16px; padding: 18px; box-sizing: border-box;">
                     <!-- Header -->
-                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <div style="width: 32px; height: 32px; background-color: rgba(37, 99, 235, 0.12); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #2563EB;">
+                    <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px;">
+                        <div style="display: flex; align-items: flex-start; gap: 10px;">
+                            <div style="width: 34px; height: 34px; background-color: rgba(37, 99, 235, 0.12); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #2563EB; flex-shrink: 0;">
                                 <i data-lucide="sliders" style="width: 18px; height: 18px;"></i>
                             </div>
-                            <span style="font-size: 15px; font-weight: 800; color: #0F172A;">
-                                Prioritas Rekomendasi
-                            </span>
+                            <div>
+                                <div style="font-size: 14.5px; font-weight: 800; color: #0F172A; line-height: 1.2;">
+                                    Prioritas Rekomendasi
+                                </div>
+                                <p style="font-size: 11.5px; color: #64748B; line-height: 1.35; margin: 3px 0 0 0;">
+                                    Tentukan prioritas kriteria penilaian rekomendasi anggota tim
+                                </p>
+                            </div>
                         </div>
 
                         <div
-                            :style="totalPercentage === 100
-                                ? 'border: 1.5px solid #10B981; background-color: rgba(16, 185, 129, 0.12); color: #059669;'
-                                : 'border: 1.5px solid #EF4444; background-color: rgba(239, 68, 68, 0.12); color: #DC2626;'"
-                            style="padding: 4px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 800; display: flex; align-items: center; gap: 4px;"
+                            :style="{
+                                border: totalPercentage === 100 ? '1px solid #A7F3D0' : '1px solid #EF4444',
+                                backgroundColor: totalPercentage === 100 ? '#ECFDF5' : 'rgba(239, 68, 68, 0.1)',
+                                color: totalPercentage === 100 ? '#047857' : '#DC2626'
+                            }"
+                            style="padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 800; display: flex; align-items: center; gap: 4px; flex-shrink: 0;"
                         >
-                            <span>Total:</span>
+                            <span>Total Bobot:</span>
                             <span x-text="totalPercentage + '%'">100%</span>
                         </div>
                     </div>
 
-                    <!-- Subtitle -->
-                    <p style="font-size: 12px; color: #64748B; line-height: 1.5; margin: 0 0 14px 0;">
-                        Sesuaikan kriteria prioritas calon anggota dengan kelipatan 5% (Total 100%). Misalnya untuk proyek lomba, prioritaskan IPK di atas pengalaman.
-                    </p>
-
-                    <!-- Template Cepat -->
-                    <div style="margin-bottom: 14px;">
-                        <span style="font-size: 12px; font-weight: 700; color: #475569; display: block; margin-bottom: 8px;">
-                            Pilih Template Cepat:
-                        </span>
-                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
-                            <template x-for="pName in ['Standar Berimbang', 'Fokus Akademik / Lomba Ilmiah', 'Fokus Pengalaman / Portofolio', 'Fokus Keahlian Teknis', 'Kustom']" :key="pName">
-                                <button
-                                    type="button"
-                                    @click="selectPreset(pName)"
-                                    :style="selectedPreset === pName
-                                        ? 'background-color: #2563EB; color: #FFFFFF; border: 1.5px solid #2563EB; font-weight: 700; border-radius: 10px; padding: 7px 14px; font-size: 12px; cursor: pointer; transition: all 0.15s ease; box-shadow: 0 2px 4px rgba(37,99,235,0.2);'
-                                        : 'background-color: #FFFFFF; color: #0F172A; border: 1.5px solid #CBD5E1; font-weight: 600; border-radius: 10px; padding: 7px 14px; font-size: 12px; cursor: pointer; transition: all 0.15s ease;'"
-                                    x-text="pName"
-                                ></button>
-                            </template>
-                        </div>
+                    <!-- Pilihan Preset Rekomendasi -->
+                    <div style="margin-bottom: 8px;">
+                        <label style="font-size: 11.5px; font-weight: 700; color: #475569; display: block;">
+                            Pilihan Preset Rekomendasi:
+                        </label>
                     </div>
 
-                    <!-- Criteria Sliders Container -->
-                    <div style="background-color: #FFFFFF; border-radius: 14px; border: 1px solid #E2E8F0; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px;">
-                        <div
-                            x-show="selectedPreset === 'Kustom'"
-                            style="display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 8px; background-color: #FEF3C7; border: 1px solid #FDE68A; color: #92400E; font-size: 11.5px; font-weight: 600;"
-                        >
-                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
-                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
-                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                            </svg>
-                            <span>Mode Kustom: klik tombol kunci di setiap kriteria agar nilainya tetap dan tidak berkurang saat menggeser kriteria lain.</span>
-                        </div>
-                        <template x-for="c in criteria" :key="c.key">
-                            <div>
-                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
-                                    <span style="font-size: 13px; font-weight: 700; color: #1E293B;" x-text="c.label"></span>
-                                    <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
-                                        <button
-                                            type="button"
-                                            x-show="selectedPreset === 'Kustom'"
-                                            @click="toggleLock(c.key)"
-                                            :title="locked[c.key] ? 'Terkunci (klik untuk membuka kunci)' : 'Kunci nilai kriteria agar tidak berkurang'"
-                                            :style="locked[c.key]
-                                                ? 'display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; border: 1.5px solid #F59E0B; background-color: #FEF3C7; color: #B45309; font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.15s ease;'
-                                                : 'display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; border: 1px solid #CBD5E1; background-color: #F8FAFC; color: #64748B; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;'"
-                                        >
-                                            <template x-if="locked[c.key]">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                                                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
-                                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-                                                </svg>
-                                            </template>
-                                            <template x-if="!locked[c.key]">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
-                                                    <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
-                                                </svg>
-                                            </template>
-                                            <span x-text="locked[c.key] ? 'Terkunci' : 'Kunci'"></span>
-                                        </button>
-                                        <span
-                                            :style="locked[c.key]
-                                                ? 'padding: 2px 10px; background-color: #FEF3C7; color: #B45309; border-radius: 6px; font-size: 12px; font-weight: 800;'
-                                                : 'padding: 2px 10px; background-color: #EFF6FF; color: #2563EB; border-radius: 6px; font-size: 12px; font-weight: 800;'"
-                                            x-text="(weights[c.key] || 0) + '%'"
-                                        ></span>
-                                    </div>
+                    <!-- Grid 2x2 Kartu Preset Resmi -->
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+                        <template x-for="preset in officialPresets" :key="'card-' + preset">
+                            <button
+                                type="button"
+                                @click="selectPreset(preset)"
+                                :style="{
+                                    backgroundColor: selectedPreset === preset ? '#EFF6FF' : '#FFFFFF',
+                                    border: selectedPreset === preset ? '2px solid #2563EB' : '1px solid #E2E8F0',
+                                    boxShadow: selectedPreset === preset ? '0 2px 8px rgba(37,99,235,0.12)' : 'none'
+                                }"
+                                style="width: 100%; text-align: left; padding: 14px 16px; border-radius: 12px; cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; gap: 6px; min-height: 86px; transition: all 0.15s ease; box-sizing: border-box;"
+                            >
+                                <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; width: 100%;">
+                                    <span x-text="preset" style="font-size: 13px; font-weight: 800; line-height: 1.25;" :style="{ color: selectedPreset === preset ? '#1D4ED8' : '#0F172A' }"></span>
+                                    <span
+                                        x-show="selectedPreset === preset"
+                                        style="background-color: #2563EB; color: #FFFFFF; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 6px; flex-shrink: 0;"
+                                    >Aktif</span>
                                 </div>
-                                <input
-                                    type="range"
-                                    min="0"
-                                    max="100"
-                                    step="5"
-                                    :disabled="locked[c.key]"
-                                    :value="weights[c.key] || 0"
-                                    @input="updateWeight(c.key, $event.target.value, $event.target)"
-                                    :style="locked[c.key]
-                                        ? 'width: 100%; accent-color: #D97706; cursor: not-allowed; opacity: 0.65; height: 5px; display: block;'
-                                        : 'width: 100%; accent-color: #2563EB; cursor: pointer; height: 5px; display: block;'"
-                                />
-                            </div>
+                                <span x-text="presetDescriptions[preset]" style="font-size: 11.5px; color: #64748B; line-height: 1.4;"></span>
+                            </button>
                         </template>
+                    </div>
+
+                    <!-- Kartu Custom (Full Width) -->
+                    <button
+                        type="button"
+                        @click="selectPreset('Custom')"
+                        :style="{
+                            backgroundColor: isCustom ? '#EFF6FF' : '#FFFFFF',
+                            border: isCustom ? '2px solid #2563EB' : '1px solid #E2E8F0',
+                            boxShadow: isCustom ? '0 2px 8px rgba(37,99,235,0.12)' : 'none'
+                        }"
+                        style="width: 100%; text-align: left; padding: 14px 16px; border-radius: 12px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: all 0.15s ease; margin-bottom: 14px; box-sizing: border-box;"
+                    >
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;">
+                            <span style="font-size: 13px; font-weight: 800;" :style="{ color: isCustom ? '#1D4ED8' : '#0F172A' }">Custom</span>
+                            <span
+                                x-show="isCustom"
+                                style="background-color: #2563EB; color: #FFFFFF; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 6px; flex-shrink: 0;"
+                            >Aktif</span>
+                        </div>
+                        <span x-text="presetDescriptions['Custom']" style="font-size: 11.5px; color: #64748B; line-height: 1.4;"></span>
+                    </button>
+
+                    <!-- Rincian 5 Kriteria Bobot -->
+                    <div style="background-color: #FFFFFF; border-radius: 12px; border: 1px solid #E2E8F0; padding: 14px 16px;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px;">
+                            <span
+                                x-text="'RINCIAN 5 KRITERIA BOBOT (' + (isCustom ? 'CUSTOM' : selectedPreset.toUpperCase()) + '):'"
+                                style="font-size: 11px; font-weight: 700; color: #334155; letter-spacing: 0.3px;"
+                            ></span>
+                            <span
+                                x-text="'Total Bobot — ' + totalPercentage + '%'"
+                                :style="{ color: totalPercentage === 100 ? '#047857' : '#DC2626' }"
+                                style="font-size: 11px; font-weight: 800; flex-shrink: 0;"
+                            ></span>
+                        </div>
+
+                        <!-- Mode Preset: Kartu Ringkasan 5 Kriteria -->
+                        <div x-show="!isCustom" style="display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;">
+                            <template x-for="item in criteriaSummary" :key="'sum-' + item.key">
+                                <div style="flex: 1 1 calc(33.333% - 8px); min-width: 110px; background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 8px; text-align: center; box-sizing: border-box;">
+                                    <div x-text="(weights[item.key] || 0) + '%'" style="font-size: 15px; font-weight: 800; color: #0F172A; line-height: 1.2;"></div>
+                                    <div x-text="item.label" style="font-size: 11px; color: #64748B; margin-top: 3px; font-weight: 500;"></div>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- Mode Custom: Slider 5 Kriteria + Kunci -->
+                        <div x-show="isCustom" style="display: flex; flex-direction: column; gap: 10px;">
+                            <div style="display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-radius: 8px; background-color: #FEF3C7; border: 1px solid #FDE68A; color: #92400E; font-size: 11.5px; font-weight: 600;">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;">
+                                    <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                                <span>Mode Custom: klik tombol kunci di setiap kriteria agar nilainya tetap dan tidak berkurang saat menggeser kriteria lain.</span>
+                            </div>
+
+                            <template x-for="c in criteria" :key="c.key">
+                                <div
+                                    :style="locked[c.key] ? 'background-color: #FFFBEB; border-color: #FCD34D;' : 'background-color: #F8FAFC; border-color: #E2E8F0;'"
+                                    style="padding: 8px 10px; border-radius: 8px; border: 1px solid #E2E8F0;"
+                                >
+                                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
+                                        <span style="font-size: 12.5px; font-weight: 700; color: #334155;" x-text="c.label"></span>
+                                        <div style="display: flex; align-items: center; gap: 6px; flex-shrink: 0;">
+                                            <button
+                                                type="button"
+                                                @click="toggleLock(c.key)"
+                                                :title="locked[c.key] ? 'Terkunci (klik untuk membuka kunci)' : 'Kunci nilai kriteria agar tidak berkurang'"
+                                                :style="locked[c.key]
+                                                    ? 'display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; border: 1.5px solid #F59E0B; background-color: #FEF3C7; color: #B45309; font-size: 11px; font-weight: 700; cursor: pointer;'
+                                                    : 'display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 6px; border: 1px solid #CBD5E1; background-color: #FFFFFF; color: #64748B; font-size: 11px; font-weight: 600; cursor: pointer;'"
+                                            >
+                                                <span x-text="locked[c.key] ? 'Terkunci' : 'Kunci'"></span>
+                                            </button>
+                                            <span
+                                                :style="locked[c.key]
+                                                    ? 'padding: 2px 10px; background-color: #FEF3C7; color: #B45309; border-radius: 6px; font-size: 12px; font-weight: 800;'
+                                                    : 'padding: 2px 10px; background-color: #EFF6FF; color: #2563EB; border-radius: 6px; font-size: 12px; font-weight: 800;'"
+                                                x-text="(weights[c.key] || 0) + '%'"
+                                            ></span>
+                                        </div>
+                                    </div>
+                                    <input
+                                        type="range"
+                                        min="0"
+                                        max="100"
+                                        step="5"
+                                        :disabled="locked[c.key]"
+                                        :value="weights[c.key] || 0"
+                                        @input="updateWeight(c.key, $event.target.value, $event.target)"
+                                        :style="locked[c.key]
+                                            ? 'width: 100%; accent-color: #D97706; cursor: not-allowed; opacity: 0.65; height: 5px; display: block;'
+                                            : 'width: 100%; accent-color: #2563EB; cursor: pointer; height: 5px; display: block;'"
+                                    />
+                                </div>
+                            </template>
+                        </div>
                     </div>
 
                     <!-- Hidden sync inputs for form submission -->
@@ -1148,26 +1377,30 @@
      ========================================== -->
 @if($isFilterDrawerOpen)
     <div class="modal-overlay" wire:click.self="toggleFilterDrawer">
-        <div class="modal-content" style="max-width: 440px; padding: 24px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--color-border); padding-bottom: 12px; margin-bottom: 16px;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <i data-lucide="sliders-horizontal" style="width: 18px; height: 18px; color: var(--color-primary);"></i>
-                    <h3 style="font-size: 16px; font-weight: 800; color: var(--color-text-primary);">
-                        Filter Pencarian Proyek
+        <div class="modal-content" style="max-width: 440px; padding: 24px; border-radius: 24px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <i data-lucide="sliders-horizontal" style="width: 20px; height: 20px; color: #2563EB;"></i>
+                    <h3 style="font-size: 16.5px; font-weight: 800; color: #0F172A; margin: 0;">
+                        Filter Proyek & Kriteria
                     </h3>
                 </div>
-                <button type="button" wire:click="toggleFilterDrawer" class="btn-icon" style="width: 32px; height: 32px;">
-                    <i data-lucide="x" style="width: 16px; height: 16px;"></i>
+                <button
+                    type="button"
+                    wire:click="resetDiscoveryFilters"
+                    style="background: transparent; border: none; color: #2563EB; font-size: 13px; font-weight: 700; cursor: pointer; padding: 4px 8px;"
+                >
+                    Reset
                 </button>
             </div>
 
-            <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px;">
+            <div style="display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px;">
                 <div>
-                    <label style="font-size: 12.5px; font-weight: 700; color: var(--color-text-secondary); display: block; margin-bottom: 6px;">
-                        Target Program Studi:
+                    <label style="font-size: 13px; font-weight: 600; color: #0F172A; display: block; margin-bottom: 6px;">
+                        Target Program Studi
                     </label>
-                    <select wire:model.live="filterProgram" class="input-field" style="height: 40px; font-size: 13px;">
-                        <option value="Semua">Semua Program Studi</option>
+                    <select wire:model.live="filterProgram" class="input-field" style="height: 46px; font-size: 13.5px; border-radius: 14px; padding: 0 14px; background-color: #FFFFFF;">
+                        <option value="Semua">Semua</option>
                         <option value="TRPL">Teknologi Rekayasa Perangkat Lunak (TRPL)</option>
                         <option value="TRI">Teknologi Rekayasa Internet (TRI)</option>
                         <option value="TRE">Teknologi Rekayasa Elektronik (TRE)</option>
@@ -1176,38 +1409,50 @@
                 </div>
 
                 <div>
-                    <label style="font-size: 12.5px; font-weight: 700; color: var(--color-text-secondary); display: block; margin-bottom: 6px;">
-                        Target Angkatan (Cohort):
+                    <label style="font-size: 13px; font-weight: 600; color: #0F172A; display: block; margin-bottom: 6px;">
+                        Target Tahun Angkatan
                     </label>
-                    <select wire:model.live="filterCohort" class="input-field" style="height: 40px; font-size: 13px;">
+                    <select wire:model.live="filterCohort" class="input-field" style="height: 46px; font-size: 13.5px; border-radius: 14px; padding: 0 14px; background-color: #FFFFFF;">
                         <option value="Semua">Semua Angkatan</option>
-                        <option value="2021">Angkatan 2023</option>
-                        <option value="2022">Angkatan 2024</option>
-                        <option value="2023">Angkatan 2025</option>
-                        <option value="2024">Angkatan 2026</option>
+                        <option value="2023">Angkatan 2023</option>
+                        <option value="2024">Angkatan 2024</option>
+                        <option value="2025">Angkatan 2025</option>
+                        <option value="2026">Angkatan 2026</option>
                     </select>
                 </div>
 
                 <div>
-                    <label style="font-size: 12.5px; font-weight: 700; color: var(--color-text-secondary); display: block; margin-bottom: 6px;">
-                        Status Lowongan:
+                    <label style="font-size: 13px; font-weight: 600; color: #0F172A; display: block; margin-bottom: 8px;">
+                        Status Lowongan
                     </label>
-                    <select wire:model.live="filterStatus" class="input-field" style="height: 40px; font-size: 13px;">
-                        <option value="Semua">Semua Status</option>
-                        <option value="Buka">Hanya yang Masih Buka Slot</option>
-                        <option value="Penuh">Kuota Sudah Penuh</option>
-                    </select>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        @foreach(['Semua', 'Buka'] as $statusOpt)
+                            @php $isSelectedStatus = $filterStatus === $statusOpt; @endphp
+                            <button
+                                type="button"
+                                wire:click="$set('filterStatus', '{{ $statusOpt }}')"
+                                style="display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.15s ease; border: 1.5px solid {{ $isSelectedStatus ? '#BFDBFE' : '#E2E8F0' }}; background-color: {{ $isSelectedStatus ? '#EFF6FF' : '#FFFFFF' }}; color: {{ $isSelectedStatus ? '#1E3A8A' : '#334155' }};"
+                            >
+                                @if($isSelectedStatus)
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: #059669;">
+                                        <path d="M20 6 9 17l-5-5"/>
+                                    </svg>
+                                @endif
+                                <span>{{ $statusOpt }}</span>
+                            </button>
+                        @endforeach
+                    </div>
                 </div>
             </div>
 
-            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 14px;">
-                <button type="button" wire:click="resetDiscoveryFilters" class="btn btn-sm btn-outline" style="color: var(--color-error); border-color: #FECACA;">
-                    Reset Filter
-                </button>
-                <button type="button" wire:click="toggleFilterDrawer" class="btn btn-sm btn-primary">
-                    Terapkan Filter
-                </button>
-            </div>
+            <button
+                type="button"
+                wire:click="toggleFilterDrawer"
+                class="btn btn-primary"
+                style="width: 100%; height: 46px; border-radius: 9999px; justify-content: center; font-size: 14px; font-weight: 700;"
+            >
+                Terapkan Filter
+            </button>
         </div>
     </div>
 @endif
