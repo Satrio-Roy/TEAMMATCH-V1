@@ -497,6 +497,99 @@ h1, h2, h3, h4, h5, h6 {
   border-radius: 9999px;
 }
 
+/* Home Quick Action Pills (Single-row horizontal swipe like Android) */
+.quick-actions-scroll {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  width: 100%;
+  max-width: 100%;
+  padding: 4px 2px 10px;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.quick-actions-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.quick-actions-scroll.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+  scroll-snap-type: none;
+}
+
+.quick-actions-scroll > :first-child {
+  margin-left: auto;
+}
+
+.quick-actions-scroll > :last-child {
+  margin-right: auto;
+}
+
+.quick-action-pill {
+  padding: 6px 18px 6px 10px;
+  background-color: var(--color-surface);
+  border: 1.5px solid #BFDBFE;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.05);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  flex-shrink: 0;
+  white-space: nowrap;
+  scroll-snap-align: start;
+  font-family: inherit;
+}
+
+.quick-action-pill:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.quick-action-pill-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: var(--color-primary-pale);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.quick-action-pill-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #1E3A8A;
+  white-space: nowrap;
+}
+
+.quick-action-pill-badge {
+  background-color: #DC2626;
+  color: #FFFFFF;
+  border-radius: 50%;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  margin-left: 2px;
+  flex-shrink: 0;
+}
+
 /* Admin Table Styles */
 .admin-table-container {
   background: var(--color-surface);
