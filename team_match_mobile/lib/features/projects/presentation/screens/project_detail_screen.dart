@@ -1223,7 +1223,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
     }
 
     return AppButton(
-      label: 'Kirim Pengajuan Lamaran',
+      label: 'Ajukan Minat Bergabung',
       icon: Icons.send_rounded,
       onPressed: () {
         if (currentStudentId != null) {

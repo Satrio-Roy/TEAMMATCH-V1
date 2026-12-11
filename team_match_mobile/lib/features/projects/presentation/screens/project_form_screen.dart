@@ -1977,8 +1977,6 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
 
                             : 'Standar Berimbang');
 
-                    final dropdownPresets = [..._officialPresets, 'Custom'];
-
                     Widget buildPresetCard(String preset) {
 
                       final isSelected = activePreset == preset;
@@ -2377,7 +2375,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
 
                           const SizedBox(height: 14),
 
-                          // Dropdown Pilihan Preset Rekomendasi
+                          // Pilihan Preset Rekomendasi
 
                           const Text(
 
@@ -2395,95 +2393,7 @@ class _ProjectFormScreenState extends State<ProjectFormScreen> {
 
                           ),
 
-                          const SizedBox(height: 6),
-
-                          DropdownButtonFormField<String>(
-
-                            initialValue: activePreset,
-
-                            isExpanded: true,
-
-                            decoration: InputDecoration(
-
-                              filled: true,
-
-                              fillColor: Colors.white,
-
-                              contentPadding: const EdgeInsets.symmetric(
-
-                                horizontal: 12,
-
-                                vertical: 10,
-
-                              ),
-
-                              border: OutlineInputBorder(
-
-                                borderRadius: BorderRadius.circular(8),
-
-                                borderSide: const BorderSide(
-
-                                  color: Color(0xFFCBD5E1),
-
-                                ),
-
-                              ),
-
-                              enabledBorder: OutlineInputBorder(
-
-                                borderRadius: BorderRadius.circular(8),
-
-                                borderSide: const BorderSide(
-
-                                  color: Color(0xFFCBD5E1),
-
-                                ),
-
-                              ),
-
-                            ),
-
-                            items: dropdownPresets.map((preset) {
-
-                              final desc = _presetDescriptions[preset] ?? '';
-
-                              return DropdownMenuItem<String>(
-
-                                value: preset,
-
-                                child: Text(
-
-                                  '$preset — $desc',
-
-                                  maxLines: 1,
-
-                                  overflow: TextOverflow.ellipsis,
-
-                                  style: const TextStyle(
-
-                                    fontSize: 12.5,
-
-                                    fontWeight: FontWeight.w600,
-
-                                    color: Color(0xFF1E293B),
-
-                                  ),
-
-                                ),
-
-                              );
-
-                            }).toList(),
-
-                            onChanged: (val) {
-
-                              if (val != null) _onPresetChanged(val);
-
-                            },
-
-                          ),
-
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 8),
 
                           // 4 Pilihan Kartu Preset (Grid 2x2) + Custom Card
 
