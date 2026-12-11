@@ -68,12 +68,13 @@
         </div>
     </div>
 
-    <!-- 3. Quick Action Stadium Pills (Horizontal Scroll like Android) -->
-    <div style="margin-bottom: 32px;">
+    <!-- 3. Quick Action Pills (Sama dengan style pill di Jelajah Proyek) -->
+    <div style="margin-bottom: 28px;">
         <div
             class="quick-actions-scroll"
             role="region"
             aria-label="Aksi cepat proyek"
+            style="display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 4px;"
             x-data="{
                 isDown: false,
                 dragged: false,
@@ -113,38 +114,32 @@
             <button
                 type="button"
                 wire:click="openProjectForm"
-                class="quick-action-pill tm-card-interactive"
+                style="display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; white-space: nowrap; border: 1.5px solid var(--color-primary); background-color: var(--color-primary); color: #FFFFFF; cursor: pointer; transition: all 0.15s ease; flex-shrink: 0;"
             >
-                <span class="quick-action-pill-icon" aria-hidden="true">
-                    <i data-lucide="plus-circle" style="width: 17px; height: 17px;"></i>
-                </span>
-                <span class="quick-action-pill-label">Buat Proyek</span>
+                <i data-lucide="plus-circle" style="width: 15px; height: 15px; flex-shrink: 0;"></i>
+                <span>Buat Proyek</span>
             </button>
 
             <!-- 2. Proyek Saya -->
             <button
                 type="button"
                 wire:click="setTab('my-projects')"
-                class="quick-action-pill tm-card-interactive"
+                style="display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; white-space: nowrap; border: 1.5px solid #BFDBFE; background-color: #FFFFFF; color: #1E3A8A; cursor: pointer; transition: all 0.15s ease; flex-shrink: 0;"
             >
-                <span class="quick-action-pill-icon" aria-hidden="true">
-                    <i data-lucide="folder" style="width: 17px; height: 17px;"></i>
-                </span>
-                <span class="quick-action-pill-label">Proyek Saya</span>
+                <i data-lucide="folder" style="width: 15px; height: 15px; flex-shrink: 0;"></i>
+                <span>Proyek Saya</span>
             </button>
 
             <!-- 3. Undangan Bergabung -->
             <button
                 type="button"
                 wire:click="setTab('invitations')"
-                class="quick-action-pill tm-card-interactive"
+                style="display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; white-space: nowrap; border: 1.5px solid #BFDBFE; background-color: #FFFFFF; color: #1E3A8A; cursor: pointer; transition: all 0.15s ease; flex-shrink: 0;"
             >
-                <span class="quick-action-pill-icon" aria-hidden="true">
-                    <i data-lucide="mail" style="width: 17px; height: 17px;"></i>
-                </span>
-                <span class="quick-action-pill-label">Undangan Bergabung</span>
+                <i data-lucide="mail" style="width: 15px; height: 15px; flex-shrink: 0;"></i>
+                <span>Undangan Bergabung</span>
                 @if($pendingInvitationCount > 0)
-                    <span class="quick-action-pill-badge">
+                    <span style="background-color: #2563EB; color: #FFFFFF; font-size: 10px; font-weight: 700; border-radius: 9999px; padding: 1px 6px; line-height: 1.4;">
                         {{ $pendingInvitationCount }}
                     </span>
                 @endif
@@ -154,14 +149,12 @@
             <button
                 type="button"
                 wire:click="setTab('join-requests')"
-                class="quick-action-pill tm-card-interactive"
+                style="display: inline-flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 9999px; font-size: 12.5px; font-weight: 700; white-space: nowrap; border: 1.5px solid #BFDBFE; background-color: #FFFFFF; color: #1E3A8A; cursor: pointer; transition: all 0.15s ease; flex-shrink: 0;"
             >
-                <span class="quick-action-pill-icon" aria-hidden="true">
-                    <i data-lucide="user-plus" style="width: 17px; height: 17px;"></i>
-                </span>
-                <span class="quick-action-pill-label">Permintaan Bergabung</span>
+                <i data-lucide="user-plus" style="width: 15px; height: 15px; flex-shrink: 0;"></i>
+                <span>Permintaan Bergabung</span>
                 @if($incomingJoinRequestCount > 0)
-                    <span class="quick-action-pill-badge">
+                    <span style="background-color: #EF4444; color: #FFFFFF; font-size: 10px; font-weight: 700; border-radius: 9999px; padding: 1px 6px; line-height: 1.4;">
                         {{ $incomingJoinRequestCount }}
                     </span>
                 @endif
