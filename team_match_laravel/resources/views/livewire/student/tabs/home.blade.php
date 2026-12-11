@@ -68,66 +68,104 @@
         </div>
     </div>
 
-    <!-- 3. Quick Action Stadium Pills (1:1 Identik Versi Asli & Gambar) -->
+    <!-- 3. Quick Action Stadium Pills (Horizontal Scroll like Android) -->
     <div style="margin-bottom: 32px;">
-        <div style="display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; padding-bottom: 6px;">
+        <div
+            class="quick-actions-scroll"
+            role="region"
+            aria-label="Aksi cepat proyek"
+            x-data="{
+                isDown: false,
+                dragged: false,
+                startX: 0,
+                startScrollLeft: 0,
+                startDrag(e) {
+                    if (e.button !== 0 || this.$el.scrollWidth <= this.$el.clientWidth) return;
+                    this.isDown = true;
+                    this.dragged = false;
+                    this.startX = e.pageX;
+                    this.startScrollLeft = this.$el.scrollLeft;
+                },
+                onDrag(e) {
+                    if (!this.isDown) return;
+                    const dx = e.pageX - this.startX;
+                    if (Math.abs(dx) > 5) {
+                        this.dragged = true;
+                        this.$el.classList.add('is-dragging');
+                        this.$el.scrollLeft = this.startScrollLeft - dx;
+                    }
+                },
+                endDrag() {
+                    if (!this.isDown) return;
+                    this.isDown = false;
+                    this.$el.classList.remove('is-dragging');
+                    if (this.dragged) {
+                        setTimeout(() => { this.dragged = false; }, 0);
+                    }
+                }
+            }"
+            @mousedown="startDrag($event)"
+            @mousemove.window="onDrag($event)"
+            @mouseup.window="endDrag()"
+            @click.capture="if (dragged) { $event.stopImmediatePropagation(); $event.preventDefault(); }"
+        >
             <!-- 1. Buat Proyek -->
-            <div
+            <button
+                type="button"
                 wire:click="openProjectForm"
-                style="padding: 6px 18px 6px 10px; background-color: #FFFFFF; border: 1.5px solid #BFDBFE; border-radius: 9999px; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.05); transition: all 0.18s ease; flex-shrink: 0;"
-                class="tm-card-interactive"
+                class="quick-action-pill tm-card-interactive"
             >
-                <div style="width: 28px; height: 28px; border-radius: 50%; background-color: #EFF6FF; display: flex; align-items: center; justify-content: center; color: var(--color-primary); flex-shrink: 0;">
+                <span class="quick-action-pill-icon" aria-hidden="true">
                     <i data-lucide="plus-circle" style="width: 17px; height: 17px;"></i>
-                </div>
-                <span style="font-size: 13.5px; font-weight: 700; color: #1E3A8A;">Buat Proyek</span>
-            </div>
+                </span>
+                <span class="quick-action-pill-label">Buat Proyek</span>
+            </button>
 
             <!-- 2. Proyek Saya -->
-            <div
+            <button
+                type="button"
                 wire:click="setTab('my-projects')"
-                style="padding: 6px 18px 6px 10px; background-color: #FFFFFF; border: 1.5px solid #BFDBFE; border-radius: 9999px; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.05); transition: all 0.18s ease; flex-shrink: 0;"
-                class="tm-card-interactive"
+                class="quick-action-pill tm-card-interactive"
             >
-                <div style="width: 28px; height: 28px; border-radius: 50%; background-color: #EFF6FF; display: flex; align-items: center; justify-content: center; color: var(--color-primary); flex-shrink: 0;">
+                <span class="quick-action-pill-icon" aria-hidden="true">
                     <i data-lucide="folder" style="width: 17px; height: 17px;"></i>
-                </div>
-                <span style="font-size: 13.5px; font-weight: 700; color: #1E3A8A;">Proyek Saya</span>
-            </div>
+                </span>
+                <span class="quick-action-pill-label">Proyek Saya</span>
+            </button>
 
             <!-- 3. Undangan Bergabung -->
-            <div
+            <button
+                type="button"
                 wire:click="setTab('invitations')"
-                style="padding: 6px 18px 6px 10px; background-color: #FFFFFF; border: 1.5px solid #BFDBFE; border-radius: 9999px; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.05); transition: all 0.18s ease; flex-shrink: 0;"
-                class="tm-card-interactive"
+                class="quick-action-pill tm-card-interactive"
             >
-                <div style="width: 28px; height: 28px; border-radius: 50%; background-color: #EFF6FF; display: flex; align-items: center; justify-content: center; color: var(--color-primary); flex-shrink: 0;">
+                <span class="quick-action-pill-icon" aria-hidden="true">
                     <i data-lucide="mail" style="width: 17px; height: 17px;"></i>
-                </div>
-                <span style="font-size: 13.5px; font-weight: 700; color: #1E3A8A;">Undangan Bergabung</span>
+                </span>
+                <span class="quick-action-pill-label">Undangan Bergabung</span>
                 @if($pendingInvitationCount > 0)
-                    <span style="background-color: #DC2626; color: #FFFFFF; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; margin-left: 2px;">
+                    <span class="quick-action-pill-badge">
                         {{ $pendingInvitationCount }}
                     </span>
                 @endif
-            </div>
+            </button>
 
             <!-- 4. Permintaan Bergabung -->
-            <div
+            <button
+                type="button"
                 wire:click="setTab('join-requests')"
-                style="padding: 6px 18px 6px 10px; background-color: #FFFFFF; border: 1.5px solid #BFDBFE; border-radius: 9999px; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.05); transition: all 0.18s ease; flex-shrink: 0;"
-                class="tm-card-interactive"
+                class="quick-action-pill tm-card-interactive"
             >
-                <div style="width: 28px; height: 28px; border-radius: 50%; background-color: #EFF6FF; display: flex; align-items: center; justify-content: center; color: var(--color-primary); flex-shrink: 0;">
+                <span class="quick-action-pill-icon" aria-hidden="true">
                     <i data-lucide="user-plus" style="width: 17px; height: 17px;"></i>
-                </div>
-                <span style="font-size: 13.5px; font-weight: 700; color: #1E3A8A;">Permintaan Bergabung</span>
+                </span>
+                <span class="quick-action-pill-label">Permintaan Bergabung</span>
                 @if($incomingJoinRequestCount > 0)
-                    <span style="background-color: #DC2626; color: #FFFFFF; border-radius: 50%; width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; margin-left: 2px;">
+                    <span class="quick-action-pill-badge">
                         {{ $incomingJoinRequestCount }}
                     </span>
                 @endif
-            </div>
+            </button>
         </div>
     </div>
 
