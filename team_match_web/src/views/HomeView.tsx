@@ -389,7 +389,7 @@ export const HomeView: React.FC = () => {
           <div>
             <h2 style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-text-primary)' }}>Rekomendasi Proyek</h2>
             <p style={{ fontSize: '13px', color: 'var(--color-text-secondary)', marginTop: '2px' }}>
-              Disesuaikan dengan keahlian & profilmu (SPK SAW)
+              Disesuaikan dengan keahlian & profilmu
             </p>
           </div>
 
@@ -408,7 +408,7 @@ export const HomeView: React.FC = () => {
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '18px' }}>
           {recommendedProjects.map((p) => (
-            <ProjectCard key={p.id} project={p} showShare={false} />
+            <ProjectCard key={p.id} project={p} showShare={false} compact />
           ))}
         </div>
       </div>

@@ -13,9 +13,10 @@ import {
 interface ProjectCardProps {
   project: Project;
   showShare?: boolean;
+  compact?: boolean;
 }
 
-export const ProjectCard: React.FC<ProjectCardProps> = ({ project, showShare = true }) => {
+export const ProjectCard: React.FC<ProjectCardProps> = ({ project, showShare = true, compact = false }) => {
   const {
     setSelectedProjectId,
     setShareProjectId,
@@ -72,7 +73,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, showShare = t
     >
       <div>
         {/* Poster / Pamflet Proyek (Opsional) */}
-        {project.posterUrl && (
+        {!compact && project.posterUrl && (
           <div
             style={{
               position: 'relative',
