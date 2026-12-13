@@ -48,14 +48,20 @@ export const ProjectDetailModal: React.FC = () => {
 
   const [isApplying, setIsApplying] = useState(false);
   const [selectedRole, setSelectedRole] = useState('');
-  const [motivationMessage, setMotivationMessage] = useState(
-    'Halo, saya tertarik bergabung pada proyek ini dan memiliki keterampilan yang relevan.'
-  );
+  const [motivationMessage, setMotivationMessage] = useState('');
   const [showPosterZoom, setShowPosterZoom] = useState(false);
   const [showOwnerMenu, setShowOwnerMenu] = useState(false);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [serverAppStatus, setServerAppStatus] = useState<string | null>(null);
   const [serverAppId, setServerAppId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setSelectedRole('');
+    setMotivationMessage('');
+    setShowPosterZoom(false);
+    setShowOwnerMenu(false);
+    setShowCancelConfirm(false);
+  }, [selectedProjectId]);
 
   useEffect(() => {
     if (!selectedProjectId || !currentProfile?.id) {

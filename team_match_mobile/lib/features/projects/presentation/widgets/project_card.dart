@@ -324,100 +324,47 @@ class ProjectCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      if (project.description.trim().isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          project.description.trim(),
-                          style: const TextStyle(
-                            fontSize: 11.5,
-                            color: AppColors.textSecondary,
-                            height: 1.3,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
 
-                      // Target Program Studi & Kriteria IPK
-                      if ((project.targetPrograms.isNotEmpty ||
-                              (project.prodi != null &&
-                                  project.prodi!.isNotEmpty)) ||
-                          project.minGpa != null) ...[
+                      // Kriteria IPK (tanpa Prodi:)
+                      if (project.minGpa != null) ...[
                         Wrap(
                           spacing: 6,
                           runSpacing: 4,
                           children: [
-                            if (project.targetPrograms.isNotEmpty ||
-                                (project.prodi != null &&
-                                    project.prodi!.isNotEmpty))
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 7,
-                                  vertical: 2.5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF1F5F9),
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(
-                                    color: const Color(0xFFE2E8F0),
-                                    width: 0.8,
-                                  ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.school_outlined,
-                                      size: 12,
-                                      color: Color(0xFF475569),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      'Prodi: ${project.targetPrograms.isNotEmpty ? project.targetPrograms.join(", ") : project.prodi}',
-                                      style: const TextStyle(
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: Color(0xFF334155),
-                                      ),
-                                    ),
-                                  ],
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 2.5,
+                              ),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFF1F5F9),
+                                borderRadius: BorderRadius.circular(6),
+                                border: Border.all(
+                                  color: const Color(0xFFE2E8F0),
+                                  width: 0.8,
                                 ),
                               ),
-                            if (project.minGpa != null)
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 7,
-                                  vertical: 2.5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF1F5F9),
-                                  borderRadius: BorderRadius.circular(6),
-                                  border: Border.all(
-                                    color: const Color(0xFFE2E8F0),
-                                    width: 0.8,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.grade_outlined,
+                                    size: 12,
+                                    color: Color(0xFF475569),
                                   ),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(
-                                      Icons.grade_outlined,
-                                      size: 12,
-                                      color: Color(0xFF475569),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'Min. IPK ${project.minGpa!.toStringAsFixed(2)}',
+                                    style: const TextStyle(
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF334155),
                                     ),
-                                    const SizedBox(width: 4),
-                                    Text(
-                                      'Min. IPK ${project.minGpa!.toStringAsFixed(2)}',
-                                      style: const TextStyle(
-                                        fontSize: 10.5,
-                                        fontWeight: FontWeight.w600,
-                                        color: Color(0xFF334155),
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
+                            ),
                           ],
                         ),
                         const SizedBox(height: 8),
@@ -493,7 +440,7 @@ class ProjectCard extends StatelessWidget {
                                         ),
                                         Text(
                                           project.remainingSlots > 0
-                                              ? '${project.filledSlots}/${project.memberSlots} (Sisa ${project.remainingSlots} Slot)'
+                                              ? '${project.remainingSlots} dari ${project.memberSlots} tersisa'
                                               : 'Kuota Penuh',
                                           style: TextStyle(
                                             fontSize: 11.5,
