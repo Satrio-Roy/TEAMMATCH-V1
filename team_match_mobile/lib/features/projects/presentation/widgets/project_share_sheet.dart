@@ -116,7 +116,6 @@ class ProjectShareSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final shareUrl = ProjectShareHelper.buildShareUrl(project);
     final remaining = project.remainingSlots < 0 ? 0 : project.remainingSlots;
 
     return Container(
@@ -293,95 +292,6 @@ class ProjectShareSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
-
-              // Box URL Lowongan
-              Container(
-                padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.link_rounded,
-                      size: 18,
-                      color: AppColors.primary,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        shareUrl,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.textSecondary,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    IconButton(
-                      key: Key('share_sheet_copy_icon_${project.id}'),
-                      tooltip: 'Salin Tautan',
-                      onPressed: () {
-                        final messenger = ScaffoldMessenger.of(context);
-                        Navigator.of(context).pop();
-                        ProjectShareHelper.copyLink(
-                          context,
-                          project,
-                          messenger: messenger,
-                        );
-                      },
-                      icon: const Icon(
-                        Icons.copy_rounded,
-                        size: 18,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // Tombol Utama: Bagikan via Android / Sistem
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  key: Key('share_sheet_native_${project.id}'),
-                  onPressed: () async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    final navigator = Navigator.of(context);
-                    final ok = await ProjectShareHelper.shareViaSystem(project);
-                    if (navigator.canPop()) {
-                      navigator.pop();
-                    }
-                    if (!ok && context.mounted) {
-                      ProjectShareHelper.copyMessage(
-                        context,
-                        project,
-                        messenger: messenger,
-                      );
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                  ),
-                  icon: const Icon(Icons.send_rounded, size: 18),
-                  label: const Text(
-                    'Bagikan ke Aplikasi Lain',
-                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
 
               // Aksi Sekunder: Salin Tautan & Salin Pesan
               Row(
