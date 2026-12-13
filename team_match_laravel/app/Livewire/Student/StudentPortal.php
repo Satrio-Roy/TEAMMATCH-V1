@@ -80,7 +80,7 @@ class StudentPortal extends Component
 
     // Apply Project Modal Form
     public string $applyRole = '';
-    public string $applyMessage = 'Halo, saya tertarik bergabung pada proyek ini dan memiliki keterampilan yang relevan.';
+    public string $applyMessage = '';
 
     // Project Form Modal
     public bool $isProjectFormOpen = false;
@@ -401,6 +401,7 @@ class StudentPortal extends Component
     public function openProjectDetail(string $id)
     {
         $this->selectedProjectId = $id;
+        $this->applyMessage = '';
         $proj = Project::find($id);
         if ($proj && !empty($proj->required_skills)) {
             $this->applyRole = $proj->required_skills[0] ?? 'Anggota Tim';
@@ -1609,6 +1610,8 @@ class StudentPortal extends Component
     public function closeAllModals()
     {
         $this->selectedProjectId = null;
+        $this->applyRole = '';
+        $this->applyMessage = '';
         $this->shareProjectId = null;
         $this->selectedCandidateId = null;
         $this->selectedCompetitionId = null;

@@ -179,7 +179,7 @@
 
         <div class="projects-grid">
             @forelse($recommendedProjects->take(4) as $project)
-                @include('livewire.student.partials.project-card', ['project' => $project, 'showShare' => false])
+                @include('livewire.student.partials.project-card', ['project' => $project, 'showShare' => true, 'variant' => 'home_v2'])
             @empty
                 <div class="tm-card" style="padding: 36px; text-align: center; color: var(--color-text-muted); grid-column: 1 / -1; background-color: #FFFFFF;">
                     <div style="width: 44px; height: 44px; border-radius: 50%; background: var(--color-primary-pale); color: var(--color-primary); display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;">

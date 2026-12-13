@@ -151,7 +151,7 @@
                                 style="width: 100%; justify-content: center; font-size: 13px; font-weight: 700; height: 42px; background-color: #E2E8F0; color: #64748B; border: none; border-radius: 999px; cursor: not-allowed;"
                             >
                                 <i data-lucide="hourglass" style="width: 15px; height: 15px; color: #2563EB;"></i>
-                                <span>Status Undangan: Menunggu</span>
+                                <span>Status Permintaan: Menunggu</span>
                             </button>
 
                             <button
@@ -159,7 +159,7 @@
                                 wire:click="cancelJoinRequest('{{ $pendingApply->id }}')"
                                 style="margin-top: 10px; background: transparent; border: none; color: #2563EB; font-size: 13px; font-weight: 700; cursor: pointer; padding: 4px 10px;"
                             >
-                                Batalkan Undangan
+                                Batalkan Permintaan Bergabung
                             </button>
                         </div>
                     @else
@@ -184,7 +184,7 @@
                                 <label style="font-size: 12px; font-weight: 700; color: var(--color-primary-dark); display: block; margin-bottom: 4px;">
                                     Pesan Perkenalan & Motivasi:
                                 </label>
-                                <textarea wire:model="applyMessage" rows="2" class="textarea-field" style="font-size: 12.5px; background: #FFFFFF;" placeholder="Ceritakan keahlian dan kontribusi yang bisa Anda berikan..."></textarea>
+                                <textarea wire:key="apply-message-{{ $selectedProj->id }}" wire:model="applyMessage" rows="2" class="textarea-field" style="font-size: 12.5px; background: #FFFFFF;" placeholder="Ceritakan keahlian dan kontribusi yang bisa Anda berikan..."></textarea>
                             </div>
 
                             <button

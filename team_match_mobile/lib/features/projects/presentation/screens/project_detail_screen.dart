@@ -269,8 +269,8 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
   void _handleCancelRequest(BuildContext context, String requestId) async {
     final confirmed = await ConfirmDialog.show(
       context,
-      title: 'Batalkan Undangan',
-      message: 'Apakah Anda yakin ingin membatalkan undangan bergabung ini?',
+      title: 'Batalkan Permintaan Bergabung',
+      message: 'Apakah Anda yakin ingin membatalkan permintaan bergabung ini?',
       confirmLabel: 'Ya, Batalkan',
       isDestructive: true,
     );
@@ -1189,7 +1189,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Status Undangan: ${existingRequest.status.label}',
+                  'Status Permintaan: ${existingRequest.status.label}',
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
@@ -1201,7 +1201,7 @@ class _ProjectDetailScreenState extends State<ProjectDetailScreen> {
           if (isPending) ...[
             const SizedBox(height: 10),
             AppButton(
-              label: 'Batalkan Undangan',
+              label: 'Batalkan Permintaan Bergabung',
               variant: AppButtonVariant.outline,
               onPressed: () =>
                   _handleCancelRequest(context, existingRequest.id),
