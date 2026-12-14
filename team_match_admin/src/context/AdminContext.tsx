@@ -1056,8 +1056,9 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setToasts((prev) => prev.filter((t) => t.id !== id));
   };
 
-  const login = (email: string, _password?: string) => {
+  const login = (email: string, password?: string) => {
     const trimmed = email.trim().toLowerCase();
+    const rawPassword = password ?? '';
     const isStudent =
       trimmed.endsWith('@student.ac.id') ||
       trimmed.includes('@student') ||
@@ -1072,12 +1073,34 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       };
     }
 
+    const validAdminAccounts: Record<string, string[]> = {
+      'admin@teammatch.ac.id': ['password123', 'admin123'],
+      'admin@kampus.ac.id': ['admin123', 'password123'],
+    };
+
+    const allowedPasswords = validAdminAccounts[trimmed];
+    if (!allowedPasswords) {
+      return {
+        success: false,
+        role: 'admin' as const,
+        message: 'Email tidak terdaftar sebagai akun Admin.',
+      };
+    }
+
+    if (!allowedPasswords.includes(rawPassword)) {
+      return {
+        success: false,
+        role: 'admin' as const,
+        message: 'Kata sandi admin salah.',
+      };
+    }
+
     setIsAuthenticated(true);
     setCurrentUserEmail(trimmed);
     localStorage.setItem('tm_auth_admin', 'true');
     localStorage.setItem('tm_admin_email', trimmed);
 
-    showToast('Selamat datang di Portal Tata Kelola  Kampus!', 'success');
+    showToast('Selamat datang di Portal Tata Kelola Kampus!', 'success');
     return { success: true, role: 'admin' as const };
   };
 

@@ -16,8 +16,8 @@ export const LoginView: React.FC = () => {
   const emailInputId = useId();
   const passwordInputId = useId();
 
-  const [email, setEmail] = useState('admin.@kampus.ac.id');
-  const [password, setPassword] = useState('admin123');
+  const [email, setEmail] = useState('admin@teammatch.ac.id');
+  const [password, setPassword] = useState('password123');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
