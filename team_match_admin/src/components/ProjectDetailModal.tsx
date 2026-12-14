@@ -43,18 +43,11 @@ export const ProjectDetailModal: React.FC = () => {
   };
 
   const statusBadge = () => {
-    if (proj.status === 'approved' || proj.status === 'open') {
+    if (proj.status === 'approved' || proj.status === 'open' || proj.status === 'pending') {
       return (
         <span className="badge badge-success">
           <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
           Status: Proyek Aktif
-        </span>
-      );
-    } else if (proj.status === 'pending') {
-      return (
-        <span className="badge badge-warning animate-pulse">
-          <span className="w-2 h-2 rounded-full bg-amber-500"></span>
-          Menunggu Approval Dosen
         </span>
       );
     } else if (proj.status === 'completed') {
@@ -372,65 +365,10 @@ export const ProjectDetailModal: React.FC = () => {
 
         {/* Footer Moderation Panel */}
         <div style={{ paddingTop: '18px', borderTop: '1px solid var(--color-border)' }}>
-          {proj.status === 'pending' ? (
-            <div>
-              <div
-                style={{
-                  padding: '14px 18px',
-                  backgroundColor: 'var(--color-warning-light)',
-                  border: '1px solid #FDE68A',
-                  borderRadius: '14px',
-                  marginBottom: '16px',
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: '12px',
-                }}
-              >
-                <ShieldAlert size={20} color="var(--color-warning)" style={{ flexShrink: 0, marginTop: '2px' }} />
-                <div>
-                  <div style={{ fontSize: '13px', fontWeight: 700, color: '#92400E' }}>
-                    Persetujuan Koordinator Diperlukan
-                  </div>
-                  <div style={{ fontSize: '11.5px', color: '#B45309', marginTop: '2px' }}>
-                    Proyek ini berstatus <strong>Menunggu Persetujuan (Pending)</strong>. Setelah Anda menekan tombol Setujui (ACC), proyek akan otomatis dipublikasikan dan dapat dicari oleh mahasiswa di aplikasi mobile TeamMatch.
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <button onClick={closeAllModals} className="btn btn-outline btn-sm">
-                    Kembali
-                  </button>
-                  <button
-                    onClick={() => {
-                      closeAllModals();
-                      openDeleteProjectModal(proj.id);
-                    }}
-                    className="btn btn-danger btn-sm"
-                  >
-                    <ShieldAlert size={14} />
-                    <span>Take Down (Judol/Ilegal)</span>
-                  </button>
-                </div>
-
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <button onClick={handleReject} className="btn btn-outline btn-sm">
-                    <X size={14} />
-                    <span>Tolak Proyek</span>
-                  </button>
-                  <button onClick={handleApprove} className="btn btn-success btn-sm">
-                    <Check size={16} />
-                    <span>Setujui Proyek (ACC)</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--color-success)' }}>
                 <CheckCircle2 size={16} />
-                <span>Proyek telah diverifikasi dan aktif dalam sistem </span>
+                <span>Proyek aktif dalam sistem</span>
               </div>
 
               <div style={{ display: 'flex', gap: '8px' }}>
@@ -459,7 +397,6 @@ export const ProjectDetailModal: React.FC = () => {
                 </button>
               </div>
             </div>
-          )}
         </div>
       </div>
     </div>

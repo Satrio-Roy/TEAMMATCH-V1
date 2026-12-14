@@ -44,8 +44,7 @@ export const DashboardView: React.FC = () => {
 
   // Metrics
   const totalProjects = projects.length;
-  const activeProjects = projects.filter((p) => p.status === 'approved' || p.status === 'open').length;
-  const pendingProjects = projects.filter((p) => p.status === 'pending');
+  const activeProjects = projects.filter((p) => p.status === 'approved' || p.status === 'open' || p.status === 'pending').length;
   const studentsWithTeam = students.filter((s) => s.statusTeam !== 'Belum Ada Tim').length;
   const unassignedStudents = students.filter((s) => s.statusTeam === 'Belum Ada Tim');
   const assignedRatio = students.length > 0 ? Math.round((studentsWithTeam / students.length) * 100) : 0;
@@ -53,9 +52,9 @@ export const DashboardView: React.FC = () => {
     .flatMap((s) => s.portfolioItems || [])
     .filter((item) => item.verificationStatus === 'pending').length;
 
-  // Urgent projects that need coordinator review or members
+  // Urgent projects that need members
   const urgentProjs = useMemo(() => {
-    return projects.filter((p) => p.status === 'pending' || p.urgency === 'high' || p.filledSlots < p.memberSlots);
+    return projects.filter((p) => p.urgency === 'high' || p.filledSlots < p.memberSlots);
   }, [projects]);
 
   // Urgent competitions (deadline within 14 days)
@@ -393,24 +392,6 @@ export const DashboardView: React.FC = () => {
             <span style={{ fontSize: '13px', fontWeight: 700, color: '#1E3A8A' }}>
               Moderasi Proyek
             </span>
-            {pendingProjects.length > 0 && (
-              <span
-                style={{
-                  backgroundColor: '#D97706',
-                  color: '#FFFFFF',
-                  borderRadius: '50%',
-                  width: '20px',
-                  height: '20px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '10.5px',
-                  fontWeight: 800,
-                }}
-              >
-                {pendingProjects.length}
-              </span>
-            )}
           </div>
 
 
@@ -723,8 +704,8 @@ export const DashboardView: React.FC = () => {
                         <FolderKanban size={24} />
                         <span style={{ fontSize: '13px', fontWeight: 800 }}>Proposal Proyek </span>
                       </div>
-                      <span className={`badge ${isPending ? 'badge-warning' : 'badge-danger'}`} style={{ fontSize: '11px' }}>
-                        {isPending ? 'Menunggu Approval' : 'Kekurangan Anggota'}
+                      <span className="badge badge-danger" style={{ fontSize: '11px' }}>
+                        Kekurangan Anggota
                       </span>
                     </div>
                   )}
@@ -740,14 +721,14 @@ export const DashboardView: React.FC = () => {
                       <span
                         className="badge"
                         style={{
-                          backgroundColor: isPending ? '#FEF3C7' : remainingSlots > 0 ? 'var(--color-primary-pale)' : '#F1F5F9',
-                          color: isPending ? '#D97706' : remainingSlots > 0 ? 'var(--color-primary)' : 'var(--color-text-muted)',
-                          border: `1px solid ${isPending ? '#FDE68A' : remainingSlots > 0 ? 'var(--color-primary-light)' : '#E2E8F0'}`,
+                          backgroundColor: remainingSlots > 0 ? 'var(--color-primary-pale)' : '#F1F5F9',
+                          color: remainingSlots > 0 ? 'var(--color-primary)' : 'var(--color-text-muted)',
+                          border: `1px solid ${remainingSlots > 0 ? 'var(--color-primary-light)' : '#E2E8F0'}`,
                         }}
                       >
                         <Users size={12} />
                         <span>
-                          {isPending ? 'Status: Pending' : `Sisa ${remainingSlots} dari ${project.memberSlots} Slot`}
+                          {`Sisa ${remainingSlots} dari ${project.memberSlots} Slot`}
                         </span>
                       </span>
                     </div>
@@ -856,7 +837,7 @@ export const DashboardView: React.FC = () => {
                     style={{ flex: 1, justifyContent: 'center' }}
                   >
                     <FileSearch size={14} />
-                    <span>{isPending ? 'Tinjau & Validasi' : 'Lihat Detail'}</span>
+                    <span>Lihat Detail</span>
                   </button>
 
                   <button

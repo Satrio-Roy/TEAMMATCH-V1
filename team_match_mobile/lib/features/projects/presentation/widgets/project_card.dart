@@ -514,45 +514,6 @@ class ProjectCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      if (matchReason != null &&
-                          matchReason!.trim().isNotEmpty) ...[
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF0FDF4),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: const Color(0xFFBBF7D0),
-                              width: 0.8,
-                            ),
-                          ),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Icon(
-                                Icons.auto_awesome,
-                                size: 13,
-                                color: Color(0xFF16A34A),
-                              ),
-                              const SizedBox(width: 6),
-                              Expanded(
-                                child: Text(
-                                  matchReason!.trim(),
-                                  style: const TextStyle(
-                                    fontSize: 10.5,
-                                    color: Color(0xFF15803D),
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
                       const SizedBox(height: 12),
 
                       // Action Bar: Share, Bookmark, dan Tombol Pill Detail Proyek

@@ -10,8 +10,8 @@
                     <div>
                         <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
                             <span class="badge badge-sky">{{ $selectedProj->category }}</span>
-                            <span class="badge {{ $selectedProj->status === 'pending' ? 'badge-warning' : 'badge-success' }}">
-                                {{ $selectedProj->status === 'pending' ? 'Menunggu Approval' : ucfirst($selectedProj->status) }}
+                            <span class="badge badge-success">
+                                {{ in_array($selectedProj->status, ['pending', 'approved', 'open'], true) ? 'Aktif' : ucfirst($selectedProj->status) }}
                             </span>
                         </div>
                         <h2 style="font-size: 19px; font-weight: 900; color: var(--color-text-primary);">
@@ -87,14 +87,6 @@
                     </button>
 
                     <div style="display: flex; align-items: center; gap: 8px;">
-                        @if($selectedProj->status === 'pending')
-                            <button wire:click="rejectProject('{{ $selectedProj->id }}')" class="btn btn-sm btn-danger">
-                                Tolak Proposal
-                            </button>
-                            <button wire:click="approveProject('{{ $selectedProj->id }}')" class="btn btn-sm btn-success">
-                                Setujui Proposal (ACC)
-                            </button>
-                        @endif
                         <button wire:click="closeAllModals" class="btn btn-sm btn-outline">
                             Tutup
                         </button>

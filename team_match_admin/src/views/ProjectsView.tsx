@@ -22,13 +22,12 @@ export const ProjectsView: React.FC = () => {
     openDeleteProjectModal,
   } = useAdmin();
 
-  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'open' | 'completed'>('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'completed'>('all');
 
   const filteredProjects = projects.filter((p) => {
     // Status match
     let matchStatus = true;
-    if (statusFilter === 'pending') matchStatus = p.status === 'pending';
-    else if (statusFilter === 'open') matchStatus = p.status === 'open' || p.status === 'approved';
+    if (statusFilter === 'open') matchStatus = p.status === 'open' || p.status === 'approved' || p.status === 'pending';
     else if (statusFilter === 'completed') matchStatus = p.status === 'completed';
 
     // Search match
@@ -44,18 +43,11 @@ export const ProjectsView: React.FC = () => {
   });
 
   const getStatusBadge = (status: ProjectItem['status']) => {
-    if (status === 'approved' || status === 'open') {
+    if (status === 'approved' || status === 'open' || status === 'pending') {
       return (
         <span className="badge badge-success" style={{ fontSize: '11px' }}>
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
           Aktif
-        </span>
-      );
-    } else if (status === 'pending') {
-      return (
-        <span className="badge badge-warning" style={{ fontSize: '11px' }}>
-          <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-          Menunggu Approval
         </span>
       );
     } else if (status === 'completed') {
@@ -93,17 +85,6 @@ export const ProjectsView: React.FC = () => {
             className={`btn btn-sm ${statusFilter === 'all' ? 'btn-primary' : 'btn-outline'}`}
           >
             Semua
-          </button>
-          <button
-            onClick={() => setStatusFilter('pending')}
-            className="btn btn-sm"
-            style={{
-              backgroundColor: statusFilter === 'pending' ? '#D97706' : '#FEF3C7',
-              color: statusFilter === 'pending' ? '#FFFFFF' : '#92400E',
-              borderColor: '#FDE68A',
-            }}
-          >
-            Menunggu Persetujuan
           </button>
           <button
             onClick={() => setStatusFilter('open')}

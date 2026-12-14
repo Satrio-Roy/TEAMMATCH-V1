@@ -124,7 +124,11 @@ const mapApiProject = (project: ApiProject): ProjectItem => {
     memberSlots: Number(project.member_slots || 4),
     filledSlots: Number(project.filled_slots || membersList.length || 0),
     deadline: deadlineStr,
-    status: (project.status === 'aktif' || project.status === 'open' || project.status === 'approved') ? 'open' : 'pending',
+    status: (project.status === 'selesai' || project.status === 'completed')
+      ? 'completed'
+      : (project.status === 'ditolak' || project.status === 'rejected')
+      ? 'rejected'
+      : 'open',
     urgency: 'none',
     targetPrograms: Array.isArray(project.target_programs) && project.target_programs.length > 0 ? project.target_programs : [prodiStr],
     targetCohorts: Array.isArray(project.target_cohorts) ? project.target_cohorts : [2024],

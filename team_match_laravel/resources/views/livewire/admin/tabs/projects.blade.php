@@ -18,19 +18,6 @@
                 Semua
             </button>
             <button
-                wire:click="$set('statusFilter', 'pending')"
-                class="btn btn-sm"
-                style="background-color: {{ $statusFilter === 'pending' ? '#D97706' : '#FEF3C7' }}; color: {{ $statusFilter === 'pending' ? '#FFFFFF' : '#92400E' }}; border: 1px solid #FDE68A;"
-            >
-                Menunggu Approval
-                @php $pendingCount = \App\Models\Project::where('status', 'pending')->count(); @endphp
-                @if($pendingCount > 0)
-                    <span style="background-color: {{ $statusFilter === 'pending' ? '#FFFFFF' : '#D97706' }}; color: {{ $statusFilter === 'pending' ? '#D97706' : '#FFFFFF' }}; border-radius: 50%; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; margin-left: 4px;">
-                        {{ $pendingCount }}
-                    </span>
-                @endif
-            </button>
-            <button
                 wire:click="$set('statusFilter', 'open')"
                 class="btn btn-sm {{ $statusFilter === 'open' ? 'btn-primary' : 'btn-outline' }}"
             >
@@ -129,7 +116,7 @@
                         <!-- Status -->
                         <td>
                             <span class="badge {{ $statusBadgeClass }}" style="font-size: 11px;">
-                                {{ $p->status === 'pending' ? 'Menunggu Approval' : ($p->status === 'approved' || $p->status === 'open' ? 'Aktif' : ucfirst($p->status)) }}
+                                {{ in_array($p->status, ['pending', 'approved', 'open'], true) ? 'Aktif' : ucfirst($p->status) }}
                             </span>
                         </td>
 
@@ -145,29 +132,6 @@
                                 >
                                     <i data-lucide="eye" style="width: 14px; height: 14px;"></i>
                                 </button>
-
-                                @if($p->status === 'pending')
-                                    <!-- ACC Button -->
-                                    <button
-                                        wire:click="approveProject('{{ $p->id }}')"
-                                        class="btn btn-sm btn-success"
-                                        title="Setujui Proposal (ACC)"
-                                        style="padding: 6px 12px;"
-                                    >
-                                        <i data-lucide="check" style="width: 14px; height: 14px;"></i>
-                                        <span>ACC</span>
-                                    </button>
-
-                                    <!-- Tolak Button -->
-                                    <button
-                                        wire:click="rejectProject('{{ $p->id }}')"
-                                        class="btn btn-sm btn-danger"
-                                        title="Tolak Proposal"
-                                        style="padding: 6px 10px;"
-                                    >
-                                        <i data-lucide="x" style="width: 14px; height: 14px;"></i>
-                                    </button>
-                                @endif
 
                                 @if($missingMembers > 0 && $p->status !== 'rejected')
                                     <!-- Intervensi Button -->

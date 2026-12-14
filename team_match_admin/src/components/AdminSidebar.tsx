@@ -29,7 +29,6 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     .map((w) => w[0].toUpperCase())
     .join('') || 'A';
 
-  const pendingCount = projects.filter((p) => p.status === 'pending').length;
   const pendingPortfoliosCount = students
     .flatMap((s) => s.portfolioItems || [])
     .filter((item) => item.verificationStatus === 'pending').length;
@@ -210,17 +209,6 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
               <FolderKanban size={18} />
               <span>Proyek dan Moderasi</span>
             </div>
-            {pendingCount > 0 && (
-              <span
-                style={{
-                  width: '8px',
-                  height: '8px',
-                  borderRadius: '50%',
-                  backgroundColor: '#EF4444',
-                  flexShrink: 0,
-                }}
-              />
-            )}
           </button>
 
           <button

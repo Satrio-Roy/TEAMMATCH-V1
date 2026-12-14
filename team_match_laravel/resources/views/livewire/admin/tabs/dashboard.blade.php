@@ -55,16 +55,16 @@
                 class="tm-card-interactive"
             >
                 <div style="display: flex; align-items: center; gap: 14px; min-width: 0;">
-                    <div style="width: 40px; height: 40px; border-radius: 12px; background-color: {{ $topUrgent->status === 'pending' ? '#FEF3C7' : '#FEE2E2' }}; color: {{ $topUrgent->status === 'pending' ? '#D97706' : '#DC2626' }}; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                        <i data-lucide="{{ $topUrgent->status === 'pending' ? 'clock' : 'alert-triangle' }}" style="width: 20px; height: 20px;"></i>
+                    <div style="width: 40px; height: 40px; border-radius: 12px; background-color: #FEE2E2; color: #DC2626; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                        <i data-lucide="alert-triangle" style="width: 20px; height: 20px;"></i>
                     </div>
                     <div style="min-width: 0;">
                         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                             <span style="font-size: 14px; font-weight: 800; color: var(--color-text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                                 {{ $topUrgent->title }}
                             </span>
-                            <span class="badge {{ $topUrgent->status === 'pending' ? 'badge-warning' : 'badge-danger' }}" style="font-size: 10.5px;">
-                                {{ $topUrgent->status === 'pending' ? 'Menunggu Approval Dosen' : 'Kekurangan Anggota' }}
+                            <span class="badge badge-danger" style="font-size: 10.5px;">
+                                Kekurangan Anggota
                             </span>
                         </div>
                         <div style="font-size: 12px; color: var(--color-text-secondary); margin-top: 2px;">
@@ -75,7 +75,7 @@
 
                 <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
                     <span style="font-size: 12.5px; font-weight: 700; color: var(--color-primary);">
-                        Review & ACC
+                        Lihat Detail
                     </span>
                     <i data-lucide="chevron-right" style="width: 18px; height: 18px; color: var(--color-primary);"></i>
                 </div>
@@ -281,8 +281,8 @@
                                     <i data-lucide="folder-kanban" style="width: 24px; height: 24px;"></i>
                                     <span style="font-size: 13px; font-weight: 800;">Proposal Proyek </span>
                                 </div>
-                                <span class="badge {{ $isPending ? 'badge-warning' : 'badge-danger' }}" style="font-size: 11px;">
-                                    {{ $isPending ? 'Menunggu Approval' : 'Kekurangan Anggota' }}
+                                <span class="badge badge-danger" style="font-size: 11px;">
+                                    Kekurangan Anggota
                                 </span>
                             </div>
                         @endif
@@ -294,9 +294,9 @@
                                 <span class="badge {{ $categoryClass }}">
                                     {{ $project->category }}
                                 </span>
-                                <span class="badge" style="background-color: {{ $isPending ? '#FEF3C7' : ($remainingSlots > 0 ? 'var(--color-primary-pale)' : '#F1F5F9') }}; color: {{ $isPending ? '#D97706' : ($remainingSlots > 0 ? 'var(--color-primary)' : 'var(--color-text-muted)') }}; border: 1px solid {{ $isPending ? '#FDE68A' : ($remainingSlots > 0 ? 'var(--color-primary-light)' : '#E2E8F0') }};">
+                                <span class="badge" style="background-color: {{ $remainingSlots > 0 ? 'var(--color-primary-pale)' : '#F1F5F9' }}; color: {{ $remainingSlots > 0 ? 'var(--color-primary)' : 'var(--color-text-muted)' }}; border: 1px solid {{ $remainingSlots > 0 ? 'var(--color-primary-light)' : '#E2E8F0' }};">
                                     <i data-lucide="users" style="width: 12px; height: 12px;"></i>
-                                    <span>{{ $isPending ? 'Status: Pending' : "Sisa {$remainingSlots} dari {$project->member_slots} Slot" }}</span>
+                                    <span>{{ "Sisa {$remainingSlots} dari {$project->member_slots} Slot" }}</span>
                                 </span>
                             </div>
 
