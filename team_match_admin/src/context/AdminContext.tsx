@@ -980,22 +980,45 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return saved ? JSON.parse(saved) : DEFAULT_ACTIVITY_LOGS;
   });
 
+  const safeSetStorage = (key: string, value: string) => {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      try {
+        localStorage.removeItem(STORAGE_KEYS.PROJECTS);
+        localStorage.removeItem(STORAGE_KEYS.COMPETITIONS);
+        if (key !== STORAGE_KEYS.PROJECTS && key !== STORAGE_KEYS.COMPETITIONS) {
+          localStorage.setItem(key, value);
+        }
+      } catch {
+        // Abaikan jika penyimpanan browser penuh atau diblokir
+      }
+    }
+  };
+
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.PROJECTS, JSON.stringify(projects));
+    const compactProjects = projects.map((p) => ({
+      ...p,
+      posterUrl: p.posterUrl?.startsWith('data:') ? undefined : p.posterUrl,
+    }));
+    safeSetStorage(STORAGE_KEYS.PROJECTS, JSON.stringify(compactProjects));
   }, [projects]);
 
-
-
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.COMPETITIONS, JSON.stringify(competitions));
+    const compactCompetitions = competitions.map((c) => ({
+      ...c,
+      posterUrl: c.posterUrl?.startsWith('data:') ? '' : c.posterUrl,
+      guidebookUrl: c.guidebookUrl?.startsWith('data:') ? '' : c.guidebookUrl,
+    }));
+    safeSetStorage(STORAGE_KEYS.COMPETITIONS, JSON.stringify(compactCompetitions));
   }, [competitions]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.SAW_WEIGHTS, JSON.stringify(sawWeights));
+    safeSetStorage(STORAGE_KEYS.SAW_WEIGHTS, JSON.stringify(sawWeights));
   }, [sawWeights]);
 
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEYS.ACTIVITY_LOGS, JSON.stringify(activityLogs));
+    safeSetStorage(STORAGE_KEYS.ACTIVITY_LOGS, JSON.stringify(activityLogs));
   }, [activityLogs]);
 
   const [adminName, setAdminName] = useState<string>(() => {
@@ -1009,7 +1032,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return false;
     }
     setAdminName(trimmed);
-    localStorage.setItem('tm_admin_name', trimmed);
+    safeSetStorage('tm_admin_name', trimmed);
     addLog('Nama Admin Diperbarui', `Nama administrator diubah menjadi "${trimmed}"`, 'info');
     showToast('Nama admin berhasil diperbarui', 'success');
     return true;
@@ -1097,8 +1120,8 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     setIsAuthenticated(true);
     setCurrentUserEmail(trimmed);
-    localStorage.setItem('tm_auth_admin', 'true');
-    localStorage.setItem('tm_admin_email', trimmed);
+    safeSetStorage('tm_auth_admin', 'true');
+    safeSetStorage('tm_admin_email', trimmed);
 
     showToast('Selamat datang di Portal Tata Kelola Kampus!', 'success');
     return { success: true, role: 'admin' as const };
