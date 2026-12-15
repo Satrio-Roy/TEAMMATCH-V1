@@ -15,11 +15,10 @@ export const SawBreakdownModal: React.FC<SawBreakdownModalProps> = ({
 }) => {
   const criteriaLabels: Record<string, string> = {
     skill_match: 'C1: Kecocokan Keahlian',
-    interest_match: 'C2: Kecocokan Minat / Topik',
-    study_program_match: 'C3: Kesesuaian Program Studi',
-    availability: 'C4: Ketersediaan Waktu / Komitmen',
-    experience: 'C5: Pengalaman & Portofolio',
-    gpa: 'C6: Prestasi Akademik / IPK',
+    study_program_match: 'C2: Kesesuaian Program Studi',
+    availability: 'C3: Ketersediaan Waktu / Komitmen',
+    experience: 'C4: Pengalaman & Portofolio',
+    gpa: 'C5: Prestasi Akademik / IPK',
   };
 
   return (
@@ -99,11 +98,11 @@ export const SawBreakdownModal: React.FC<SawBreakdownModalProps> = ({
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
               <thead>
                 <tr style={{ backgroundColor: 'var(--color-surface-variant)', borderBottom: '2px solid var(--color-border)' }}>
-                  <th style={{ textAlign: 'left', padding: '10px 12px', fontWeight: 700 }}>Kriteria (C_j)</th>
-                  <th style={{ textAlign: 'center', padding: '10px', fontWeight: 700 }}>Bobot (w_j)</th>
-                  <th style={{ textAlign: 'center', padding: '10px', fontWeight: 700 }}>Nilai Mentah (x_ij)</th>
-                  <th style={{ textAlign: 'center', padding: '10px', fontWeight: 700 }}>Normalisasi (r_ij)</th>
-                  <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 700 }}>Kontribusi (w_j × r_ij)</th>
+                  <th style={{ textAlign: 'left', padding: '10px 12px', fontWeight: 700 }}>Kriteria</th>
+                  <th style={{ textAlign: 'center', padding: '10px', fontWeight: 700 }}>Bobot</th>
+                  <th style={{ textAlign: 'center', padding: '10px', fontWeight: 700 }}>Nilai Mentah</th>
+                  <th style={{ textAlign: 'center', padding: '10px', fontWeight: 700 }}>Normalisasi</th>
+                  <th style={{ textAlign: 'right', padding: '10px 12px', fontWeight: 700 }}>Kontribusi</th>
                 </tr>
               </thead>
               <tbody>
@@ -137,7 +136,7 @@ export const SawBreakdownModal: React.FC<SawBreakdownModalProps> = ({
               <tfoot>
                 <tr style={{ backgroundColor: 'var(--color-primary-pale)', borderTop: '2px solid var(--color-primary-light)' }}>
                   <td colSpan={4} style={{ padding: '12px', fontWeight: 800, color: 'var(--color-primary-dark)' }}>
-                    Total Nilai Preferensi Akhir (V_i)
+                    Total Nilai Preferensi Akhir
                   </td>
                   <td style={{ padding: '12px', textAlign: 'right', fontWeight: 800, fontSize: '15px', color: 'var(--color-primary-dark)' }}>
                     {result.score.toFixed(4)} ({result.matchPercentage}%)

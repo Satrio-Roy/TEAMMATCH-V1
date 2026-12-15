@@ -902,36 +902,26 @@
                 </button>
             </div>
 
-            <!-- Formula Box -->
-            <div style="padding: 12px 16px; background-color: #F8FAFC; border-radius: 12px; border: 1px solid var(--color-border); margin-bottom: 20px; font-size: 12px; color: var(--color-text-secondary);">
-                <div style="font-weight: 700; color: var(--color-text-primary); margin-bottom: 4px;">
-                    Formula Simple Additive Weighting (SAW):
-                </div>
-                <div>1. Normalisasi Atribut Benefit: <code>r_ij = x_ij / max(x_j)</code></div>
-                <div>2. Nilai Preferensi Akhir: <code>V_i = ∑ (w_j × r_ij)</code></div>
-            </div>
-
             <!-- Matrix Breakdown Table -->
             <div style="overflow-x: auto; margin-bottom: 20px;">
                 <table style="width: 100%; border-collapse: collapse; font-size: 12.5px;">
                     <thead>
                         <tr style="background-color: var(--color-surface-variant); border-bottom: 2px solid var(--color-border);">
-                            <th style="text-align: left; padding: 10px 12px; font-weight: 700;">Kriteria (C_j)</th>
-                            <th style="text-align: center; padding: 10px; font-weight: 700;">Bobot (w_j)</th>
-                            <th style="text-align: center; padding: 10px; font-weight: 700;">Nilai Mentah (x_ij)</th>
-                            <th style="text-align: center; padding: 10px; font-weight: 700;">Normalisasi (r_ij)</th>
-                            <th style="text-align: right; padding: 10px 12px; font-weight: 700;">Kontribusi (w_j × r_ij)</th>
+                            <th style="text-align: left; padding: 10px 12px; font-weight: 700;">Kriteria</th>
+                            <th style="text-align: center; padding: 10px; font-weight: 700;">Bobot</th>
+                            <th style="text-align: center; padding: 10px; font-weight: 700;">Nilai Mentah</th>
+                            <th style="text-align: center; padding: 10px; font-weight: 700;">Normalisasi</th>
+                            <th style="text-align: right; padding: 10px 12px; font-weight: 700;">Kontribusi</th>
                         </tr>
                     </thead>
                     <tbody>
                         @php
                             $critInfo = [
                                 'skill_match' => 'C1: Kecocokan Keahlian (Skill)',
-                                'interest_match' => 'C2: Kecocokan Minat / Topik',
-                                'study_program_match' => 'C3: Kesesuaian Program Studi',
-                                'availability' => 'C4: Ketersediaan Waktu (Komitmen)',
-                                'experience' => 'C5: Pengalaman & Portofolio',
-                                'gpa' => 'C6: Prestasi Akademik (IPK)',
+                                'study_program_match' => 'C2: Kesesuaian Program Studi',
+                                'availability' => 'C3: Ketersediaan Waktu (Komitmen)',
+                                'experience' => 'C4: Pengalaman & Portofolio',
+                                'gpa' => 'C5: Prestasi Akademik (IPK)',
                             ];
                         @endphp
                         @foreach($critInfo as $key => $label)
@@ -953,7 +943,7 @@
                     <tfoot>
                         <tr style="background-color: var(--color-primary-pale); border-top: 2px solid var(--color-primary-light);">
                             <td colspan="4" style="padding: 12px; font-weight: 800; color: var(--color-primary-dark);">
-                                Total Nilai Preferensi Akhir (V_i)
+                                Total Nilai Preferensi Akhir
                             </td>
                             <td style="padding: 12px; text-align: right; font-weight: 900; font-size: 15px; color: var(--color-primary-dark);">
                                 {{ number_format($breakdownData['score'], 4) }} ({{ $breakdownData['matchPercentage'] }}%)
@@ -1071,143 +1061,227 @@
         $cand = \App\Models\Student::with(['user', 'profile'])->find($selectedCandidateId);
     @endphp
     @if($cand)
+        @php
+            $candName = trim((string) ($cand->name ?: $cand->user?->nama ?? 'Mahasiswa'));
+            $candInitial = mb_strtoupper(mb_substr($candName, 0, 1));
+            $candAvatar = $cand->avatar_url ?? null;
+            $candAvail = strtolower(trim($cand->availability ?? 'tersedia'));
+            $availLabel = match($candAvail) {
+                'sibuk' => 'Sibuk',
+                'terbatas' => 'Terbatas',
+                default => 'Tersedia',
+            };
+            $availColor = match($candAvail) {
+                'sibuk' => '#DC2626',
+                'terbatas' => '#D97706',
+                default => '#16A34A',
+            };
+            $availBg = match($candAvail) {
+                'sibuk' => '#FEE2E2',
+                'terbatas' => '#FEF3C7',
+                default => '#ECFDF5',
+            };
+            $availBorder = match($candAvail) {
+                'sibuk' => '#FECACA',
+                'terbatas' => '#FDE68A',
+                default => '#A7F3D0',
+            };
+            $candPortfolioLinks = is_array($cand->portfolio_links ?? null) ? array_values(array_filter($cand->portfolio_links)) : [];
+            $candPortfolioItems = is_array($cand->portfolio_items ?? null) ? $cand->portfolio_items : [];
+            $candActiveProjId = (string) ($sawProject?->id ?? '');
+            $candPending = $sentInvitations->contains(function ($inv) use ($cand, $candActiveProjId) {
+                $sameCand = (string) $inv->user_id === (string) $cand->id;
+                $sameProj = $candActiveProjId === '' || (string) $inv->proyek_id === $candActiveProjId;
+                return $sameCand && $sameProj && in_array($inv->status, ['pending', 'menunggu'], true);
+            });
+            $candAccepted = $sentInvitations->contains(function ($inv) use ($cand, $candActiveProjId) {
+                $sameCand = (string) $inv->user_id === (string) $cand->id;
+                $sameProj = $candActiveProjId === '' || (string) $inv->proyek_id === $candActiveProjId;
+                return $sameCand && $sameProj && in_array($inv->status, ['accepted', 'diterima'], true);
+            });
+        @endphp
         <div class="modal-overlay" wire:click.self="closeAllModals">
-            <div class="modal-content" style="max-width: 540px; padding: 26px; max-height: 90vh; overflow-y: auto;">
-                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; padding-bottom: 12px; border-bottom: 1px solid var(--color-border);">
-                    <div style="display: flex; align-items: center; gap: 14px;">
-                        <img
-                            src="{{ $cand->avatar ?? 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150' }}"
-                            alt="{{ $cand->name }}"
-                            onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=150';"
-                            style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 2.5px solid var(--color-primary);"
-                        />
-                        <div>
-                            <h3 style="font-size: 17px; font-weight: 800; color: var(--color-text-primary);">
-                                {{ $cand->name }}
+            <div class="modal-content" style="max-width: 540px; width: 95%; padding: 0; border-radius: 22px; overflow: hidden; max-height: 90vh; display: flex; flex-direction: column; background: #FFFFFF; box-shadow: 0 24px 48px rgba(15, 23, 42, 0.2);">
+                <!-- Header Banner Soft Blue -->
+                <div style="background: linear-gradient(135deg, #EFF6FF 0%, #E0EFFE 100%); padding: 22px 24px 20px 24px; border-bottom: 1px solid #E2E8F0; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-shrink: 0;">
+                    <div style="display: flex; align-items: center; gap: 16px; min-width: 0;">
+                        @if(!empty($candAvatar))
+                            <img
+                                src="{{ $candAvatar }}"
+                                alt="{{ $candName }}"
+                                style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover; border: 2px solid #FFFFFF; box-shadow: 0 4px 12px rgba(29, 99, 237, 0.2); flex-shrink: 0;"
+                            />
+                        @else
+                            <div style="width: 60px; height: 60px; border-radius: 50%; background-color: #1D63ED; color: #FFFFFF; font-size: 22px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(29, 99, 237, 0.25);">
+                                {{ $candInitial }}
+                            </div>
+                        @endif
+                        <div style="min-width: 0;">
+                            <h3 style="font-size: 19px; font-weight: 800; color: #0F172A; margin: 0; line-height: 1.25;">
+                                {{ $candName }}
                             </h3>
-                            <p style="font-size: 12px; color: var(--color-text-secondary); margin-top: 2px;">
-                                NIM: {{ $cand->nim }} • {{ $cand->prodi }} (Angkatan {{ $cand->cohort }})
+                            <p style="font-size: 12.5px; color: #64748B; margin: 4px 0 10px 0;">
+                                NIM: {{ $cand->nim ?: '-' }} • {{ $cand->prodi ?: '-' }} (Angkatan {{ $cand->cohort ?: '-' }})
                             </p>
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <span style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background-color: {{ $availBg }}; color: {{ $availColor }}; border: 1px solid {{ $availBorder }};">
+                                    <i data-lucide="clock" style="width: 12px; height: 12px;"></i>
+                                    <span>{{ $availLabel }}</span>
+                                </span>
+                                <span style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background-color: #FFFFFF; color: #1D4ED8; border: 1px solid #DBEAFE;">
+                                    <i data-lucide="award" style="width: 12px; height: 12px;"></i>
+                                    <span>IPK {{ number_format((float) ($cand->gpa ?? 0), 2) }}</span>
+                                </span>
+                            </div>
                         </div>
                     </div>
-                    <button type="button" wire:click="closeAllModals" class="btn-icon" style="width: 32px; height: 32px;">
+                    <button
+                        type="button"
+                        wire:click="closeAllModals"
+                        style="width: 34px; height: 34px; border-radius: 50%; border: none; background-color: rgba(255, 255, 255, 0.75); color: #475569; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;"
+                    >
                         <i data-lucide="x" style="width: 16px; height: 16px;"></i>
                     </button>
                 </div>
 
-                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px;">
-                    <div class="tm-card" style="padding: 12px; background: var(--color-surface-variant);">
-                        <span style="font-size: 11px; color: var(--color-text-muted);">IPK Kumulatif:</span>
-                        <div style="font-size: 18px; font-weight: 900; color: var(--color-primary);">{{ number_format($cand->gpa, 2) }}</div>
+                <!-- Scrollable Body -->
+                <div style="padding: 22px 24px 24px 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 18px;">
+                    <!-- Tentang Kandidat -->
+                    <div>
+                        <h5 style="font-size: 13.5px; font-weight: 800; color: #0F172A; margin: 0 0 6px 0;">
+                            Tentang Kandidat
+                        </h5>
+                        <p style="font-size: 13px; color: #475569; line-height: 1.55; margin: 0;">
+                            {{ $cand->bio ?: 'Belum ada deskripsi singkat mengenai kandidat.' }}
+                        </p>
                     </div>
-                    @php
-                        $candAvail = strtolower(trim($cand->availability ?? 'tersedia'));
-                        $availLabel = match($candAvail) {
-                            'sibuk' => 'Sibuk',
-                            'terbatas' => 'Terbatas',
-                            default => 'Tersedia',
-                        };
-                        $availColor = match($candAvail) {
-                            'sibuk' => '#DC2626',
-                            'terbatas' => '#D97706',
-                            default => '#16A34A',
-                        };
-                        $availBg = match($candAvail) {
-                            'sibuk' => '#FEE2E2',
-                            'terbatas' => '#FEF3C7',
-                            default => '#DCFCE7',
-                        };
-                        $availBorder = match($candAvail) {
-                            'sibuk' => '#FECACA',
-                            'terbatas' => '#FDE68A',
-                            default => '#BBF7D0',
-                        };
-                    @endphp
-                    <div class="tm-card" style="padding: 12px; background: var(--color-surface-variant);">
-                        <span style="font-size: 11px; color: var(--color-text-muted);">Status Waktu:</span>
-                        <div style="margin-top: 4px;">
-                            <span style="display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background-color: {{ $availBg }}; color: {{ $availColor }}; border: 1px solid {{ $availBorder }};">
-                                <i data-lucide="clock" style="width: 12px; height: 12px;"></i>
-                                <span>{{ $availLabel }}</span>
-                            </span>
+
+                    <!-- Daftar Keahlian Utama (Skills) -->
+                    <div>
+                        <h5 style="font-size: 13.5px; font-weight: 800; color: #0F172A; margin: 0 0 8px 0;">
+                            Daftar Keahlian Utama (Skills)
+                        </h5>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                            @forelse($cand->skills ?? [] as $sk)
+                                <span style="font-size: 12px; font-weight: 600; color: #1D4ED8; background-color: #F0F7FF; border: 1px solid #BFDBFE; padding: 5px 12px; border-radius: 8px;">
+                                    {{ $sk }}
+                                </span>
+                            @empty
+                                <span style="font-size: 12px; color: #94A3B8; font-style: italic;">Belum diisi</span>
+                            @endforelse
                         </div>
                     </div>
-                </div>
 
-                @if($cand->bio)
-                    <div style="margin-bottom: 16px;">
-                        <h5 style="font-size: 12.5px; font-weight: 800; margin-bottom: 4px;">Tentang Kandidat:</h5>
-                        <p style="font-size: 12.5px; color: var(--color-text-secondary); line-height: 1.45;">{{ $cand->bio }}</p>
+                    <!-- Minat & Topik Proyek yang Disukai -->
+                    <div>
+                        <h5 style="font-size: 13.5px; font-weight: 800; color: #0F172A; margin: 0 0 8px 0;">
+                            Minat &amp; Topik Proyek yang Disukai
+                        </h5>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                            @forelse($cand->interests ?? [] as $int)
+                                <span style="font-size: 12px; font-weight: 600; color: #334155; background-color: #F1F5F9; border: 1px solid #E2E8F0; padding: 5px 12px; border-radius: 8px;">
+                                    {{ $int }}
+                                </span>
+                            @empty
+                                <span style="font-size: 12px; color: #94A3B8; font-style: italic;">Belum diisi</span>
+                            @endforelse
+                        </div>
                     </div>
-                @endif
 
-                <div style="margin-bottom: 14px;">
-                    <h5 style="font-size: 12.5px; font-weight: 800; margin-bottom: 6px;">Keahlian Utama:</h5>
-                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                        @forelse($cand->skills ?? [] as $sk)
-                            <span class="badge badge-primary" style="font-size: 11px;">{{ $sk }}</span>
-                        @empty
-                            <span style="font-size: 12px; color: #94A3B8; font-style: italic;">Belum diisi</span>
-                        @endforelse
-                    </div>
-                </div>
+                    <!-- Tautan Portofolio & Repositori -->
+                    @if(!empty($candPortfolioLinks))
+                        <div>
+                            <h5 style="font-size: 13.5px; font-weight: 800; color: #0F172A; margin: 0 0 8px 0;">
+                                Tautan Portofolio &amp; Repositori
+                            </h5>
+                            <div style="display: flex; flex-direction: column; gap: 8px;">
+                                @foreach($candPortfolioLinks as $pLink)
+                                    <a
+                                        href="{{ $pLink }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        style="display: flex; align-items: center; gap: 10px; padding: 11px 14px; background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 12px; color: #2563EB; font-size: 12.5px; font-weight: 600; text-decoration: none; overflow: hidden;"
+                                    >
+                                        <i data-lucide="external-link" style="width: 15px; height: 15px; flex-shrink: 0;"></i>
+                                        <span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ $pLink }}</span>
+                                    </a>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
 
-                <div style="margin-bottom: 20px;">
-                    <h5 style="font-size: 12.5px; font-weight: 800; margin-bottom: 6px;">Minat Topik:</h5>
-                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-                        @forelse($cand->interests ?? [] as $int)
-                            <span class="badge badge-sky" style="font-size: 11px;">{{ $int }}</span>
-                        @empty
-                            <span style="font-size: 12px; color: #94A3B8; font-style: italic;">Belum diisi</span>
-                        @endforelse
-                    </div>
-                </div>
+                    <!-- Sertifikat & Portofolio Resmi -->
+                    @if(!empty($candPortfolioItems))
+                        <div>
+                            <h5 style="font-size: 13.5px; font-weight: 800; color: #0F172A; margin: 0 0 8px 0;">
+                                Sertifikat &amp; Portofolio Resmi ({{ count($candPortfolioItems) }})
+                            </h5>
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                @foreach($candPortfolioItems as $pItem)
+                                    @php
+                                        $pImg = $pItem['imageUrl'] ?? $pItem['file_url'] ?? null;
+                                        $isImg = $pImg && preg_match('/\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i', (string) $pImg);
+                                    @endphp
+                                    <div style="display: flex; align-items: center; gap: 14px; padding: 12px 14px; background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 14px;">
+                                        @if($isImg)
+                                            <img
+                                                src="{{ $pImg }}"
+                                                alt="{{ $pItem['title'] ?? 'Sertifikat' }}"
+                                                style="width: 82px; height: 56px; border-radius: 8px; object-fit: cover; border: 1px solid #CBD5E1; flex-shrink: 0; background-color: #FFFFFF;"
+                                            />
+                                        @else
+                                            <div style="width: 82px; height: 56px; border-radius: 8px; background-color: #EFF6FF; border: 1px solid #BFDBFE; color: #2563EB; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                                <i data-lucide="award" style="width: 24px; height: 24px;"></i>
+                                            </div>
+                                        @endif
+                                        <div style="min-width: 0;">
+                                            <div style="font-size: 13.5px; font-weight: 800; color: #0F172A; line-height: 1.3;">
+                                                {{ $pItem['title'] ?? 'Portofolio Mahasiswa' }}
+                                            </div>
+                                            @if(!empty($pItem['description']))
+                                                <div style="font-size: 12px; color: #64748B; line-height: 1.45; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                                    {{ $pItem['description'] }}
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
 
-                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--color-border); padding-top: 16px;">
-                    <button
-                        type="button"
-                        wire:click="openChatWith('{{ $cand->id }}')"
-                        class="btn btn-sm btn-outline"
-                        style="font-size: 12px;"
-                    >
-                        <i data-lucide="message-square" style="width: 14px; height: 14px;"></i>
-                        <span>Kirim Chat</span>
-                    </button>
+                    <!-- Stacked Full-Width Action Buttons -->
+                    <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px;">
+                        @if($candAccepted)
+                            <button type="button" disabled style="width: 100%; height: 46px; border-radius: 14px; border: 1px solid #E2E8F0; background-color: #F1F5F9; color: #64748B; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: not-allowed;">
+                                <i data-lucide="check-circle" style="width: 16px; height: 16px;"></i>
+                                <span>Sudah Bergabung di Tim</span>
+                            </button>
+                        @elseif($candPending)
+                            <button type="button" disabled style="width: 100%; height: 46px; border-radius: 14px; border: 1px solid #FDE68A; background-color: #FEF3C7; color: #92400E; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: not-allowed;">
+                                <i data-lucide="clock" style="width: 16px; height: 16px;"></i>
+                                <span>Status Undangan: Menunggu</span>
+                            </button>
+                        @else
+                            <button
+                                type="button"
+                                wire:click="openInviteCandidateModal('{{ $cand->id }}')"
+                                style="width: 100%; height: 46px; border-radius: 14px; border: none; background-color: #1D63ED; color: #FFFFFF; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(29, 99, 237, 0.25);"
+                            >
+                                <i data-lucide="send" style="width: 16px; height: 16px;"></i>
+                                <span>Undang Bergabung ke Proyek</span>
+                            </button>
+                        @endif
 
-                    @php
-                        $candActiveProjId = (string) ($sawProject?->id ?? '');
-                        $candPending = $sentInvitations->contains(function ($inv) use ($cand, $candActiveProjId) {
-                            $sameCand = (string) $inv->user_id === (string) $cand->id;
-                            $sameProj = $candActiveProjId === '' || (string) $inv->proyek_id === $candActiveProjId;
-                            return $sameCand && $sameProj && in_array($inv->status, ['pending', 'menunggu'], true);
-                        });
-                        $candAccepted = $sentInvitations->contains(function ($inv) use ($cand, $candActiveProjId) {
-                            $sameCand = (string) $inv->user_id === (string) $cand->id;
-                            $sameProj = $candActiveProjId === '' || (string) $inv->proyek_id === $candActiveProjId;
-                            return $sameCand && $sameProj && in_array($inv->status, ['accepted', 'diterima'], true);
-                        });
-                    @endphp
-                    @if($candAccepted)
-                        <button type="button" disabled class="btn btn-sm btn-outline" style="font-size: 12px; opacity: 0.7; cursor: not-allowed;">
-                            <i data-lucide="check-circle" style="width: 14px; height: 14px;"></i>
-                            <span>Sudah Bergabung di Tim</span>
-                        </button>
-                    @elseif($candPending)
-                        <button type="button" disabled class="btn btn-sm btn-outline" style="font-size: 12px; background-color: #FEF3C7; border-color: #FDE68A; color: #92400E; cursor: not-allowed;">
-                            <i data-lucide="clock" style="width: 14px; height: 14px;"></i>
-                            <span>Status Undangan: Menunggu</span>
-                        </button>
-                    @else
                         <button
                             type="button"
-                            wire:click="openInviteCandidateModal('{{ $cand->id }}')"
-                            class="btn btn-sm btn-primary"
-                            style="font-size: 12px;"
+                            wire:click="openChatWith('{{ $cand->id }}')"
+                            style="width: 100%; height: 46px; border-radius: 14px; border: 1.25px solid #E2E8F0; background-color: #FFFFFF; color: #0F172A; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer;"
                         >
-                            <i data-lucide="send" style="width: 14px; height: 14px;"></i>
-                            <span>Undang ke Tim</span>
+                            <i data-lucide="message-square" style="width: 16px; height: 16px;"></i>
+                            <span>Kirim Pesan Chat</span>
                         </button>
-                    @endif
+                    </div>
                 </div>
             </div>
         </div>

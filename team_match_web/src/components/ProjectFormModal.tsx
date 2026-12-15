@@ -70,11 +70,10 @@ const SAMPLE_POSTERS = [
 
 const SAW_CRITERIA_LIST = [
   { key: 'skill_match', label: 'C1: Kecocokan Keahlian' },
-  { key: 'interest_match', label: 'C2: Kecocokan Minat / Topik' },
-  { key: 'study_program_match', label: 'C3: Kesesuaian Program Studi' },
-  { key: 'availability', label: 'C4: Ketersediaan Waktu / Komitmen' },
-  { key: 'experience', label: 'C5: Pengalaman & Portofolio' },
-  { key: 'gpa', label: 'C6: Indeks Prestasi Kumulatif (IPK)' },
+  { key: 'study_program_match', label: 'C2: Kesesuaian Program Studi' },
+  { key: 'availability', label: 'C3: Ketersediaan Waktu / Komitmen' },
+  { key: 'experience', label: 'C4: Pengalaman & Portofolio' },
+  { key: 'gpa', label: 'C5: Indeks Prestasi Kumulatif (IPK)' },
 ];
 
 export const ProjectFormModal: React.FC = () => {
