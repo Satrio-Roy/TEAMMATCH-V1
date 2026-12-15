@@ -2,9 +2,11 @@
     <!-- Brand Header -->
     <div style="height: 68px; padding: 0 20px; border-bottom: 1px solid var(--color-border); display: flex; alignItems: center; justifyContent: space-between;">
         <div style="display: flex; align-items: center; gap: 12px;">
-            <div style="width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-weight: 900; font-size: 18px; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);">
-                TM
-            </div>
+            <img
+                src="{{ asset('logo.png') }}"
+                alt="TeamMatch Logo"
+                style="width: 38px; height: 38px; object-fit: contain; border-radius: 10px; border: 1px solid #E2E8F0; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);"
+            />
             <div>
                 <h1 style="font-size: 16px; font-weight: 800; color: var(--color-text-primary); line-height: 1.1;">
                     TeamMatch

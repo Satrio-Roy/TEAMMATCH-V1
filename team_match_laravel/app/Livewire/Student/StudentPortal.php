@@ -2114,6 +2114,132 @@ class StudentPortal extends Component
             ? Notification::where('user_id', $sidInt)->where('status', 'belum_dibaca')->count()
             : 0;
 
+        // 5. Leaderboard Prestasi (Juara 1-3) & Keaktifan Mengikuti Lomba (khusus Beranda)
+        $achievementLeaderboard = collect();
+        $competitionLeaderboard = collect();
+        if ($needsHome) {
+            $lbStudents = Student::with(['user', 'profile'])->get();
+
+            $compProjects = Project::select(['id', 'pembuat_id', 'competition_id', 'nama_proyek', 'deskripsi'])
+                ->get()
+                ->filter(function ($proj) {
+                    if (!empty($proj->competition_id)) {
+                        return true;
+                    }
+                    $haystack = mb_strtolower(($proj->nama_proyek ?? '') . ' ' . ($proj->deskripsi ?? ''));
+                    return (bool) preg_match('/\b(lomba|kompetisi|hackathon|gemastik|pkm|competition|contest|olimpiade)\b/i', $haystack);
+                });
+
+            $compProjectIds = $compProjects->pluck('id')->all();
+            $studentCompProjectMap = [];
+
+            foreach ($compProjects as $cp) {
+                $ownerUid = (int) $cp->pembuat_id;
+                if ($ownerUid > 0) {
+                    $studentCompProjectMap[$ownerUid][(int) $cp->id] = true;
+                }
+            }
+
+            if (!empty($compProjectIds)) {
+                $acceptedCompMembers = JoinRequest::whereIn('proyek_id', $compProjectIds)
+                    ->whereIn('status', ['diterima', 'accepted'])
+                    ->get(['proyek_id', 'user_id']);
+                foreach ($acceptedCompMembers as $acm) {
+                    $uid = (int) $acm->user_id;
+                    if ($uid > 0) {
+                        $studentCompProjectMap[$uid][(int) $acm->proyek_id] = true;
+                    }
+                }
+            }
+
+            $lbRows = $lbStudents->map(function (Student $st) use ($studentCompProjectMap) {
+                $items = is_array($st->portfolio_items) ? $st->portfolio_items : [];
+                $juara1 = 0;
+                $juara2 = 0;
+                $juara3 = 0;
+                $otherPrestasi = 0;
+                $portfolioCompCount = 0;
+
+                foreach ($items as $item) {
+                    $status = mb_strtolower((string) ($item['verification_status'] ?? $item['status'] ?? 'menunggu'));
+                    if (in_array($status, ['rejected', 'ditolak', 'revisi', 'perlu_revisi'], true)) {
+                        continue;
+                    }
+
+                    $text = mb_strtolower(
+                        trim(
+                            (string) ($item['title'] ?? '') . ' ' .
+                            (string) ($item['description'] ?? '') . ' ' .
+                            (string) ($item['category'] ?? '') . ' ' .
+                            (string) ($item['achievement'] ?? '')
+                        )
+                    );
+
+                    $matchedRank = false;
+                    if (preg_match('/\b(juara\s*1|1st\s*place|peringkat\s*1|juara\s*pertama|gold\s*medal|medali\s*emas)\b/i', $text)) {
+                        $juara1++;
+                        $matchedRank = true;
+                    } elseif (preg_match('/\b(juara\s*2|2nd\s*place|peringkat\s*2|juara\s*kedua|silver\s*medal|medali\s*perak)\b/i', $text)) {
+                        $juara2++;
+                        $matchedRank = true;
+                    } elseif (preg_match('/\b(juara\s*3|3rd\s*place|peringkat\s*3|juara\s*ketiga|bronze\s*medal|medali\s*perunggu)\b/i', $text)) {
+                        $juara3++;
+                        $matchedRank = true;
+                    } elseif (preg_match('/\b(juara|finalis|winner|medali|award|prestasi|harapan|terbaik|best)\b/i', $text)) {
+                        $otherPrestasi++;
+                    }
+
+                    if (
+                        $matchedRank
+                        || preg_match('/\b(lomba|kompetisi|hackathon|gemastik|pkm|competition|contest|olimpiade|juara|finalis)\b/i', $text)
+                    ) {
+                        $portfolioCompCount++;
+                    }
+                }
+
+                $projectCompCount = isset($studentCompProjectMap[(int) $st->id])
+                    ? count($studentCompProjectMap[(int) $st->id])
+                    : 0;
+                $totalPrestasi = $juara1 + $juara2 + $juara3 + $otherPrestasi;
+                $prestasiPoints = ($juara1 * 3) + ($juara2 * 2) + ($juara3 * 1) + ($otherPrestasi * 1);
+                $totalLomba = $projectCompCount + $portfolioCompCount;
+
+                $fullName = trim((string) ($st->full_name ?: $st->user?->nama ?? 'Mahasiswa'));
+
+                return [
+                    'id' => (int) $st->id,
+                    'name' => $fullName,
+                    'initial' => mb_strtoupper(mb_substr($fullName, 0, 1)),
+                    'avatar_url' => $st->avatar_url,
+                    'prodi' => (string) ($st->prodi ?: $st->jurusan ?? '-'),
+                    'cohort' => (string) ($st->cohort ?: $st->angkatan ?? ''),
+                    'juara1' => $juara1,
+                    'juara2' => $juara2,
+                    'juara3' => $juara3,
+                    'other_prestasi' => $otherPrestasi,
+                    'total_prestasi' => $totalPrestasi,
+                    'prestasi_points' => $prestasiPoints,
+                    'total_lomba' => $totalLomba,
+                ];
+            });
+
+            $achievementLeaderboard = $lbRows
+                ->sort(function ($a, $b) {
+                    return [$b['prestasi_points'], $b['juara1'], $b['juara2'], $b['juara3'], $b['total_prestasi'], $b['total_lomba']]
+                        <=> [$a['prestasi_points'], $a['juara1'], $a['juara2'], $a['juara3'], $a['total_prestasi'], $a['total_lomba']];
+                })
+                ->take(5)
+                ->values();
+
+            $competitionLeaderboard = $lbRows
+                ->sort(function ($a, $b) {
+                    return [$b['total_lomba'], $b['total_prestasi'], $b['prestasi_points']]
+                        <=> [$a['total_lomba'], $a['total_prestasi'], $a['prestasi_points']];
+                })
+                ->take(5)
+                ->values();
+        }
+
         return view('livewire.student.student-portal', [
             'currentStudent' => $currentStudent,
             'allStudents' => $allStudents,
@@ -2144,6 +2270,8 @@ class StudentPortal extends Component
             'unreadMessageCount' => $unreadMessageCount,
             'notifications' => $notifications,
             'unreadNotificationCount' => $unreadNotificationCount,
+            'achievementLeaderboard' => $achievementLeaderboard,
+            'competitionLeaderboard' => $competitionLeaderboard,
         ]);
     }
 }

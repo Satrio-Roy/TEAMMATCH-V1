@@ -68,7 +68,7 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <img
-              src="assets/img/logo.png"
+              src="/logo.png"
               alt="TeamMatch Logo"
               style={{
                 width: '36px',

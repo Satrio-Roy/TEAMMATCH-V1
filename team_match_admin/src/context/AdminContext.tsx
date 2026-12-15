@@ -323,6 +323,7 @@ interface AdminContextType {
 
   adminName: string;
   updateAdminName: (newName: string) => Promise<boolean>;
+  updateAdminPassword: (currentPassword: string, newPassword: string) => Promise<{ success: boolean; message?: string }>;
   resetStudentPassword: (student: StudentProfile) => Promise<string | null>;
 
   // Actions
@@ -1038,6 +1039,45 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return true;
   };
 
+  const getCustomAdminPasswords = (): Record<string, string> => {
+    try {
+      const raw = localStorage.getItem('tm_admin_custom_passwords');
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  };
+
+  const updateAdminPassword = async (
+    currentPassword: string,
+    newPassword: string
+  ): Promise<{ success: boolean; message?: string }> => {
+    const emailKey = (currentUserEmail || 'admin@teammatch.ac.id').trim().toLowerCase();
+    const customMap = getCustomAdminPasswords();
+    const defaultPasswords = ['password123', 'admin123'];
+    const isCurrentValid = customMap[emailKey]
+      ? currentPassword === customMap[emailKey]
+      : defaultPasswords.includes(currentPassword);
+
+    if (!isCurrentValid) {
+      return { success: false, message: 'Kata sandi saat ini tidak sesuai.' };
+    }
+
+    if (newPassword.length < 6) {
+      return { success: false, message: 'Kata sandi baru minimal 6 karakter.' };
+    }
+
+    if (newPassword === currentPassword) {
+      return { success: false, message: 'Kata sandi baru tidak boleh sama dengan kata sandi saat ini.' };
+    }
+
+    const updatedMap = { ...customMap, [emailKey]: newPassword };
+    safeSetStorage('tm_admin_custom_passwords', JSON.stringify(updatedMap));
+    addLog('Kata Sandi Admin Diperbarui', `Kata sandi akun admin (${emailKey}) telah diperbarui.`, 'info');
+    showToast('Kata sandi admin berhasil diperbarui.', 'success');
+    return { success: true };
+  };
+
   const resetStudentPassword = async (student: StudentProfile): Promise<string | null> => {
     try {
       const tempPass = '123456789';
@@ -1101,14 +1141,19 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       'admin@kampus.ac.id': ['admin123', 'password123'],
     };
 
-    const allowedPasswords = validAdminAccounts[trimmed];
-    if (!allowedPasswords) {
+    const customPasswords = getCustomAdminPasswords();
+    const defaultAllowed = validAdminAccounts[trimmed];
+    if (!defaultAllowed) {
       return {
         success: false,
         role: 'admin' as const,
         message: 'Email tidak terdaftar sebagai akun Admin.',
       };
     }
+
+    const allowedPasswords = customPasswords[trimmed]
+      ? [customPasswords[trimmed]]
+      : defaultAllowed;
 
     if (!allowedPasswords.includes(rawPassword)) {
       return {
@@ -1593,6 +1638,7 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         removeToast,
         adminName,
         updateAdminName,
+        updateAdminPassword,
         resetStudentPassword,
         updateProjectStatus,
         deleteProject,

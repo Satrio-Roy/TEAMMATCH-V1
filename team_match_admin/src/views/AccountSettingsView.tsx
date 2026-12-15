@@ -9,7 +9,7 @@ import { ResetPasswordModal } from '../components/account/ResetPasswordModal';
  * Halaman Pengaturan Akun pada Portal Admin TeamMatch.
  */
 export const AccountSettingsView: React.FC = () => {
-  const { students, adminName, updateAdminName, resetStudentPassword } = useAdmin();
+  const { students, adminName, updateAdminName, updateAdminPassword, resetStudentPassword } = useAdmin();
 
   const [resetTarget, setResetTarget] = useState<StudentProfile | null>(null);
   const [tempPassword, setTempPassword] = useState<string | null>(null);
@@ -51,7 +51,7 @@ export const AccountSettingsView: React.FC = () => {
                 margin: 0,
               }}
             >
-              Pengaturan Nama Admin
+              Pengaturan Akun Admin
             </h2>
             <p
               style={{
@@ -61,11 +61,15 @@ export const AccountSettingsView: React.FC = () => {
                 marginBottom: 0,
               }}
             >
-              Kelola nama yang digunakan pada akun administrator TeamMatch.
+              Kelola nama dan kata sandi yang digunakan pada akun administrator TeamMatch.
             </p>
           </div>
 
-          <AdminNameCard currentName={adminName} onSaveName={updateAdminName} />
+          <AdminNameCard
+            currentName={adminName}
+            onSaveName={updateAdminName}
+            onSavePassword={updateAdminPassword}
+          />
         </section>
 
         {/* Section 2: Pengelolaan Akun Mahasiswa */}
